@@ -1,4 +1,4 @@
-// WORLD: the live street simulation, written in Blood (sim/world.blood) and compiled to world-sim.wasm.
+// WORLD: the live street simulation, written in Blood and compiled to world-sim.wasm (its source, sim/world.blood, is missing for now: see the README).
 // Blood moves fireworks sparks and street crowds and keeps the frame budget; this file only owns the buffers
 // (one Float32Array per field, structure of arrays) and hands the results to three.js to draw.
 // It is drawing state only: nothing here is saved, replayed or sent anywhere.

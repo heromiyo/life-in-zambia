@@ -35,8 +35,8 @@ for (let n = 0; n < lives; n++) {
     const c = chapters[ci]; if (c.year < year) fail(`${c.id} (${c.year}) comes after ${year}`); if (lived.has(ci)) fail(`${c.id} plays twice`); lived.add(ci); year = c.year;
     if (byId[c.id]) playScene(byId[c.id], chosen); if (!c.moments.length) fail(`${c.id} has nothing to live, so Next never opens`);
     const to = chapters[route[r + 1]]; if (!to) return;
-    for (let left = to.year - c.year >= 8 ? 2 : 1; left > 0; left--) {
-      const p = LIZ.pickEveryday(everyday, { from: c.year, to: to.year, after: year, seen, rng }); if (!p) break;
+    for (let left = to.year - c.year >= 10 ? 2 : 1; left > 0; left--) {
+      const p = LIZ.pickEveryday(everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, seen, rng }); if (!p) break; if (p.year <= year) fail(`${p.scene.file} (${p.year}) does not come after ${year}`);
       if (seen.includes(p.scene.file)) fail(`${p.scene.file} happens twice`);
       if (p.year < year || p.year > to.year) fail(`${p.scene.file} moves time from ${year} to ${p.year}, before ${to.year}`);
       if (p.year < p.scene.years[0] || p.year > p.scene.years[1]) fail(`${p.scene.file} happens in ${p.year}, outside its years`);

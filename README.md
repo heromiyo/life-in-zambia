@@ -2,7 +2,9 @@
 
 **The story of Zambia, from Cha-cha-cha in 1961 to New Year 2027, as a free game you can play on a phone.**
 
-Play it at [lifeinzambia.com](https://lifeinzambia.com). There is nothing to install and no sign-up.
+**[Play it at lifeinzambia.com](https://lifeinzambia.com)**. There is nothing to install and no sign-up.
+
+[![Independence night in the game: the new flag goes up over a full stadium while people cheer and drums wait](play/history/pictures/1964-independence.jpg)](https://lifeinzambia.com)
 
 You pick who you are and which family you're born into. Then Ba Mulenga, a retired teacher on your street, walks you through the days that made the country: independence night, the first kwacha, the mealie meal queues, the vote of 1991, the national team in 2012. In each one you are an ordinary Zambian living through it. In between, everyday life goes on: rent, work, school fees and the minibus.
 
@@ -32,10 +34,11 @@ Please read the [content rules](docs/content-rules.md) and the [code of conduct]
 
 ## Run it on your computer
 
-You need Python 3, which most computers have.
+You need Git and Python 3. There is nothing to build.
 
 ```sh
-cd play
+git clone https://github.com/heromiyo/life-in-zambia.git
+cd life-in-zambia/play
 python3 -m http.server 8000
 ```
 
@@ -53,6 +56,7 @@ node tools/test-pictures.js      # every place can be drawn
 node tools/check-lessons.js      # teacher lesson guides
 node tools/test-submissions.js   # the story review system
 node tools/test-analytics.js     # the cookie-free counts
+node tools/make-pages.js --check # the plain history pages match the game's facts
 ```
 
 ## Where things are
@@ -67,6 +71,7 @@ play/                     the whole game, as the browser loads it
     lessons/              one guide for each chapter, for teachers
     history/              the cleared facts, with their sources
     photos/               free photos, with credits
+  history/  questions/    plain pages made by tools/make-pages.js
   engine/                 the code: story, pictures, street, coordination, lessons
   assets/                 characters, street models, fonts and icons
   settings/               game settings such as prices, rent and pay
@@ -80,6 +85,10 @@ docs/                     the vision, the content rules and the guides
 Folders and files are lowercase words joined by hyphens. Scene files start with their year, like `1964-independence-night.scene`. Story text never goes in the engine, and code never goes in the content.
 
 More detail: [docs/VISION.md](docs/VISION.md) for what the game is meant to be, and [docs/how-it-works.md](docs/how-it-works.md) for how the code fits together.
+
+## One file is missing
+
+`play/engine/world/world-sim.wasm` moves the crowds and fireworks in the 3D view. Its source, `sim/world.blood`, is not in this repository yet, so you can run that file but you can't rebuild or change it. We're looking for the source and will add it when we find it.
 
 ## Found a mistake?
 

@@ -4,15 +4,15 @@
 //
 // How files are kept:
 //   pictures, 3D models, fonts, wasm, photos   cache first: fetched once, then served from the phone
-//   the page, engine JS, manifest              served from the phone at once, refreshed in the background
-//                                              (a change reaches players on their next visit)
+//   the page, engine JS, manifest              network first, the phone's copy when offline or slow (4 s), so the
+//                                              page, the code and the story always belong to the same version
 //   content/ and settings/ text and JSON       network first, the phone's copy when offline or slow (4 s)
 //
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = '6d8ed77f042d';
-const CACHE = 'liz-' + VERSION;
+const VERSION = 'f58d2fbdbd6c';
+const CACHE = 'liz2-' + VERSION;
 const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|webmanifest|css)$/i;
 const CODE = /\.(html|js|css|webmanifest)$/i;
 const FRESH = /\/(content|settings)\/.+\.(txt|scene|character|json)$/i;
@@ -21,8 +21,10 @@ const SCOPE = new URL(self.registration.scope).pathname;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('liz-') && k !== CACHE) await caches.delete(k);
+  let first = false; // the launch-night copies ('liz-') showed old code for one more visit: open the page again, once, on the new one
+  for (const k of await caches.keys()) if (/^liz2?-/.test(k) && k !== CACHE) { if (k.startsWith('liz-')) first = true; await caches.delete(k); }
   await self.clients.claim();
+  if (first) for (const c of await self.clients.matchAll({ type: 'window' })) { try { await c.navigate(c.url); } catch (e) {} }
 })()));
 
 const mine = url => url.origin === self.location.origin && url.pathname.startsWith(SCOPE) && !SERVER.test(url.pathname);
@@ -35,12 +37,6 @@ async function cacheFirst(req) {
   const hit = await caches.match(req, { cacheName: CACHE });
   if (hit) return hit;
   const res = await fetch(req); put(req, res.clone()); return res;
-}
-async function fromPhoneThenRefresh(req, e) {
-  const hit = await caches.match(req, { cacheName: CACHE });
-  const net = fetch(req).then(res => { put(req, res.clone()); return res; });
-  if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-  return net;
 }
 async function networkFirst(req, fallback) {
   const net = fetch(req).then(res => { put(req, res.clone()); return res; });
@@ -64,12 +60,12 @@ self.addEventListener('fetch', e => {
   if (!mine(url)) return;
   if (req.mode === 'navigate') {
     // the game page: phone copy first so the game opens offline, refreshed in the background
-    if (url.pathname === SCOPE || url.pathname === SCOPE + 'index.html') e.respondWith(fromPhoneThenRefresh(new Request(SCOPE), e).then(clean).catch(() => fetch(req)));
+    if (url.pathname === SCOPE || url.pathname === SCOPE + 'index.html') e.respondWith(networkFirst(new Request(SCOPE)).then(clean).catch(() => fetch(req)));
     return;
   }
   if (!STATIC.test(url.pathname)) return;
   if (FRESH.test(url.pathname)) e.respondWith(networkFirst(req));
-  else if (CODE.test(url.pathname)) e.respondWith(fromPhoneThenRefresh(req, e));
+  else if (CODE.test(url.pathname)) e.respondWith(networkFirst(req));
   else e.respondWith(cacheFirst(req));
 });
 

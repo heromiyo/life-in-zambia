@@ -17,3 +17,4 @@ jobs:
       - run: node tools/check-lessons.js
       - run: node tools/test-submissions.js
       - run: node tools/test-analytics.js
+      - run: node tools/make-pages.js --check

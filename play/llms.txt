@@ -1,0 +1,34 @@
+# Life in Zambia
+
+> A free browser game that tells the history of Zambia in pictures, from 1961 to 2026. The families are made up. The events are real, and each fact has a source. It takes no political side.
+
+Play it at https://lifeinzambia.com/ on any phone or computer. No sign-up and no payment.
+
+## Main pages
+
+- [Play the game](https://lifeinzambia.com/): the game itself
+- [History of Zambia, year by year](https://lifeinzambia.com/history/): all 19 chapters
+- [Questions and short answers](https://lifeinzambia.com/questions/): about the game and about Zambian history
+- [Lesson guides for teachers](https://lifeinzambia.com/teachers): key facts, questions and class activities for each chapter
+
+## History, one page for each chapter
+
+- [Cha-cha-cha, 1961: a dance becomes a campaign](https://lifeinzambia.com/history/1961-cha-cha-cha/): People in Northern Rhodesia push for freedom and name the campaign after a dance.
+- [24 October 1964: Zambia becomes independent](https://lifeinzambia.com/history/1964-independence/): At midnight in Lusaka the old flag comes down and a new one goes up.
+- [1966: a university, and new names for towns](https://lifeinzambia.com/history/1966-university-of-zambia/): The first students walk into the University of Zambia.
+- [1968: new money, and who owns the mines](https://lifeinzambia.com/history/1968-kwacha/): The kwacha replaces the pound, and the state buys into big companies.
+- [1972: Zambia becomes a one-party state](https://lifeinzambia.com/history/1972-one-party-state/): Only one political party is allowed. People hear it on the radio.
+- [1976: TAZARA, the railway to the sea](https://lifeinzambia.com/history/1976-tazara-railway/): A new railway joins Kapiri Mposhi to the sea at Dar es Salaam.
+- [1986: the price of mealie meal doubles](https://lifeinzambia.com/history/1986-food-riots/): The price of food jumps, and anger spreads from the Copperbelt to Lusaka.
+- [1990: food riots and a strange radio morning](https://lifeinzambia.com/history/1990-food-riots-and-coup-attempt/): A voice on the radio says the President is gone. By the end of the day it is over.
+- [1991: people queue to vote](https://lifeinzambia.com/history/1991-multiparty-election/): For the first time since 1968 there is more than one party on the ballot.
+- [1993: the day the music stopped](https://lifeinzambia.com/history/1993-gabon-air-disaster/): The plane carrying the national football team crashes into the sea.
+- [2001: the third term debate](https://lifeinzambia.com/history/2001-third-term-debate/): Zambia argues over one question: can a president stand for a third term?
+- [2005: a large part of the debt is cancelled](https://lifeinzambia.com/history/2005-debt-relief/): Lenders agree to cancel billions of dollars that Zambia owed.
+- [2011: a vote, and a calm handover](https://lifeinzambia.com/history/2011-election/): The country votes, the President loses, and he accepts the result.
+- [2012: Zambia wins the Africa Cup of Nations](https://lifeinzambia.com/history/2012-africa-cup-of-nations/): Chipolopolo win on penalties, near the place where the 1993 team died.
+- [2013: three zeros disappear from the money](https://lifeinzambia.com/history/2013-new-kwacha/): 1,000 old kwacha becomes one new kwacha.
+- [2018 to 2024: what counts as a term?](https://lifeinzambia.com/history/2018-what-counts-as-a-term/): The Constitutional Court answers the same question twice, in two ways.
+- [2021: a goodbye, a vote and a handover](https://lifeinzambia.com/history/2021-election-and-handover/): The first president dies, the country votes, and power passes calmly.
+- [2024: a dry year and dark hours](https://lifeinzambia.com/history/2024-drought-and-power-cuts/): The rain fails, the maize dies and the lights go off.
+- [2026: how many terms can a president serve?](https://lifeinzambia.com/history/2026-term-limits/): Parliament debates the two-term limit. The law has not changed.

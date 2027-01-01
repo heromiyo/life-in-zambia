@@ -215,7 +215,7 @@ function startPage(doc, win) {
   const blocksTo = (blocks, listTag = 'ul') => (blocks || []).map(b => b.type === 'list' ? el(listTag, {}, b.items.map(x => el('li', {}, x))) : el('p', {}, b.text));
 
   function renderList() {
-    doc.title = 'Lesson guides for teachers · Life in Zambia';
+    doc.title = 'Zambian history lesson guides for teachers, 1961 to 2026 · Life in Zambia';
     const groups = eras();
     const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Show an era' },
       [{ id: 'all', label: 'All eras' }, ...groups].map(g => el('button', { type: 'button', 'aria-pressed': String(era === g.id), onclick: () => { era = g.id; render(); } }, g.label)));

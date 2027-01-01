@@ -6,13 +6,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-<title>Life in Zambia</title>
+<title>Life in Zambia: a free game about Zambian history, 1961 to 2026</title>
+<meta name="description" content="Play through the history of Zambia in pictures, from Cha-cha-cha in 1961 to New Year 2027. Free, on any phone, no sign-up. Real events, with sources.">
+<link rel="canonical" href="https://lifeinzambia.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lifeinzambia.com/#site","name":"Life in Zambia","url":"https://lifeinzambia.com/","inLanguage":"en"},{"@type":"VideoGame","@id":"https://lifeinzambia.com/#game","name":"Life in Zambia","url":"https://lifeinzambia.com/","description":"A free browser game that tells the history of Zambia from 1961 to 2026 in pictures. The families are made up. The history has sources you can open.","image":"https://lifeinzambia.com/assets/icons/share.jpg","genre":["History game","Educational game"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZMW"},"about":[{"@type":"Country","name":"Zambia"},{"@type":"Thing","name":"History of Zambia"}],"isPartOf":{"@id":"https://lifeinzambia.com/#site"}}]}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Life in Zambia"><meta property="og:url" content="https://lifeinzambia.com/">
 <meta property="og:title" content="Life in Zambia"><meta property="og:description" content="Walk through Zambia's story in pictures, from 1961 to 2027. Free, on any phone.">
 <meta property="og:image" content="https://lifeinzambia.com/assets/icons/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Drawn people celebrating New Year at a Lusaka market">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="A free browser life game set on a 3D Lusaka street. You make a Zambian character, draw a birth lottery, then work, eat, pay rent, save in game mobile money and get around by minibus or on foot while the day turns to night. It has sourced news cards and a picture of the same street in 1964 and today to share. Also: life simulator, Sims-style city game, low-poly town.">
-<meta name="description" content="Live your Lusaka story. A free life game from Zambia. No sign-up, nothing about you leaves your phone.">
 <!-- fonts live in the game (assets/fonts, SIL Open Font License): no request to Google, and they work offline -->
 <link rel="preload" href="assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rowdies-700-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -135,6 +136,7 @@ a{color:var(--lilac)}
 .big{font:400 clamp(64px,13vw,168px)/.9 Anton,Rowdies,sans-serif;text-transform:uppercase;display:flex;gap:.18em;align-items:center;margin:0;background:linear-gradient(180deg,#ffe28a,#ef7d00 65%,#c64a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px #000c);animation:rise 1s .7s ease-out both;font-variant-numeric:tabular-nums}.big .arr{font-size:.55em;-webkit-text-fill-color:#fff;color:#fff;animation:nudge 1.6s ease-in-out infinite}
 .tag{font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:13px;display:flex;gap:8px;align-items:center;animation:rise .9s .95s ease-out both}.tag i{width:9px;height:9px;border-radius:50%;background:#2fd35a}
 .play{background:#ef7d00;color:#1c0f00;border:0;border-radius:4px;padding:0 40px;min-height:58px;letter-spacing:3px;text-transform:uppercase;font-size:17px;margin-top:6px;box-shadow:0 6px 30px #ef7d0066;animation:rise .9s 1.15s ease-out both,glow 2.4s 2s ease-in-out infinite}.play:hover{background:#fff}
+.pages{display:inline-flex;flex-wrap:wrap;gap:0 16px;margin-right:12px}.pages a{padding:8px 0;font-weight:700}
 .fine{color:var(--dim);font-size:12px;padding:10px clamp(18px,6vw,80px) calc(12px + env(safe-area-inset-bottom));text-align:left}
 #t-photo{position:absolute;right:clamp(16px,4vw,48px);bottom:84px;width:min(300px,26vw);aspect-ratio:4/3;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px #000c;border:3px solid #f3ead2;background:#0006;transform:rotate(2deg)}#t-photo img{width:100%;height:100%;object-fit:cover;display:block}#t-photo.on img{animation:kb 7s ease-out both}#t-photo span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;padding:4px 8px;background:#000a;color:#f3ead2}@keyframes kb{from{opacity:0;transform:scale(1.12)}12%{opacity:1}to{opacity:1;transform:scale(1)}}
 .ph{margin:0;display:grid;gap:6px}.ph img{width:100%;height:auto;max-height:220px;object-fit:cover;border-radius:10px;display:block}.ph figcaption{font-size:14px;font-weight:700}.ph small{display:block;color:var(--dim);font-weight:600;font-size:12px}
@@ -217,7 +219,7 @@ button.sm{min-height:40px}
  #story.in{animation:slide2 .45s ease-out both}
 }
 @media(min-width:1600px) and (orientation:landscape){#story{width:520px}}
-#st-in .say{font-size:19px;line-height:1.35}#st-in .say b{font-size:14px}#st-in .say .said-src{font-size:12px}#st-foot:has(.chz){flex-wrap:wrap}.legal summary{cursor:pointer;text-decoration:underline;padding:6px 0}.report{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted,#9aa)}.chz{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;font-size:17px}.pic{font-style:normal;font-size:34px;line-height:1;flex:0 0 auto}.picked{display:flex;align-items:center;gap:8px}.picked .pic{font-size:24px}.mo i{font-size:17px}#b-new:disabled{opacity:.75}
+#st-in .say{font-size:19px;line-height:1.35}#st-in .say b{font-size:14px}#st-in .say .said-src{font-size:12px}#st-foot:has(.chz){flex-wrap:wrap}.starts button{animation:none!important}.legal summary{cursor:pointer;text-decoration:underline;padding:6px 0}.report{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted,#9aa)}.chz{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;font-size:17px}.pic{font-style:normal;font-size:34px;line-height:1;flex:0 0 auto}.picked{display:flex;align-items:center;gap:8px}.picked .pic{font-size:24px}.mo i{font-size:17px}#b-new:disabled{opacity:.75}
 @media(max-width:760px){#title .when,#title .hero .tag{display:none}#title .hero{justify-content:flex-end;padding-top:0}#title .tease{order:-1;font-size:16px;margin:0;text-shadow:0 2px 8px #000}#title #t-photo{height:31vh}#title .big{margin:0}.tbar .tr{margin-left:auto}#lot .wiz h2{text-shadow:0 2px 8px #000}}
 .mo i{font-style:normal}
 @keyframes slide2{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -240,13 +242,13 @@ button.sm{min-height:40px}
  <div class="hero">
   <p class="when"><span class="dot"></span>Lusaka · 31 December 2026 · 23:52</p>
   <p class="tease" id="hook">An old man at the market looks at the fireworks and says: <q>You think this year was hard? Come, let me show you.</q></p>
-  <h1 class="big" aria-label="1961 to 2027"><span id="t-from">1961</span><span class="arr">→</span><span id="t-to">2027</span></h1>
+  <h1 class="big" aria-label="Life in Zambia, 1961 to 2027"><span id="t-from">1961</span><span class="arr">→</span><span id="t-to">2027</span></h1>
   <span class="tag"><i></i>The story of Zambia, from 1961 to today</span>
   <div class="starts"><button id="b-cont" hidden>Continue my life</button><button class="play" id="b-new">Play now</button></div>
   <small class="savenote"><span id="t-save"></span> <button class="linkbtn" id="b-reset" hidden>Start fresh</button></small>
  </div>
  <aside id="t-photo" aria-label="Real photos of Lusaka"></aside>
- <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it.</details> <span id="loadmsg">Loading the street…</span></small>
+ <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a></span> <span id="loadmsg">Loading the street…</span></small>
 </section>
 
 <section id="maker" class="screen" hidden>

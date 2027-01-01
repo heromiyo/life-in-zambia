@@ -11,7 +11,7 @@ Zambia's story belongs to everyone who lived it. Writers, teachers, historians, 
 5. **I make 3D characters.** Read [3D characters](#3d-characters).
 6. **I code.** Read [For coders](#for-coders).
 
-Writing a story with your own AI assistant is being built and isn't switched on yet. The plan is in [docs/how-to-add-your-story-with-your-ai.md](docs/how-to-add-your-story-with-your-ai.md).
+Two easier ways are being built and don't work yet: packs, where one small folder adds one story, person or language, and sending a story with your own AI assistant ([the plan](docs/how-to-add-your-story-with-your-ai.md)).
 
 ## The rules in one minute
 
@@ -120,6 +120,8 @@ The game needs people who look Zambian, in clothes that fit their time. You need
 - Start with [docs/how-it-works.md](docs/how-it-works.md). Each engine file has a comment at the top saying what it does and does not do.
 - The game has to work on a cheap Android phone with slow data. Keep the first load small, test at 360 pixels wide, and say in your pull request how you tested.
 - No sign-up, no tracking, and no calls to other sites while playing.
+- The source of `play/engine/world/world-sim.wasm` is missing for now, as the README says. Please don't send a changed copy of that file.
+- After changing a chapter or a lesson, run `node tools/make-pages.js` to remake the plain history pages.
 - Money, time and needs belong to the Blood rules in `rules/`. The page never changes money itself. Run `cd rules && blood test` if you change them.
 - For anything big, open an issue first so nobody wastes a weekend. [docs/VISION.md](docs/VISION.md) says what we're aiming for.
 - Using an AI to write code is fine. Read it, run it and understand it before you send it, and say so in the pull request. AI agents read [AGENTS.md](AGENTS.md) first.

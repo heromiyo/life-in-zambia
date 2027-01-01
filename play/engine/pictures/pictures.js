@@ -23,7 +23,7 @@ const LOOKS = {
 };
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(clamp(v * k, 0, 255)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 // Draws one person standing at (x, y = feet), h pixels tall. pose: idle, walk, talk, cheer, sit, wave. t: seconds. face: 1 right, -1 left.
-function person(g, id, x, y, h, { pose = 'idle', t = 0, face = 1, elder = false, holds = null } = {}) {
+function person(g, id, x, y, h, { pose = 'idle', t = 0, face = 1, elder = false, holds = null, feel = 'glad' } = {}) {
   const L = LOOKS[id] || LOOKS.m1, u = h / 100, skin = L.skin, arm = L.shorts || id === 'f2' || id === 'f4' || id === 'v1' ? skin : L.top;
   const bob = pose === 'cheer' ? Math.abs(Math.sin(t * 6)) * 5 : pose === 'walk' ? Math.abs(Math.sin(t * 7)) * 1.6 : Math.sin(t * 2) * .5, sit = pose === 'sit' ? 20 : 0;
   g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(0, 0, 17 * u, 4 * u, 0, 0, TAU); g.fill();
@@ -51,9 +51,9 @@ function person(g, id, x, y, h, { pose = 'idle', t = 0, face = 1, elder = false,
   if (elder) { box(g, '#4a3a2b', -12, -96.5, 25, 2.6); g.fillStyle = '#5a4734'; rr(g, -8, -105, 16, 9.5, 4); g.fill(); g.fillStyle = hair; g.beginPath(); g.arc(3, -84.6, 4.6, 0, Math.PI); g.fill(); }
   if (L.hat === 'helmet') { g.fillStyle = '#f2f2ec'; g.beginPath(); g.arc(0, -92, 10.6, Math.PI, TAU); g.fill(); box(g, '#f2f2ec', -11, -92.6, 25, 2.4); } if (L.hat === 'cap') { box(g, '#f4f4f0', -9, -102, 18, 7); box(g, '#1c2230', -9, -96.5, 21, 3); } if (L.hat === 'nurse') { g.fillStyle = '#fff'; rr(g, -7, -103, 14, 6, 2); g.fill(); box(g, '#2b7fa8', -7, -99, 14, 1.4); }
   if (L.hat === 'hood') { g.strokeStyle = L.top; g.lineWidth = 4.4; g.beginPath(); g.arc(-.6, -89, 9.6, Math.PI * .62, TAU * 1.02); g.stroke(); }
-  // face: eyes toward where they look, and a smile or an open mouth
+  // face: eyes toward where they look, and a mouth that fits the moment: a smile, a straight line on a hard day, turned down in mourning
   disc(g, '#fff', 2.2, -90, 1.8); disc(g, '#fff', 6.6, -90, 1.6); disc(g, '#120c08', 2.9, -90, 1); disc(g, '#120c08', 7.1, -90, .9);
-  if (pose === 'talk') { const o = 1 + Math.abs(Math.sin(t * 8)) * 2; g.fillStyle = '#3a1210'; g.beginPath(); g.ellipse(4.6, -84, 2.5, o, 0, 0, TAU); g.fill(); } else { g.strokeStyle = pose === 'cheer' ? '#fff' : '#2a1510'; g.lineWidth = pose === 'cheer' ? 2 : 1.1; g.beginPath(); g.arc(4.4, -86, 2.8, .25, Math.PI * .8); g.stroke(); }
+  if (pose === 'talk') { const o = 1 + Math.abs(Math.sin(t * 8)) * 2; g.fillStyle = '#3a1210'; g.beginPath(); g.ellipse(4.6, -84, 2.5, o, 0, 0, TAU); g.fill(); } else if (feel !== 'glad' && pose !== 'cheer') { g.strokeStyle = '#2a1510'; g.lineWidth = 1.2; g.beginPath(); if (feel === 'sad') g.arc(4.5, -81.4, 2.5, Math.PI * 1.18, Math.PI * 1.82); else { g.moveTo(2.6, -83.4); g.lineTo(6.6, -83.4); } g.stroke(); } else { g.strokeStyle = pose === 'cheer' ? '#fff' : '#2a1510'; g.lineWidth = pose === 'cheer' ? 2 : 1.1; g.beginPath(); g.arc(4.4, -86, 2.8, .25, Math.PI * .8); g.stroke(); }
   g.restore();
 }
 function flag(g, x, y, w, t = 0) { // Zambia's flag, with a little wind in it
@@ -130,7 +130,7 @@ function picture(g, o) {
   const H = Math.min(vh * .47, vw * .44), span = o.span || 4, k = Math.min(H / 1.6, vw / (span + 1.5));
   for (const p of [...o.people].sort((a, b) => b.d - a.d)) {
     const f = clamp((p.d + 1.2) / 9) ** .75, s = lerp(1, .42, f), y = lerp(vh * .955, hy + U * .12, f), x = c + p.x * k * lerp(1, .8, f); if (x < -H || x > w + H) continue;
-    person(g, p.look, x, y, H * s, { pose: p.pose, t: t + p.x * 1.7, face: p.face, elder: p.elder, holds: p.holds });
+    person(g, p.look, x, y, H * s, { pose: p.pose, t: t + p.x * 1.7, face: p.face, elder: p.elder, holds: p.holds, feel: o.feel });
     if (p.talk) { const bx = clamp(x + H * .3, H * .28, vw - H * .28), by = Math.max(H * .17, y - H * s * 1.24); g.fillStyle = '#fff'; rr(g, bx - H * .17, by - H * .1, H * .34, H * .18, H * .08); g.fill(); poly(g, '#fff', bx - H * .08, by + H * .06, bx + H * .02, by + H * .06, bx - H * .13, by + H * .15); for (let i = 0; i < 3; i++) disc(g, '#1c2a22', bx + (i - 1) * H * .08, by - H * .01 - Math.max(0, Math.sin(t * 6 - i)) * H * .025, H * .021); }
   }
   if (o.drums != null) for (let i = 0; i < 3; i++) { const x = c + U * (1 + i * .5), y = vh * .93, b = o.drums > 0 ? Math.abs(Math.sin(t * 9 + i)) * U * .05 : 0; poly(g, i % 2 ? '#6b3e1e' : '#8a5a34', x - U * .2, y - U * .5 - b, x + U * .2, y - U * .5 - b, x + U * .14, y, x - U * .14, y); g.fillStyle = '#ead9b4'; g.beginPath(); g.ellipse(x, y - U * .5 - b, U * .2, U * .06, 0, 0, TAU); g.fill(); }

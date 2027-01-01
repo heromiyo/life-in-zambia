@@ -159,9 +159,11 @@ function parseMoney(text, file = 'money-and-news.txt') {
 // Life between two chapters: an everyday moment whose years fit the gap, and the year it happens in.
 // Time only moves forward: the year is never before the chapter just played or after the next one, and never before "after".
 // A moment already lived is never offered again. Returns null when nothing fits, and the story simply goes on.
-function pickEveryday(list, { from, to, after = from, seen = [], rng = Math.random }) {
-  const lo = Math.max(from, after), fits = list.filter(s => s.years && !seen.includes(s.file) && Math.max(s.years[0], lo) <= Math.min(s.years[1], to));
-  if (!fits.length) return null;
+// The year is always later than the last thing the player lived, and a new place comes before the same room again.
+function pickEveryday(list, { from, to, after = from, seen = [], avoid = null, rng = Math.random }) {
+  const lo = Math.max(from, after) + 1, all = list.filter(s => s.years && !seen.includes(s.file) && Math.max(s.years[0], lo) <= Math.min(s.years[1], to));
+  if (lo > to || !all.length) return null;
+  const elsewhere = all.filter(s => s.place !== avoid), fits = elsewhere.length ? elsewhere : all;
   const s = fits[Math.min(fits.length - 1, Math.floor(rng() * fits.length))], a = Math.max(s.years[0], lo), b = Math.min(s.years[1], to);
   // somewhere between the two chapters, and not the chapter's own year when there is room
   const years = []; for (let y = a; y <= b; y++) years.push(y); const inside = years.filter(y => y > from && y < to), pool = inside.length ? inside : years;

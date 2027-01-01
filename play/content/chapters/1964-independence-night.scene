@@ -8,13 +8,13 @@ crowd: 40 celebrating
 cast: elder, uncle, auntie, you
 props: flagpole, stage, drums
 
-elder (point): Twenty-fourth of October, 1964. Look around you, mwana. The stadium is full.
+elder (point): Tonight, at midnight, it becomes the twenty-fourth of October, 1964. Look around you, mwana. The stadium is full.
 @chilenje1961 uncle (laugh): Three years ago you walked with me to Chilenje in the dark. Now look where we are standing.
 @home1961 auntie (laugh): Three years ago you stayed home frying groundnuts with me. Tonight nobody stays home.
 uncle (talk): In January Kaunda became Prime Minister at thirty-nine. Thirty-nine, iwe! [fact 2]
 you: Who is the woman at the front?
 > crowd hushes
-elder: Princess Mary. She reads a message from the Queen and hands over the instruments of independence. [fact 4]
+elder: Princess Mary. She reads a message from the Queen and hands over the papers that make Zambia free. [fact 4]
 > crowd cheers
 > drums play
 > crowd dances

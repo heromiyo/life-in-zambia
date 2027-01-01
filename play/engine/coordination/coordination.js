@@ -49,7 +49,7 @@ function Director(g, stage) {
     if (!sc || !sc.lines[i]) return null;
     const my = token; line = i; const l = sc.lines[i];
     if (l.before.length) { try { g.frame({ kind: 'wide', centre: stage.centre, side: stage.side, open: stage.open }); await Promise.race([Promise.all(l.before.map(a => { try { return direct(a); } catch (e) { console.error(e); } })), wait(7000)]); } catch (e) { console.error(e); } }
-    if (!sc) return null;
+    if (!sc || my !== token || line !== i) return l; // the player has read on: leave the picture to the newer line
     // The words always get shown: a person who failed to load, or a camera that cannot find its shot, never stops the story.
     const sp = stage.who(l.who), listeners = sc.cast.filter(r => r !== l.who).map(stage.who).filter(p => p && p.mesh && p.mesh.visible);
     const main = sp ? listeners.slice().sort((a, b) => a.mesh.position.distanceTo(sp.mesh.position) - b.mesh.position.distanceTo(sp.mesh.position))[0] : listeners[0];

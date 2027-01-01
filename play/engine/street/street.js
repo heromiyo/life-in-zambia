@@ -10,7 +10,7 @@ const K = n => 'K' + Math.round(n).toLocaleString('en-ZM');
 // Reads come from memory; every write goes to the first place that works here: localStorage, then IndexedDB,
 // then (only inside the claude.ai preview, where the page runs in a sandbox) the preview's private per-person storage.
 // If none works, the game still plays, and the title says progress can't be saved in this browser.
-const SAVE = 'liz.save.v2', PREF = 'liz.pref.v1', ONB = 'liz.onboard.v1', KEYS = [SAVE, PREF, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1'];
+const SAVE = 'liz.save.v2', PREF = 'liz.pref.v1', ONB = 'liz.onboard.v1', KEYS = [SAVE, PREF, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1', 'liz.lived.v1'];
 const mem = {}; let saver = { kind: 'none', put() {} };
 const store = {
   get(k) { return k in mem ? JSON.parse(JSON.stringify(mem[k])) : null; },
@@ -482,7 +482,10 @@ const PLACE_ID = ['home', 'market', 'rank', 'bank', 'unza', 'hospital', 'mall', 
 const flat = { t: 0, wait: 0, key: '', since: 0 };
 function freeView() { // the part of the screen the words don't cover
   const w = innerWidth, h = innerHeight, el = ui.screen === 'story' ? (ui.storyPanel ? $('story') : null) : ui.screen === 'maker' ? document.querySelector('#maker .side') : null;
-  if (!el) return { vw: w, vh: ui.screen === 'game' ? h * .62 : h };
+  if (!el) { // in daily life on a phone you stand above the panel of things to do, not behind it
+    const here = ui.screen === 'game' ? $('here').getBoundingClientRect() : null;
+    return { vw: w, vh: !here ? h : here.width > w * .6 ? Math.max(h * .42, Math.min(h * .62, here.top + 8)) : h * .86 };
+  }
   const r = el.getBoundingClientRect(); return r.width > w * .7 ? { vw: w, vh: Math.max(h * .3, r.top) } : { vw: Math.max(w * .4, r.left), vh: h };
 }
 function paintFlat(dt) {
@@ -494,11 +497,17 @@ function paintFlat(dt) {
   else if (sc && ui.screen === 'story') {
     o.place = sc.place === 'station' ? 'kapiri' : sc.place; const c = STAGE.centre, s = STAGE.side, line = flat.say;
     const add = (p, role) => { if (!p || !p.mesh.visible) return; const m = p.mesh.position; o.people.push({ look: p.id.replace('c:', ''), x: (m.x - c.x) * (role ? 1 : vw < 700 ? .34 : .62), // the crowd gathers in, so a small screen still shows it
-       d: (m.z - c.z) * s + (role ? 0 : 2.2), pose: pose(p), face: side(p.face == null ? p.mesh.rotation.y : p.face), elder: p === elder, talk: role && role === line && now < flat.sayUntil, holds: role === 'you' && flat.holds && now < flat.holdsUntil ? flat.holds : null }); };
+       d: (m.z - c.z) * s + (role ? 0 : 2.2), pose: pose(p), face: side(p.face == null ? p.mesh.rotation.y : p.face), elder: p === elder, cast: !!role, role, talk: role && role === line && now < flat.sayUntil, holds: role === 'you' && flat.holds && now < flat.holdsUntil ? flat.holds : null }); };
     for (const r of sc.cast) add(STAGE.who(r), r);
     const room = Math.max(3, Math.round(vw / 62)); for (const p of STAGE.extras.slice(0, Math.min(room + 4, pref.light ? 8 : 20))) add(p, null);
-    const xs = sc.cast.map(r => STAGE.who(r)).filter(Boolean).map(p => Math.abs(p.mesh.position.x - c.x)); o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...xs, 1)));
+    // Room for everyone: the speakers never stand on top of each other, the crowd stays behind them and wears other clothes.
+    const cast = o.people.filter(p => p.cast).sort((a, b) => a.x - b.x), gap = 1.15, worn = new Set(cast.map(p => p.look)), spare = [...new Set([...LIZ.looksFor(CONTENT.eras, sc.year), 'm2', 'f2', 'm6'])].filter(x => !worn.has(x));
+    for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = spare.splice(p.role.length % spare.length, 1)[0]; // nobody else wears exactly what the player chose
+    if (cast.length) { const mid = cast.reduce((a, p) => a + p.x, 0) / cast.length; for (let i = 1; i < cast.length; i++) cast[i].x = Math.max(cast[i].x, cast[i - 1].x + gap); const off = cast.reduce((a, p) => a + p.x, 0) / cast.length - mid; cast.forEach(p => (p.x -= off)); }
+    const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
+    o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...cast.map(p => Math.abs(p.x)), 1)));
     const pr = STAGE.props; if (pr.flagpole) o.flag = pr.flagpole.up ? pr.flagpole.up() : 0; o.stage = !!pr.stage; if (pr.drums) o.drums = pr.drums.beat ? pr.drums.beat() : 0; o.radio = !!pr.radio;
+    o.feel = sc.tone === 'mourning' ? 'sad' : ['queue', 'angry'].includes(sc.crowd.mood) ? 'steady' : 'glad'; // nobody smiles at a funeral
     o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = (sc.chapter === 'opening' || sc.chapter === 'independence') && hour > 23; const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since;
   } else if (ui.screen === 'game') {
     o.place = trip ? 'rank' : PLACE_ID[L.get('place')] || 'home'; o.people = [{ look: look.id, x: trip ? Math.sin(t) * .3 : 0, d: -.6, pose: trip ? 'walk' : me ? pose(me) : 'idle', face: 1 }]; for (let i = 0; i < 4; i++) { const k = ((t * .5 + i * 2.7) % 11) - 5.5; o.people.push({ look: ['f3', 'm1', 'f1', 'm4', 'v1'][(i + L.get('place')) % 5], x: i % 2 ? k : -k, d: 3 + i, pose: 'walk', face: i % 2 ? 1 : -1 }); } o.span = 4;
@@ -510,6 +519,8 @@ function paintFlat(dt) {
     ['m1', 'f1', 'm4', 'v1', 'm5', 'f4', 'm2', 'f3'].forEach((id, i) => o.people.push({ look: id, x: (i - 3.5) * 1.35, d: 2.6 + (i * 1.7) % 4, pose: mid || i % 3 === 0 ? 'cheer' : i % 3 === 1 ? 'talk' : 'idle', face: i % 2 ? 1 : -1 }));
   }
   if (ui.screen === 'story' && !sc && !newYear.big && ui.storyPanel === false && me) { o.people.length = 0; o.people.push({ look: look.id, x: .8, d: -.6, pose: 'walk', face: 1 }, { look: 'm3', x: -.8, d: -.6, pose: 'walk', face: 1, elder: true }); o.place = 'home'; }
+  // Always fill the whole screen: resizing the canvas, or a slow phone stepping down, must never leave the picture small in a corner.
+  const cv = ren.domElement; g.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); g.globalAlpha = 1;
   PIC.picture(g, o);
 }
 let last = performance.now(), lightT = 0, lamp = null;
@@ -1000,6 +1011,16 @@ function renderMaker() {
    <p class="note">Pick who you are. Your name and look stay on this phone only.</p>`;
 }
 $('mk-opts').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; look.id = b.dataset.id; renderMaker(); showPreview(); });
+// Where the player is in the story. Two open tabs share one phone's save, so a tab never pulls the other one back to an earlier chapter.
+const TAB = Math.random().toString(36).slice(2);
+function saveStep(extra) {
+  const s = store.get(ONB); if (!s || s.step !== 'story') return;
+  try { const o = JSON.parse(localStorage.getItem(ONB) || 'null'); if (o && o.step === 'story' && o.tab && o.tab !== TAB && Date.now() - (o.t || 0) < 6e5 && (o.chapter ?? -1) > (extra.chapter ?? s.chapter ?? -1)) return; } catch (e) {}
+  store.set(ONB, Object.assign(s, extra, { tab: TAB, t: Date.now() }));
+}
+const LIVED = 'liz.lived.v1'; // the chapters this life has walked through, so none is ever offered as new again
+const lived = id => store.set(LIVED, [...new Set([...(store.get(LIVED) || []), id])]);
+let startLine = -1; // the line a reload brings the player back to
 function onboard(step, extra = {}) { store.set(ONB, Object.assign({ step, look, seed, homePick, startMode: ui.startMode, t: Date.now() }, extra)); }
 function showMaker(keep) { if (!keep) { const ids = Object.keys(AVATARS()); look = { id: ids[Math.random() * ids.length | 0], name: '' }; } setUI({ screen: 'maker' }); renderMaker(); showPreview(); if (!keep) onboard('maker'); }
 $('mk-back').onclick = () => { photoMode = false; setUI({ screen: 'title' }); };
@@ -1092,7 +1113,7 @@ function rewind(from, to, done) {
   if (roomSet) roomSet.visible = false; if (W.tx > 200) { W.tx = PLACES[0].b.x - 4; W.tz = 0; camSnap = true; } // step out of the house before the years turn
   const yr = $('year'), w = $('wipe'); setUI({ year: 'rewind', storyPanel: false }); yr.classList.remove('go'); void yr.offsetWidth; yr.classList.add('go'); w.classList.add('rw');
   const t0 = performance.now(), dur = Math.min(2600, 900 + Math.abs(from - to) * 28), back = to < from ? -1 : 1, yaw0 = W.yaw, z0 = W.zoom, p0 = W.pitch || 1; W.ease = 5;
-  (function tick(t) { const f = Math.min(1, (t - t0) / dur), e = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2; const y = Math.round(from + (to - from) * e); yr.textContent = y; if (Math.abs(y - eraNow) >= 6 || f === 1) setEra(y);
+  (function tick(t) { const f = Math.max(0, Math.min(1, (t - t0) / dur)), e = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2; const y = Math.round(from + (to - from) * e); yr.textContent = y; if (Math.abs(y - eraNow) >= 6 || f === 1) setEra(y);
     W.yaw = yaw0 + back * Math.PI * 2 * e; W.zoom = z0 * (1 - .45 * Math.sin(Math.PI * f)); W.pitch = p0 + .9 * Math.sin(Math.PI * f);
     if (f < 1) requestAnimationFrame(tick); else { W.ease = 2.2; W.pitch = p0; w.classList.remove('rw'); setTimeout(() => { if (ui.year === 'rewind') setUI({ year: null }); }, 500); done && done(); } })(t0);
 }
@@ -1252,8 +1273,12 @@ const chosen = () => new Set(store.get(STORY_FLAGS) || []);
 function choose(tag, others = []) { const c = chosen(); for (const o of others) c.delete(o); c.add(tag); store.set(STORY_FLAGS, [...c]); } // picking again replaces the earlier pick on the same question
 // Play a scene in the story panel, one line per tap. A "choose:" line shows buttons; lines marked @tag only play after that choice.
 async function playScene(sc, when, finish) {
-  setUI({ storyPanel: false }); await ensureElder(); await DIRECTOR.play(sc);
-  let k = -1; const shown = [];
+  setUI({ storyPanel: false });
+  // The picture gets a few seconds to get ready. If it can't, the story goes on without it.
+  try { await Promise.race([(async () => { await ensureElder(); await DIRECTOR.play(sc); })(), new Promise(ok => setTimeout(ok, 5000))]); } catch (e) { console.error('[story] scene', e); }
+  const mine = playScene.n = (playScene.n || 0) + 1; // an older scene never draws over a newer one
+  let k = startLine > 0 && startLine < sc.lines.length ? startLine - 1 : -1; startLine = -1; const shown = [];
+  const madeUp = () => { const made = sc.cast.filter(r => r !== 'you' && (CONTENT.characters[r] || {}).madeUp).map(personName); return made.length ? `<p class="note">${esc(made.join(' and '))} ${made.length > 1 ? 'are' : 'is'} made up. Everything about history comes with a source you can tap.</p>` : ''; };
   const fits = l => !l.only || chosen().has(l.only);
   const nextIndex = () => { let j = k + 1; while (j < sc.lines.length && !fits(sc.lines[j])) j++; return j; };
   const draw = (extra = '') => {
@@ -1261,19 +1286,23 @@ async function playScene(sc, when, finish) {
     const mo = sc.everyday && moneyOf(sc.year);
     $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
   };
-  const next = async () => {
-    const b = $('st-next'); if (b) b.disabled = true;
+  const offer = l => {
+    $('st-foot').innerHTML = l.choose.map(o => `<button class="go alt chz" data-tag="${esc(o.tag)}" data-text="${esc(o.text)}">${pic(o.text)}</button>`).join('');
+    $('st-foot').querySelectorAll('[data-tag]').forEach((bt, _, all) => bt.onclick = () => { if (bt.disabled) return; all.forEach(x => (x.disabled = true)); /* a double tap counts once */ choose(bt.dataset.tag, l.choose.map(o => o.tag)); shown.push({ choice: bt.dataset.text }); next(); });
+  };
+  const done = () => { Promise.resolve(DIRECTOR.end()).catch(() => {}); finish(); };
+  const next = () => {
+    if (mine !== playScene.n || ui.screen !== 'story') return;
     k = nextIndex(); const l = sc.lines[k];
-    if (!l) { const made = sc.cast.filter(r => r !== 'you' && (CONTENT.characters[r] || {}).madeUp).map(personName); draw(made.length ? `<p class="note">${esc(made.join(' and '))} ${made.length > 1 ? 'are' : 'is'} made up. Everything about history comes with a source you can tap.</p>` : ''); await DIRECTOR.end(); return finish(); }
-    if (l.choose) {
-      draw(); $('st-foot').innerHTML = l.choose.map(o => `<button class="go alt chz" data-tag="${esc(o.tag)}" data-text="${esc(o.text)}">${pic(o.text)}</button>`).join('');
-      $('st-foot').querySelectorAll('[data-tag]').forEach(bt => bt.onclick = () => { choose(bt.dataset.tag, l.choose.map(o => o.tag)); shown.push({ choice: bt.dataset.text }); next(); });
-      return;
-    }
-    // Life goes on: whatever happens to the picture, the words come and Next comes back.
-    let said = null; try { said = await Promise.race([DIRECTOR.say(k), new Promise(ok => setTimeout(() => ok(l), 8000))]); } catch (e) { console.error('[story]', e); said = l; }
-    if (!said) { if (ui.screen !== 'story') return; said = l; } shown.push(said); flat.say = said.who; flat.sayUntil = performance.now() + Math.min(7000, 1500 + said.text.length * 45); draw();
-    if (nextIndex() >= sc.lines.length && !sc.lines.slice(k + 1).some(x => x.choose && fits(x))) { const made = sc.cast.filter(r => r !== 'you' && (CONTENT.characters[r] || {}).madeUp).map(personName); if (made.length) $('st-in').insertAdjacentHTML('beforeend', `<p class="note">${esc(made.join(' and '))} ${made.length > 1 ? 'are' : 'is'} made up. Everything about history comes with a source you can tap.</p>`); await DIRECTOR.end(); return finish(); }
+    if (!l) { draw(madeUp()); return done(); }
+    if (l.choose) { draw(); return offer(l); }
+    if (!sc.everyday) saveStep({ line: k }); // a reload comes back to these words, and to the choice under them
+    // The words come at once and Next works at once. The people move while the player reads; nobody waits for them.
+    try { Promise.resolve(DIRECTOR.say(k)).catch(e => console.error('[story]', e)); } catch (e) { console.error('[story]', e); }
+    shown.push(l); flat.say = l.who; flat.sayUntil = performance.now() + Math.min(7000, 1500 + l.text.length * 45); draw();
+    const after = nextIndex();
+    if (after >= sc.lines.length) { $('st-in').insertAdjacentHTML('beforeend', madeUp()); return done(); }
+    if (sc.lines[after].choose) { k = after; return offer(sc.lines[after]); } // the choice stands right under the words that lead to it
     $('st-foot').innerHTML = '<button class="go" id="st-next">Next</button>'; $('st-next').onclick = next;
   };
   next();
@@ -1284,7 +1313,8 @@ const momentPic = t => MOMENT_PIC[String(t).toLowerCase().split(/[^a-z]+/)[0]] |
 let shownPres = {};
 // First visit: a short road through the big moments (about 4 to 5 minutes to midnight). After that, all chapters.
 const QUICK = ['chachacha', 'independence', 'kwacha1968', 'tazara', 'multiparty1991', 'gabon1993', 'thirdterm2001', 'afcon2012', 'termlimits2026'];
-function makeRoute() { const all = STORY.chapters.map((c, i) => i); if (pref.fullStory) return all; const q = QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0); return q.length > 3 ? q : all; }
+function makeRoute() { const all = STORY.chapters.map((c, i) => i); const o = store.get(ONB); if (o && Array.isArray(o.route) && o.route.length) return o.route.filter(i => STORY.chapters[i]); // the years this player asked for
+  const q = QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0); return q.length > 3 ? q : all; }
 function nextAfter(n) { const route = ui.route, p = route.indexOf(n); if (p >= 0) return p < route.length - 1 ? route[p + 1] : -1; return n < STORY.chapters.length - 1 ? n + 1 : -1; }
 async function startStory(n) {
   setUI({ screen: 'story', storyPanel: false }); await ensureElder(); showLabels(false); setTimeout(slideIn, 0);
@@ -1292,7 +1322,7 @@ async function startStory(n) {
   const sc = CONTENT.trial || CONTENT.scenes.opening;
   playScene(sc, null, () => {
     if (CONTENT.trial) { $('st-foot').innerHTML = '<button class="go" id="st-next">Play it again</button>'; $('st-next').onclick = () => startStory(-1); return; }
-    $('st-foot').innerHTML = '<button class="go" id="st-next">Show me</button><button id="st-skip">Skip to today</button>';
+    $('st-foot').innerHTML = '<button class="go" id="st-next">Show me</button><button id="st-skip">Skip the story</button>';
     $('st-next').onclick = () => rewind(2026, STORY.chapters[ui.route[0]].year, () => playChapter(ui.route[0]));
     $('st-skip').onclick = () => storyEnd();
   });
@@ -1321,11 +1351,24 @@ function storyView(on) {
   if (matchMedia('(min-width:1000px) and (orientation:landscape)').matches) { const pw = parseFloat(st.width) || 0; cam.setViewOffset(w, h, (pw + 16) / 2, 0, w, h); }
   else if (w < 760 || h > w) { const mh = parseFloat(st.maxHeight) || h * .58, free = Math.max(h * .3, h - mh - 10); cam.setViewOffset(w, h, 0, h / 2 - free * .5, w, h); }
 }
+// One tap, one step: a quick double tap on a story button counts once, and a button that already started something does not start it twice.
+let lastTap = 0;
+$('st-foot').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = performance.now(); if (t - lastTap < 250 || (b.hitAt && t - b.hitAt < 4000)) return e.stopPropagation(); lastTap = b.hitAt = t; }, true);
 function slideIn() { const st = $('story'); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); }
+// The one way on from a chapter: to the next year, or to midnight after the last one.
+const onLabel = n => { const nx = nextAfter(n); return nx < 0 ? 'To midnight' : 'Next: ' + STORY.chapters[nx].year; };
+function onward(n) { const c = STORY.chapters[n], nx = nextAfter(n); if (c.president) shownPres[c.president] = 1; if (L) act(OP.chapter, n, 0, true); if (nx < 0) return newYearEnding(); liveBetween(n, nx); }
 function playChapter(n, o = {}) {
-  { const sc = CONTENT.scenes[STORY.chapters[n].id]; if (sc && !o.cards) { setUI({ chapter: n }); { const s2 = store.get(ONB); if (s2 && s2.step === 'story') { s2.chapter = n; s2.past = false; store.set(ONB, s2); } } const c = STORY.chapters[n]; const route = ui.route, rp = route.indexOf(n); return playScene(sc, c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : ''), () => { $('st-foot').innerHTML = '<button class="go" id="st-next">Live it</button>'; $('st-next').onclick = () => playChapter(n, { cards: true }); }); } }
+  { const sc = CONTENT.scenes[STORY.chapters[n].id], c = STORY.chapters[n]; if (sc && !o.cards) { setUI({ chapter: n }); saveStep({ chapter: n, past: false, line: Math.max(0, startLine) });
+    const route = ui.route, rp = route.indexOf(n);
+    return playScene(sc, c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : ''), () => {
+      lived(c.id); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
+      if (CH_PHOTO[c.id]) $('st-in').insertAdjacentHTML('beforeend', photoHTML(...CH_PHOTO[c.id])); // what it really looked like
+      $('st-foot').innerHTML = `<button id="st-more">Real facts</button><button class="go" id="st-go">${onLabel(n)}</button>`;
+      $('st-go').onclick = () => onward(n); $('st-more').onclick = () => playChapter(n, { cards: true });
+    }); } }
   if (!o.cards) DIRECTOR.stop();
-  setUI({ chapter: n }); { const o = store.get(ONB); if (o && o.step === 'story') { o.chapter = n; o.past = false; store.set(ONB, o); } } setTimeout(slideIn, 0); const c = STORY.chapters[n]; if (!o.cards) storyClock = { h: /independence|riots|gabon|darkhours/.test(c.id) ? 22 : [17.6, 16.2, 17.9][n % 3], out: c.id === 'darkhours' }; setEra(c.year);
+  setUI({ chapter: n }); saveStep({ chapter: n, past: !!o.cards, line: 0 }); setTimeout(slideIn, 0); const c = STORY.chapters[n]; if (!o.cards) storyClock = { h: /independence|riots|gabon|darkhours/.test(c.id) ? 22 : [17.6, 16.2, 17.9][n % 3], out: c.id === 'darkhours' }; setEra(c.year);
   if (c.id === 'independence' && !o.cards) storyClock.h = 23.9;
   if (!o.cards) {
   const kap = c.id === 'tazara', at = kap ? new THREE.Vector3(KAPIRI.x + 10, 0, KAPIRI.z + 6) : PLACES[c.place] ? PLACES[c.place].b : PLACES[1].b; if (kap) me.mesh.position.set(KAPIRI.x + 2.6, 1, KAPIRI.z + 4); else me.mesh.position.set(at.x - 7, 0, Math.sign(at.z || 1) * 8.4); // on the pavement in front of the place, so the camera stands in the open road me.play('Idle_A');
@@ -1336,10 +1379,9 @@ function playChapter(n, o = {}) {
   const draw = () => {
     setUI({ storyPanel: true }); $('st-title').textContent = c.title; const route = ui.route, rp = route.indexOf(n); $('st-when').textContent = c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : '');
     const extras = (c.president && !shownPres[c.president] ? presCard(c.president) : '') + (c.extra || []).map(cardHTML).join('') + (c.videos || []).map(v => `<a class="act vid" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span>Watch: ${esc(v.title)}<small>${esc(v.channel)} on YouTube</small></span><em>▶</em></a>`).join('');
-    $('st-in').innerHTML = (CH_PHOTO[c.id] ? photoHTML(...CH_PHOTO[c.id]) : '') + `<p class="you">${esc(c.you)}</p>` + c.moments.map((m, i) => `<button class="mo ${done.has(i) ? 'done' : ''}" data-i="${i}"><i>${done.has(i) ? '✓' : momentPic(m.do)}</i><span>${esc(m.do)}</span>${open === i ? `<span class="open"><span>${esc(m.story)}</span>${src(m.fact)}</span>` : ''}</button>`).join('') + (done.size >= Math.min(2, c.moments.length) ? extras : '');
-    const nx = nextAfter(n), last = nx < 0;
-    $('st-foot').innerHTML = `<button id="st-list">Timeline</button><button class="go" id="st-go" ${done.size ? '' : 'disabled'}>${last ? 'To midnight' : 'Next: ' + STORY.chapters[nx].year}</button>`;
-    $('st-go').onclick = () => { if (c.president) shownPres[c.president] = 1; if (L) act(OP.chapter, n, 0, true); if (last) return newYearEnding(); liveBetween(n, nx); };
+    $('st-in').innerHTML = (CH_PHOTO[c.id] ? photoHTML(...CH_PHOTO[c.id]) : '') + `<p class="you">${esc(c.you)}</p>` + c.moments.map((m, i) => `<button class="mo ${done.has(i) ? 'done' : ''}" data-i="${i}"><i>${done.has(i) ? '✓' : momentPic(m.do)}</i><span>${esc(m.do)}</span>${open === i ? `<span class="open"><span>${esc(m.story)}</span>${src(m.fact)}</span>` : ''}</button>`).join('') + extras;
+    $('st-foot').innerHTML = `<button id="st-list">All years</button><button class="go" id="st-go">${onLabel(n)}</button>`;
+    $('st-go').onclick = () => onward(n);
     $('st-list').onclick = timeline;
   };
   $('st-in').onclick = e => { if (e.target.closest('a')) return; const b = e.target.closest('.mo'); if (!b) return; const i = +b.dataset.i; open = open === i ? -1 : i; if (!done.has(i)) done.add(i); if (open === i) { if (DIRECTOR.scene) { const beat = DIRECTOR.moment(c.moments[i].do); flat.holds = beat === 'read' ? 'paper' : /flag/i.test(c.moments[i].do) ? 'flag' : null; flat.holdsUntil = performance.now() + 6000; } else { me.play(['Talk', 'Cheering', 'Sit_Chair_Idle', 'Talk'][i % 4], .25, true); setTimeout(() => me.play('Idle_A'), 2600); } } draw(); };
@@ -1351,17 +1393,17 @@ function playChapter(n, o = {}) {
 const EVERYDAY = 'liz.everyday.v1';
 function liveBetween(n, nx) {
   const c = STORY.chapters[n], to = STORY.chapters[nx], on = () => rewind(eraNow, to.year, () => playChapter(nx));
-  { const s = store.get(ONB); if (s && s.step === 'story') { s.chapter = n; s.past = true; store.set(ONB, s); } }
+  saveStep({ chapter: n, past: true, line: 0 });
   const radio = []; for (let i = n + 1; i < nx; i++) for (const m of STORY.chapters[i].moments) radio.push([STORY.chapters[i].year, m]);
-  let left = to.year - c.year >= 8 ? 2 : 1, year = c.year;
+  let place = (CONTENT.scenes[c.id] || {}).place, left = to.year - c.year >= 10 ? 2 : 1, year = Math.max(c.year, ...(String(c.date).match(/\b(19|20)\d\d\b/g) || []).map(Number).filter(y => y <= to.year)); // a chapter can run over a few years (2018 and 2020): life goes on from its last one
   const step = () => {
-    const pick = left-- > 0 ? LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: to.year, after: year, seen: store.get(EVERYDAY) || [] }) : null;
+    const pick = left-- > 0 ? LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] }) : null;
     if (!pick) return on();
-    year = pick.year; store.set(EVERYDAY, [...(store.get(EVERYDAY) || []), pick.scene.file]);
+    year = pick.year; place = pick.scene.place; store.set(EVERYDAY, [...(store.get(EVERYDAY) || []), pick.scene.file]);
     const go = () => playScene(Object.assign({}, pick.scene, { year, everyday: true }), `${year} · Life goes on`, () => {
-      const near = radio.filter(r => r[0] <= year && r[0] > c.year), got = near.length ? near[Math.random() * near.length | 0] : null; if (got) radio.splice(radio.indexOf(got), 1);
-      if (got) { $('st-in').insertAdjacentHTML('beforeend', `<div class="card"><span class="k">On the radio, ${got[0]}</span>${src(got[1].fact)}</div>`); $('st-in').scrollTop = 1e6; }
-      const more = left > 0 && LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: to.year, after: year, seen: store.get(EVERYDAY) || [] });
+      const then = radio.filter(r => r[0] === year), near = then.length ? then : radio.filter(r => r[0] < year && r[0] > c.year), got = near.length ? near[Math.random() * near.length | 0] : null; if (got) radio.splice(radio.indexOf(got), 1);
+      if (got) { $('st-in').insertAdjacentHTML('beforeend', `<div class="card"><span class="k">Meanwhile in Zambia</span>${src(got[1].fact)}</div>`); $('st-in').scrollTop = 1e6; }
+      const more = left > 0 && LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] });
       $('st-foot').innerHTML = `<button class="go" id="st-next">${more ? 'Life goes on' : 'On to ' + to.year}</button>`; $('st-next').onclick = step;
     }).catch(e => { console.error('[everyday]', e); on(); });
     rewind(eraNow, year, go);
@@ -1370,26 +1412,31 @@ function liveBetween(n, nx) {
 }
 const moneyOf = y => CONTENT.money.find(m => y >= m.from && y <= m.to);
 function timeline() {
-  sheet('Timeline', STORY.chapters.map((c, i) => `<button class="act" data-c="${i}"><span>${esc(c.title)}<small>${esc(c.date)}</small></span><em>${c.year}</em></button>`).join('') + `<button class="act" data-c="end"><span>Midnight, New Year 2027</span><em>2027</em></button>`);
+  sheet('All years', STORY.chapters.map((c, i) => `<button class="act" data-c="${i}"><span>${esc(c.title)}<small>${esc(c.date)}</small></span><em>${c.year}</em></button>`).join('') + `<button class="act" data-c="end"><span>Skip to midnight, 31 December 2026<small>Jumps over all the years in between</small></span><em>2027</em></button>`);
   $('s-in').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.c === 'end') return newYearEnding(); const i = +b.dataset.c; rewind(eraNow, STORY.chapters[i].year, () => playChapter(i)); });
 }
 function newYearEnding() {
   rewind(eraNow, 2026, () => {
     storyClock = { h: 23.98, out: false }; const at = PLACES[7].b; me.mesh.position.set(at.x - 7, 0, at.z - 6); elder.mesh.position.set(at.x - 8.5, 0, at.z - 5); storyCam(at.x - 7.5, at.z - 5.5, at.z, { zoom: 2.2, pitch: .3, lift: 3.2, turn: .2 }); newYear.big = true;
     if (!fireworks) forceFireworks();
-    let n = 10; const yr = $('year'); setUI({ year: 'count' });
+    let n = 5; const yr = $('year'); setUI({ year: 'count' });
     (function count() { yr.textContent = n > 0 ? n : '2027'; if (n-- > 0) setTimeout(count, 700); else { me.play('Cheering'); elder.play('Cheering'); setTimeout(() => { setUI({ year: null }); W.zoom = 1.6; W.pitch = .4; W.lift = .3; askWish(); slideIn(); }, 2600); } })();
   });
 }
 function askWish() {
+  store.del(ONB); // the story is complete: Continue now opens daily life, never the story again
+  const seen = new Set(store.get(LIVED) || []), left = STORY.chapters.map((c, i) => i).filter(i => !seen.has(STORY.chapters[i].id));
+  const walk = route => { onboard('story', { chapter: route[0], route }); setUI({ route: makeRoute() }); newYear.big = false; rewind(2026, STORY.chapters[route[0]].year, () => playChapter(route[0])); };
   setUI({ storyPanel: true }); $('st-title').textContent = 'Happy New Year 2027!'; $('st-when').textContent = '00:00';
-  $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>Natotela for walking with me, mwana. Now it is your turn. What do you want for Zambia in 2027?</div>
-   <label class="lbl" for="wish">Your wish (it stays on this phone and goes only on your picture)</label><input id="wish" maxlength="60" placeholder="Jobs for the youth">` + (STORY.newyear || []).map(cardHTML).join('');
-  if (!pref.fullStory) { pref.fullStory = true; store.set(PREF, pref); }
-  $('st-foot').innerHTML = `<button class="go" id="st-pic">Make my picture</button><button id="st-live">Keep living in Lusaka</button>`;
-  $('st-in').insertAdjacentHTML('beforeend', `<button class="act" id="st-all"><span>Walk through all ${STORY.chapters.length} chapters<small>Every moment from 1961 to 2026, with sources</small></span><em>›</em></button>`);
+  $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>That is the whole story, mwana. You made it to 2027! Now live your own life in Lusaka.</div>
+   <label class="lbl" for="wish">What do you want for Zambia in 2027? (It stays on this phone and goes only on your picture)</label><input id="wish" maxlength="60" placeholder="Jobs for the youth">
+   <button class="act" id="st-pic"><span>📷 Make my picture<small>Your street in 1964 and 2027, to share</small></span><em>›</em></button>`
+   + (left.length ? `<button class="act" id="st-all"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'} of the story<small>Only the ones you have not lived yet</small></span><em>›</em></button>` : '')
+   + `<button class="act" id="st-again"><span>Play the story again</span><em>›</em></button>` + (STORY.newyear || []).map(cardHTML).join('');
+  $('st-foot').innerHTML = `<button class="go" id="st-live">Live my own life in Lusaka</button>`;
   $('st-in').scrollTop = 0;
-  $('st-all').onclick = () => { setUI({ route: STORY.chapters.map((c, i) => i) }); timeline(); };
+  if (left.length) $('st-all').onclick = () => walk(left);
+  $('st-again').onclick = () => { store.del(LIVED); store.del(EVERYDAY); walk(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); };
   $('st-pic').onclick = () => { const w = $('wish').value.replace(/[<>]/g, '').trim().slice(0, 60); openPhoto(w); };
   $('st-live').onclick = storyEnd;
 }
@@ -1401,7 +1448,12 @@ async function elderToMarket() {
 function forceFireworks() { newYear.force = true; newYear(); }
 
 $('d-map').onclick = openMap; if ($('firstday')) $('firstday').onclick = () => openHustle('first'); if ($('d-gift')) $('d-gift').onclick = () => openHustle(); $('needs').onclick = () => openMe('needs'); $('needs').style.cursor = 'pointer'; $('needs').style.pointerEvents = 'auto'; if ($('gowork')) $('gowork').onclick = () => openTrip(JOBAT[L.get('job')]); $('d-phone').onclick = openPhone; $('d-news').onclick = openNews; $('d-photo').onclick = () => openPhoto(''); $('d-menu').onclick = openMenu;
-$('b-new').onclick = () => { setUI({ startMode: 'story' }); showMaker(); };
+$('b-new').onclick = () => {
+  const has = store.get(SAVE) || (store.get(ONB) && store.get(ONB).step !== 'done'); if (!has) return newLife();
+  sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
+  $('nl-no').onclick = () => { closeSheet(); resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
+};
+const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED].forEach(k => store.del(k)); shownPres = {}; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(FLAT);
 function set3D(on) { if (on && !can3D()) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.g3 = on; store.set(PREF, pref); location.reload(); }
@@ -1418,7 +1470,7 @@ async function resume() {
   }
   if (!s) return;
   try { L = Z.replay(s.seed, s.settings, s.log); seed = s.seed; look = s.look && s.look.id ? s.look : { id: 'm1', name: '' }; saveLog = s.log; SETTINGS.values = s.settings; await placeMe();
-    if (o && o.step === 'story') { const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; return startStory(nx >= 0 ? nx : ch); }
+    if (o && o.step === 'story') { const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; if (o.past && ch >= 0 && nx < 0) { await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return newYearEnding(); } startLine = o.past ? -1 : o.line || -1; { const at = STORY.chapters[nx >= 0 ? nx : ch]; if (at) setEra(at.year); } return startStory(nx >= 0 ? nx : ch); }
     enterGame(); elderToMarket();
   } catch (e) { console.error(e); toast('That save could not be read. Start a new life.'); }
 }
@@ -1426,7 +1478,7 @@ async function resume() {
 function resetPhone() {
   sheet('Start fresh on this phone?', `<p class="note">This forgets your saved life, your family roll and your story progress, on this phone only. It can't be undone.</p>`, '<button class="go" id="rs-yes">Forget and start fresh</button><button id="rs-no">Keep my life</button>');
   $('rs-no').onclick = closeSheet;
-  $('rs-yes').onclick = () => { [SAVE, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1'].forEach(k => store.del(k)); delete pref.lot; delete pref.fullStory; store.set(PREF, pref); closeSheet(); toast('Fresh start. Tap Play now.'); titleButtons(); };
+  $('rs-yes').onclick = () => { [SAVE, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1', LIVED].forEach(k => store.del(k)); delete pref.lot; delete pref.fullStory; store.set(PREF, pref); closeSheet(); toast('Fresh start. Tap Play now.'); titleButtons(); };
 }
 function titleButtons() {
   const has = !!(store.get(SAVE) || (store.get(ONB) && store.get(ONB).step !== 'done'));
@@ -1448,8 +1500,8 @@ function titlePhotos() {
   box.innerHTML = '<span></span>';
   const show = () => {
     if (ui.screen !== 'title' || gen !== titlePhotos.gen) return; const { p, label } = order[i++ % order.length], img = new Image();
-    img.onload = () => { const old = [...box.querySelectorAll('img')]; box.insertBefore(img, box.firstChild.nextSibling || null); requestAnimationFrame(() => img.classList.add('on')); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 2000); }); box.querySelector('span').textContent = `${label} · real photo: ${p.artist}, ${p.licence}`; };
-    img.alt = label; img.src = p.file; setTimeout(show, 8000);
+    img.onload = () => { const old = [...box.querySelectorAll('img')]; box.insertBefore(img, box.firstChild.nextSibling || null); requestAnimationFrame(() => img.classList.add('on')); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 2000); }); const cap = `${label} · real photo: ${p.artist}, ${p.licence}`; setTimeout(() => { if (img.isConnected && img.classList.contains('on')) box.querySelector('span').textContent = cap; }, old.length ? 900 : 0); setTimeout(show, 8000); }; // the name changes halfway through the fade, and the next photo waits for this one
+    img.onerror = () => setTimeout(show, 8000); img.alt = label; img.src = p.file;
   };
   show();
 }

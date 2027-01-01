@@ -1,0 +1,192 @@
+{
+ "note": "Made by tools/make-pages.js. Which facts the answers were read against, and the date each page last changed.",
+ "facts": {
+  "chachacha 1": "9ccdbb4f6955",
+  "chachacha 3": "b6d1a56808a6",
+  "chachacha 2": "ae3d73f55c0c",
+  "chachacha 6": "fb7975f52488",
+  "independence 3": "675a819dae3f",
+  "independence 2": "e58e3ba95a29",
+  "independence kaunda.1": "abe046ef0f64",
+  "independence 5": "e169d0aad21c",
+  "independence 4": "bec22c629aed",
+  "independence 6": "d7449c4af899",
+  "unza 1": "761ec941d988",
+  "unza 4": "98c5ececc710",
+  "unza 3": "bc83bbc48108",
+  "kwacha1968 1": "4d388d728cf1",
+  "kwacha1968 2": "8fb505052911",
+  "kwacha1968 3": "750904d2e856",
+  "kwacha1968 4": "b5fed48c5221",
+  "kwacha1968 5": "e5b0847e7180",
+  "oneparty 1": "0d83e0c97dc3",
+  "oneparty 3": "46695007e312",
+  "oneparty riots1990.4": "e7de7cff9d84",
+  "oneparty 4": "9f0af8ea7c94",
+  "oneparty 7": "96ef4230e358",
+  "tazara 1": "04b3531ac76c",
+  "tazara 2": "fea058331b9d",
+  "tazara 3": "42d6d3a9b26b",
+  "riots1986 1": "2eeac5637603",
+  "riots1986 2": "a64c52ccf8d3",
+  "riots1986 3": "12419ffd2f5f",
+  "riots1990 1": "f1c2fc505012",
+  "riots1990 3": "d19826639982",
+  "riots1990 4": "e7de7cff9d84",
+  "multiparty1991 1": "330526087f6e",
+  "multiparty1991 riots1990.4": "e7de7cff9d84",
+  "multiparty1991 2": "0be94b804d9b",
+  "multiparty1991 3": "3ac53b25d8d6",
+  "multiparty1991 5": "7f12cbea2864",
+  "multiparty1991 6": "3624a4f4f4bb",
+  "gabon1993 1": "176cccca8b60",
+  "gabon1993 2": "4862673ae6e3",
+  "gabon1993 3": "53b11e8df82b",
+  "gabon1993 4": "99046e390c49",
+  "gabon1993 5": "3e0ae3b4dedd",
+  "thirdterm2001 1": "f41fa3cde3e7",
+  "thirdterm2001 6": "358958cf5552",
+  "thirdterm2001 5": "a4eeab785c1d",
+  "thirdterm2001 4": "81c17bcf6fb8",
+  "hipc2005 1": "9834d81001ae",
+  "hipc2005 2": "283289a8e3f6",
+  "hipc2005 3": "81214c50091c",
+  "pf2011 3": "5868d50699db",
+  "pf2011 2": "58cfbe0ce353",
+  "pf2011 4": "7745331147d5",
+  "afcon2012 1": "06f3fc0dbd30",
+  "afcon2012 2": "235290f1c866",
+  "rebase2013 1": "35fc849202a0",
+  "rebase2013 2": "6de36f504a6d",
+  "eligible2018 1": "b61ab223e077",
+  "eligible2018 extra 1.1": "78541c48750d",
+  "eligible2018 3": "dbfa62ab43c9",
+  "eligible2018 2": "cebec53a0b01",
+  "handover2021 1": "becf57c83195",
+  "handover2021 2": "2b196e596c1d",
+  "handover2021 3": "b2173d82d4a0",
+  "darkhours 2": "2fddffee9941",
+  "darkhours extra 2.1": "70c3cc1da5e5",
+  "darkhours 3": "7821aa50762e",
+  "termlimits2026 2": "ca907f874a4b",
+  "termlimits2026 1": "aa6d435b1bf8",
+  "termlimits2026 3": "697c17b73b68",
+  "termlimits2026 4": "0c545e1f6e43",
+  "termlimits2026 7": "d19e424c1f4a"
+ },
+ "pages": {
+  "history/1961-cha-cha-cha/": [
+   "9d24e73af983",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1964-independence/": [
+   "7e5241c7e66f",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1966-university-of-zambia/": [
+   "319ad38ed629",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1968-kwacha/": [
+   "9eb8d6132cdc",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1972-one-party-state/": [
+   "04c1a224a2c3",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1976-tazara-railway/": [
+   "23a825c3ab78",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1986-food-riots/": [
+   "5874acf82707",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1990-food-riots-and-coup-attempt/": [
+   "5b9436ff98af",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1991-multiparty-election/": [
+   "5fdaf00e83c2",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/1993-gabon-air-disaster/": [
+   "36b70c2933c0",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2001-third-term-debate/": [
+   "98e3decb7e38",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2005-debt-relief/": [
+   "c60e6c1e8d61",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2011-election/": [
+   "78b60980e7fd",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2012-africa-cup-of-nations/": [
+   "0fe8ff85f376",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2013-new-kwacha/": [
+   "b0f100e8cdf8",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2018-what-counts-as-a-term/": [
+   "4e8063f24652",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2021-election-and-handover/": [
+   "9ad3b574d682",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2024-drought-and-power-cuts/": [
+   "861b0dc70191",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/2026-term-limits/": [
+   "57e628d95337",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "history/": [
+   "c2b160442e05",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "questions/": [
+   "e33c82892beb",
+   "2027-01-01",
+   "2027-01-01"
+  ],
+  "": [
+   "31df10705b1b",
+   "2027-01-01"
+  ],
+  "teachers": [
+   "d718dd17c262",
+   "2027-01-01"
+  ]
+ }
+}
