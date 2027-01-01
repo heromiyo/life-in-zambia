@@ -1,0 +1,20 @@
+# A made-up morning. It says nothing about history, so it needs no sources.
+title: The canoe to school
+place: river-landing
+year: 1994
+years: 1964-2026
+time: 06:40
+crowd: 4 quiet
+cast: grandma-namasiku, cousin, you
+props: dugout-canoe
+
+> cousin walks to you
+cousin (wave): Hurry! The river came up while we slept.
+grandma-namasiku (point): Your books. Where will you put your books?
+choose: 🧺 Carry them on your head -> carried | 🥣 Put them in Grandma's pot -> potted
+@carried cousin (laugh): You look like a small, clever tree.
+@carried grandma-namasiku (cheer): Dry! Every page is dry!
+@potted cousin (laugh): We are the only school with maths in a cooking pot.
+@potted grandma-namasiku (cheer): Dry! And I want that pot back before supper.
+grandma-namasiku (talk): I never learned to read. So after supper, you read to me.
+you (talk): I will, Grandma.

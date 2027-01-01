@@ -55,9 +55,12 @@ Simple enough that a Zambian developer understands it from the folder tree alone
 
 ## Contributing
 
+- **Anyone can add, and the door is a pack:** one small folder with a story, a person, a place, a thing, a sound or a language. The game finds packs by itself, so adding one never means editing the game or a shared list. A pack is never code. A phone is enough to make one, on the "Add to the game" page.
+- **The checker speaks plain English**, and it's the same one on the phone page, on a computer and in GitHub's checks.
+- **Packs cost nothing until they're needed.** A pack that is missing, broken or slow is left out, and the story goes on.
 - A chapter, character or place is one plain, readable file. No engine knowledge and no build step are needed, and the checker explains mistakes in plain English.
-- An artist can drop in one `.glb` file with a short `.character` file and see it in the game at once.
-- Planned: writing a story through your own AI assistant, with automatic checks, a public page for comments, a fact check and a final decision by a named panel (historian, educator, journalist, maintainer). Votes rank and flag stories, but never decide.
+- An artist can drop in one `.glb` file with a short `.character` file and see it in the game at once. Any standard skeleton works, and every model also has a picture, because most phones play in pictures.
+- Planned: sending a story straight from your own AI assistant, with automatic checks, a public page for comments, a fact check and a final decision by a named panel (historian, educator, journalist, maintainer). Votes rank and flag stories, but never decide.
 - No personal data: no names, phones, emails or stored IP addresses from contributors inside the game.
 
 ## Also planned

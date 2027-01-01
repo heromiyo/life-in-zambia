@@ -1,0 +1,9 @@
+kind: language
+name: Simple English
+about: The same game in shorter, easier words, for children and new readers.
+credit: The Life in Zambia team
+licence: MIT
+code: en
+own-name: Simple English
+checked-by-speaker: yes
+in-play: no

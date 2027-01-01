@@ -40,6 +40,7 @@ const TONES = { mourning: 'a funeral or a national loss: people stand still, and
 const NAME_RULES = {
   scene: /^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*\.scene$/,
   character: /^[a-z]+(-[a-z]+)*\.character$/,
+  prop: /^[a-z0-9]+(-[a-z0-9]+)*\.prop$/,
 };
 
 // Words in a line that promise something the picture has to show.
@@ -103,15 +104,15 @@ function parseAction(t, at) {
   return { who: w[0], verb, target: rest[0] || null, at };
 }
 function parseCharacter(text, file = 'character') {
-  const errors = [], c = { role: file.replace(/^.*\//, '').replace(/\.character$/, ''), name: '', look: '', madeUp: false, about: '', model: '', body: '', licence: '', credit: '', era: '', file };
+  const errors = [], c = { role: file.replace(/^.*\//, '').replace(/\.character$/, ''), name: '', look: '', madeUp: false, about: '', model: '', picture: '', body: '', licence: '', credit: '', era: '', file };
   lines(text).forEach((raw, i) => {
     const t = raw.trim(); if (!t || t.startsWith('#')) return;
     const m = /^([a-z-]+)\s*:\s*(.+)$/i.exec(t);
     if (!m) return errors.push(`${file}, line ${i + 1}: write each detail as "key: value", for example "name: Ba Mulenga".`);
     const k = m[1].toLowerCase(), v = m[2].trim();
     if (k === 'name') c.name = v; else if (k === 'look') c.look = v; else if (k === 'made-up') c.madeUp = /^(yes|true)$/i.test(v); else if (k === 'about') c.about = v;
-    else if (['model', 'body', 'licence', 'credit', 'era'].includes(k)) c[k] = v;
-    else errors.push(`${file}, line ${i + 1}: I don't know "${k}". A character has name, look (or model), made-up, about, and for a new 3D model: body, licence, credit, era.`);
+    else if (['model', 'picture', 'body', 'licence', 'credit', 'era'].includes(k)) c[k] = v;
+    else errors.push(`${file}, line ${i + 1}: I don't know "${k}". A character has name, look (or model), made-up, about, and for a new 3D model: picture, body, licence, credit, era.`);
   });
   if (!c.name) errors.push(`${file}: add a name, for example "name: Ba Mulenga".`);
   if (!c.look && !c.model) errors.push(`${file}: add a look, for example "look: m3" (the looks are listed in assets/characters/looks.json), or your own 3D model with "model: assets/characters/contrib/your-file.glb".`);
@@ -119,9 +120,36 @@ function parseCharacter(text, file = 'character') {
     if (!/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/.test(c.model)) errors.push(`${file}: put your model in assets/characters/contrib/ with a lowercase name joined by hyphens, for example "model: assets/characters/contrib/mama-chanda.glb".`);
     if (!/^(CC0|CC BY 4\.0|CC BY-SA 4\.0|MIT)$/i.test(c.licence)) errors.push(`${file}: add the licence your model is shared under: "licence: CC0", "licence: CC BY 4.0", "licence: CC BY-SA 4.0" or "licence: MIT".`);
     if (!c.credit) errors.push(`${file}: add who made the model, for example "credit: Natasha Mwale".`);
+    if (c.picture && !/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.(webp|png)$/.test(c.picture)) errors.push(`${file}: put the picture next to the model, for example "picture: assets/characters/contrib/mama-chanda.webp". Phones without 3D show it.`);
     if (c.body && !/^(man|woman)$/i.test(c.body)) errors.push(`${file}: "body:" is "man" or "woman". It picks the shared movements if your model has none of its own.`);
   }
   return { character: c, errors };
+}
+// content/props/*.prop: a thing an artist made for the street, such as a brazier or a market table.
+//   name: Mbaula            model: assets/props/mbaula.glb     height: 0.42 (metres; the game scales it to this)
+//   picture: assets/props/mbaula.webp (the same thing seen from the front, for the phones that play in pictures)
+//   where: beside | behind | front     era: 1964-2026          licence: CC0     credit: Your name     about: what it is
+const WHERE = { beside: 'next to the people', behind: 'behind the people, by the building', front: 'between the people and the road' };
+function parseProp(text, file = 'prop') {
+  const errors = [], p = { id: file.replace(/^.*\//, '').replace(/\.prop$/, ''), name: '', model: '', picture: '', height: 0, where: 'beside', from: 0, to: 9999, licence: '', credit: '', about: '', file };
+  lines(text).forEach((raw, i) => {
+    const t = raw.trim(); if (!t || t.startsWith('#')) return;
+    const m = /^([a-z-]+)\s*:\s*(.+)$/i.exec(t), at = `${file}, line ${i + 1}`;
+    if (!m) return errors.push(`${at}: write each detail as "key: value", for example "name: Mbaula".`);
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if (['name', 'model', 'picture', 'licence', 'credit', 'about'].includes(k)) p[k] = v;
+    else if (k === 'height') { p.height = parseFloat(v); if (!(p.height >= .05 && p.height <= 12)) errors.push(`${at}: height is in metres, from 0.05 to 12. A market table is about 0.95.`); }
+    else if (k === 'where') { p.where = v.toLowerCase(); if (!WHERE[p.where]) errors.push(`${at}: "where:" is one of: ${Object.keys(WHERE).join(', ')}.`); }
+    else if (k === 'era') { const e = /^(\d{4})-(\d{4})$/.exec(v); if (!e) errors.push(`${at}: write the years it was in use as "era: 1964-2026".`); else { p.from = +e[1]; p.to = +e[2]; } }
+    else errors.push(`${at}: I don't know "${k}". A prop has name, model, picture, height, where, era, licence, credit and about.`);
+  });
+  if (!p.name) errors.push(`${file}: add a name, for example "name: Mbaula".`);
+  if (!/^assets\/props\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/.test(p.model)) errors.push(`${file}: put your model in assets/props/ with a lowercase name joined by hyphens, for example "model: assets/props/mbaula.glb".`);
+  if (p.picture && !/^assets\/props\/[a-z0-9]+(-[a-z0-9]+)*\.(webp|png)$/.test(p.picture)) errors.push(`${file}: put the picture next to the model, for example "picture: assets/props/mbaula.webp". Phones without 3D show it.`);
+  if (!p.height) errors.push(`${file}: add how tall it is in metres, for example "height: 0.42".`);
+  if (!/^(CC0|CC BY 4\.0|CC BY-SA 4\.0|MIT)$/i.test(p.licence)) errors.push(`${file}: add the licence your model is shared under: "licence: CC0", "licence: CC BY 4.0", "licence: CC BY-SA 4.0" or "licence: MIT".`);
+  if (!p.credit) errors.push(`${file}: add who made the model, for example "credit: Natasha Mwale".`);
+  return { prop: p, errors };
 }
 // content/places/places.txt: "market: Soweto Market | spot 1"
 function parsePlaces(text, file = 'places.txt') {
@@ -199,7 +227,12 @@ function checkScene(sc, ctx = {}) {
   for (const l of [...sc.lines, ...sc.lines.flatMap(x => x.before), ...sc.after]) if (l.only && !tags.has(l.only)) e.push(`${l.at}: "@${l.only}" is not a choice the player can make in this scene or an earlier one. Add it to a "choose:" line.`);
   for (const l of sc.lines.filter(x => x.choose)) { if (l.choose.some(o => o.text.length > 60)) e.push(`${l.at}: keep each choice under 60 letters so it fits on a button.`); if (l.choose.length > 3) e.push(`${l.at}: give at most 3 choices, so they fit on a phone.`); }
   if (!sc.lines.length) e.push(`${f}: the scene has no lines yet. Add at least one, for example "elder: Muli shani, mwana?"`);
-  for (const pr of sc.props) if (!PROPS[pr]) e.push(`${f}: "${pr}" is not a prop I know. Use one of: ${Object.keys(PROPS).join(', ')}.`);
+  for (const pr of sc.props) {
+    const own = (ctx.props || {})[pr];
+    if (!PROPS[pr] && !own) e.push(`${f}: "${pr}" is not a prop I know. Use one of: ${[...Object.keys(PROPS), ...Object.keys(ctx.props || {})].join(', ')}. To bring your own, make content/props/${pr}.prop.`);
+    else if (own && (sc.year < own.from || sc.year > own.to)) e.push(`${f}: "${pr}" was in use from ${own.from} to ${own.to}, but this scene is in ${sc.year}. Take it out, or correct "era:" in content/props/${pr}.prop.`);
+  }
+  if (sc.props.length > 6) e.push(`${f}: ${sc.props.length} props is a lot for a cheap phone. Use 6 or fewer.`);
   const known = new Set([...sc.cast, 'crowd', 'everyone', ...(sc.props.includes('flagpole') ? ['flag'] : []), ...(sc.props.includes('drums') ? ['drums'] : []), ...(sc.props.includes('radio') ? ['radio'] : [])]);
   for (const a of [...sc.lines.flatMap(l => l.before), ...sc.after]) {
     if (!known.has(a.who)) e.push(`${a.at}: "${a.who}" moves but is not in the cast line. Add them to "cast:", or use "crowd" or "everyone".`);
@@ -229,6 +262,6 @@ function checkNames({ sceneFiles = [], listed = [], characterFiles = [] }) {
   return e;
 }
 
-Object.assign(LIZ, { MOODS, TONES, GESTURES, ACTIONS, PROPS, NAME_RULES, claimsOf, isNight, hourOf, parseScene, parseAction, parseCharacter, parsePlaces, parseEras, parseMoney, pickEveryday, looksFor, checkScene, checkNames });
+Object.assign(LIZ, { MOODS, TONES, GESTURES, ACTIONS, PROPS, WHERE, NAME_RULES, claimsOf, isNight, hourOf, parseScene, parseAction, parseCharacter, parseProp, parsePlaces, parseEras, parseMoney, pickEveryday, looksFor, checkScene, checkNames });
 if (typeof module === 'object' && module.exports) module.exports = LIZ;
 })(typeof self !== 'undefined' ? self : globalThis);

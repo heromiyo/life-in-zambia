@@ -26,6 +26,19 @@ Photos are shown in the game with the author and licence under each one. All are
 
 - `play/assets/street/street-buildings.bin` packs low-poly models from https://github.com/mintdotgg/free-low-poly-models (Kenney, Quaternius and others). CC0. Packed by `tools/bake.py`.
 
+## Things on the street
+
+- The brazier, market table, mealie meal bag and drum in `play/assets/props/` are our own, shared as CC0. They were built with **Bob** by bndrwe from the scripts in `tools/props/`. The program itself is not in the game. https://github.com/bndrwe/bob
+
+## Packs
+
+Each folder in `play/packs/` names its maker and licence in its own `pack.txt`.
+
+## Ideas we learned from
+
+- **Humanoit** by azakhary (MIT): the idea of one list of bone names for each 3D tool, in `play/engine/people/fit-moves.js`. None of its code, bodies or textures are in the game. https://github.com/azakhary/humanoit
+- **Game-Anything** by HKUDS (MIT): the way of testing with players that choose at random, in `tools/playtest.cjs`. None of its code is in the game. https://github.com/HKUDS/Game-Anything
+
 ## Code libraries
 
 - **three.js** r128 (`three.min.js`, `GLTFLoader.js` and `SkeletonUtils.js` in `play/vendor/three/`). MIT licence, copyright 2010-2021 three.js authors. The full licence is in `play/vendor/three/LICENSE-three.md`. https://github.com/mrdoob/three.js

@@ -1,0 +1,15 @@
+kind: character
+name: NAME HERE
+about: One sentence about who they are.
+credit: Any name you like
+licence: MIT
+made-up: yes
+years: 1980-2026
+body: woman
+look: f3
+skin: dark brown
+hair: short
+headwrap: yellow
+top: red
+skirt: green
+pattern: gold

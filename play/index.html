@@ -117,7 +117,7 @@ a{color:var(--lilac)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}.pick button{padding:0;height:auto;min-height:0;border-radius:12px;overflow:hidden;border:3px solid transparent;background:#000;display:grid}.pick button[aria-pressed=true]{border-color:var(--orange)}.pick img{width:100%;aspect-ratio:150/230;object-fit:cover;display:block}.pick span{font-size:12px;padding:4px;background:var(--panel2)}
 #year{position:fixed;left:50%;top:14%;transform:translateX(-50%);font:700 clamp(64px,16vw,150px)/1 Rowdies,sans-serif;color:#fff;text-shadow:0 6px 30px #000,0 2px 0 #0008;z-index:4;pointer-events:none;letter-spacing:2px}
 #story{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 16px));max-height:58vh;z-index:4;background:#0d1410f2;border:1px solid #ffffff22;border-radius:18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
-#story header{padding:12px 14px 8px;display:flex;gap:10px;align-items:baseline;justify-content:space-between}#story header b{font:700 22px/1.1 Rowdies,sans-serif}#story header span{color:var(--orange);font-weight:800;font-size:14px;text-align:right;max-width:46%;flex:0 0 auto}
+#story header{padding:12px 14px 8px;display:flex;gap:10px;align-items:baseline;justify-content:space-between}#story header b{font:700 22px/1.1 Rowdies,sans-serif}#story header:has(.hear){flex-wrap:wrap}.hear{order:3;flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px}#story header span{color:var(--orange);font-weight:800;font-size:14px;text-align:right;max-width:46%;flex:0 0 auto}
 #st-in{overflow-y:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:10px}#st-in>*{flex:0 0 auto}#st-in .you{font-size:16px;font-weight:600;margin:0}
 .picked{margin:6px 0;font-size:13px;font-weight:700;color:var(--orange)}#st-foot .go.alt{flex:1 1 100%}.said-src{display:block;margin-top:6px;font-size:12px;font-weight:500;color:var(--muted,#9aa)}.said-src a{color:inherit;text-decoration:underline}.say{background:var(--panel2);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:16px;font-weight:600}.say b{display:block;color:var(--orange);font-size:13px}
 .mo{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;text-align:left;font-weight:700;padding:10px 12px;height:auto;background:var(--panel2)}.mo i{font-style:normal;width:24px;height:24px;border-radius:50%;border:2px solid var(--orange);display:grid;place-items:center;font-size:13px}.mo.done{background:#1f3a26}.mo.done i{background:var(--orange);color:#1c0f00}
@@ -203,6 +203,9 @@ button.sm{min-height:40px}
  #dock button{font-size:10.5px}#dock button svg{width:20px;height:20px}
  .lt-cash b{font-size:34px}
 }
+/* very short phones: the years and the buttons come first, so the opening line and the photo credit never sit under them */
+@media(max-width:760px) and (max-height:600px){#title .tease{display:none}#t-photo span{top:61px!important;font-size:10px}.hero{gap:8px}#t-save{display:none}.fine{padding-top:0}}
+a.act{color:inherit;text-decoration:none;border-radius:12px}
 /* tablets in portrait (761 to 1024 wide, taller than wide): a wider picker beside the character */
 @media(min-width:761px) and (max-width:1024px) and (orientation:portrait){
  .wiz{grid-template-columns:minmax(0,1fr) min(460px,56%)}
@@ -297,6 +300,8 @@ button.sm{min-height:40px}
 <script src="engine/visual/visual.js"></script>
 <script src="engine/coordination/coordination.js"></script>
 <script src="engine/pictures/pictures.js"></script>
+<script src="engine/packs/format.js"></script>
+<script src="engine/packs/loader.js"></script>
 <script src="engine/world/world.js"></script>
 <script src="engine/analytics/analytics.js"></script>
 <script src="engine/street/street.js"></script>

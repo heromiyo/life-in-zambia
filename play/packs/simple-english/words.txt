@@ -1,0 +1,52 @@
+An old man at the market looks at the fireworks and says: = An old man at the market says:
+You think this year was hard? Come, let me show you. = Was this year hard? Come and see.
+The story of Zambia, from 1961 to today = Zambia's story, from 1961 to now
+Continue my life = Go on
+Play now = Play
+Start fresh = Start again
+This is a game. = This is a game.
+Birth lottery = Your family
+Every Zambian is born into something. = Nobody picks their family.
+Roll again = Try again
+Starting money = Your money
+Your strength = What you are good at
+Ba Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight. = Ba Mulenga is at the market. The new year starts in eight minutes.
+Start playing = Start
+Skip to today = Go to today
+Live it = Do it
+Timeline = All the years
+To midnight = To the new year
+Next: {} = Go to {}
+On to {} = Go to {}
+Life goes on = More life
+{} · Life goes on = {} · More life
+Make my picture = Get my picture
+Keep living in Lusaka = Keep playing
+Play it again = Again
+Start a new life = Start again
+
+# 2026, the opening
+Ba Mulenga, leave the child. Come and buy tomatoes before the year ends! = Ba Mulenga! Come and buy tomatoes!
+Ndifye bwino, ba Mulenga. But this year was too hard. Fuel, prices, everything. = I am fine, ba Mulenga. But this year was hard. Everything costs too much.
+Too hard? Kaili you are still young. Before midnight, let me show you where this street came from. = Hard? You are young. Let me show you how this street began.
+Follow Ba Mulenga = Go with Ba Mulenga
+Buy tomatoes first = Buy tomatoes
+Go, go. He has been telling that story since 1964. = Go. He tells that story every year.
+Come. Let me take you back to your family, long before you were born. = Come. Let us go back, before you were born.
+
+# 1961
+1961. You are sixteen, and in this house the grown-ups only talk politics after dark. = It is 1961. You are sixteen. At night, the grown-ups talk quietly.
+Close the door, mwana. Do you know why they call it cha-cha-cha? = Close the door. Do you know what cha-cha-cha is?
+The dance, uncle? = A dance, uncle?
+Tomorrow your uncle wants to walk you past it. I say you are too young. = Uncle wants to show you the house tomorrow. I say you are too young.
+Walk with Uncle to Chilenje = Go with Uncle
+Stay home with Auntie = Stay with Auntie
+Good. Walk quietly, listen much, say little. = Good. Walk softly. Listen. Say little.
+Good. Somebody must help me fry groundnuts. Freedom needs food too. = Good. Help me fry groundnuts. Free people need food too.
+
+# The canoe to school
+Hurry! The river came up while we slept. = Quick! The river is high today.
+Your books. Where will you put your books? = Where will you put your books?
+Carry them on your head = On your head
+Put them in Grandma's pot = In the pot
+I never learned to read. So after supper, you read to me. = I can't read. After supper, you read to me.

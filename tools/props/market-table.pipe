@@ -1,0 +1,7 @@
+# A market table with heaps of tomatoes and onions on a cloth, the way they are sold: in small heaps. 0.95 m tall.
+_leg = box(0.06, 0.06, 0.74, z0=0)
+table = box(1.9, 0.85, 0.05, z0=0.72) | add(_leg, at=[(x,y,0) for x in (-0.85,0.85) for y in (-0.34,0.34)]) | add(box(1.7, 0.04, 0.08, z0=0.5, at=[(0,0.34,0),(0,-0.34,0)])) | mat("wood", color="#8a6238", roughness=0.9)
+cloth = box(1.94, 0.89, 0.012, z0=0.77) | add(box(1.94, 0.012, 0.2, z0=0.58, at=[(0,-0.445,0),(0,0.445,0)])) | mat("plain_blue", color="#1f6f8b", roughness=0.95)
+def _heap(x, y, r) = [icosphere(r, 1, at=(x+dx*r*1.02, y+dy*r*1.02, 0.782+r*0.9)) for (dx,dy) in [(-1,-0.9),(1,-0.9),(-1,0.95),(1,0.95)]] + [icosphere(r, 1, at=(x, y, 0.782+r*2.25))]
+tomatoes = join(_heap(-0.7,-0.2,0.045) + _heap(-0.4,-0.2,0.045) + _heap(-0.1,-0.2,0.045) + _heap(-0.55,0.15,0.045) + _heap(-0.25,0.15,0.045)) | mat("tomato", color="#c9301c", roughness=0.5)
+onions = join(_heap(0.3,-0.2,0.042) + _heap(0.62,-0.2,0.042) + _heap(0.45,0.15,0.042)) | mat("onion", color="#b0763c", roughness=0.6)

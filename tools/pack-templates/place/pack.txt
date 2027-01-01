@@ -1,0 +1,6 @@
+kind: place
+name: NAME HERE
+about: One sentence that says where it is and who goes there.
+credit: Any name you like
+licence: MIT
+near: home

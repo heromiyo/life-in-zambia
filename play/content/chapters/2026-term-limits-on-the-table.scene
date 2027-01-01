@@ -13,7 +13,7 @@ student (point): A motion does not change the law by itself. Two terms is still 
 conductor (talk): Let the people choose! Supporters say a term limit restricts voters' choice. Chilufya Tayali, a politician, says removing it "will actually strengthen democracy." [fact 3]
 barber (talk): And the Law Association calls the limit a safeguard for the rule of law. Chapter One, a group that defends rights, says seven in ten people support it, from a 2025 survey. [fact 4]
 student: And the government? In November it said this "is not a debate initiated by Government". [fact 7]
-student: In Parliament the Justice Minister said the President will respect the Constitution as it is, and when it is amended. [fact 7]
+student: In Parliament the Justice Minister said the President will respect the Constitution as it is, and when it is amended. [fact 8]
 @voted1991 elder: In 1991 you voted when there was more than one party to choose from. Whatever you think tonight, your vote is still yours.
 @home1991 elder (laugh): You stayed home in 1991. This August you voted.
 @signed2001 elder: In 2001 you signed the Oasis Declaration. Read this one just as carefully, both sides.
@@ -26,5 +26,6 @@ elder (talk): People see this two ways. Whose reasons do you want to hear first?
 choose: 💬 Ask why some want the limit removed -> askfor2026 | 💬 Ask why some want to keep it -> askagainst2026 | 👂 Hear both sides -> both2026
 @askfor2026 student: They say voters should be free to choose anyone, any number of times. Now ask the other side too.
 @askagainst2026 student: They say it stops power staying too long in one pair of hands. Now ask the other side too.
-@both2026 elder: Good. The law can only change through Parliament. What you think is yours.
+@both2026 student: One side says voters should be free to choose anyone. The other says a limit stops power staying too long in one pair of hands.
+@both2026 elder: Good. What you think is yours.
 elder (wave): Come. Midnight is close, and I have one question for you.

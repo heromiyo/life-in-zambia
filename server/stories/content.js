@@ -37,8 +37,10 @@ export async function loadContent(env, settings, now = Date.now()) {
   const roles = [...new Set(scenes.flatMap(s => s.scene.cast).filter(r => r !== 'you' && /^[a-z]+(-[a-z]+)*$/.test(r)))];
   const characters = {};
   await Promise.all(roles.map(async r => { try { characters[r] = LIZ.parseCharacter(await getText(env, `${root}/characters/${r}.character`), `content/characters/${r}.character`).character; } catch {} }));
+  const props = {};
+  await Promise.all([...new Set(scenes.flatMap(s => s.scene.props))].filter(p => !LIZ.PROPS[p] && LIZ.NAME_RULES.prop.test(p + '.prop')).map(async p => { try { props[p] = LIZ.parseProp(await getText(env, `${root}/props/${p}.prop`), `content/props/${p}.prop`).prop; } catch {} }));
   const tags = scenes.flatMap(s => s.scene.lines.filter(l => l.choose).flatMap(l => l.choose.map(o => o.tag)));
-  const data = { looks, history, chapters, places, eras, listed, listedText, scenes, characters, tags };
+  const data = { looks, history, chapters, places, eras, listed, listedText, scenes, characters, props, tags };
   cache = { at: now, root: settings.story_content_root, data };
   return data;
 }
@@ -70,7 +72,7 @@ export function validateScene(content, text, newCharacters = [], settings) {
   }
   const { scene, errors } = LIZ.parseScene(text, 'your scene');
   problems.push(...errors);
-  problems.push(...LIZ.checkScene(scene, { characters, places: content.places, looks: content.looks, chapters: content.chapters, tags: content.tags }));
+  problems.push(...LIZ.checkScene(scene, { characters, places: content.places, looks: content.looks, chapters: content.chapters, props: content.props, tags: content.tags }));
   if (scene.chapter && scene.chapter !== 'opening' && content.chapters[scene.chapter] && scene.year && Math.abs(content.chapters[scene.chapter].year - scene.year) > 1) problems.push(`your scene: "chapter: ${scene.chapter}" is about ${content.chapters[scene.chapter].year}, but the scene says "year: ${scene.year}". Use the chapter for your year, or leave "chapter:" out.`);
   for (const r of scene.cast) if (r !== 'you' && !ROLE.test(r)) problems.push(`your scene: "${r}" in the cast is not a role name. Use lowercase words joined by hyphens.`);
   const fileName = scene.year ? `${scene.year}-${slug(scene.title)}.scene` : null;

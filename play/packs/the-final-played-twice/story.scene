@@ -1,0 +1,17 @@
+# A true day in football, so every line about it ends with [fact N] from sources.txt.
+title: The final played twice
+place: homeroom
+year: 1974
+time: 17:00
+crowd: 5 gathering
+cast: uncle, auntie, you
+props: radio
+
+> radio plays
+uncle (point): Quiet, quiet! Two days ago it ended 2-2. Today they play the final again. [fact 1]
+auntie (talk): How do you play a final twice? My heart can't take it twice.
+choose: 🤞 Cross your fingers -> crossed | 🍵 Make tea for everyone -> tea
+@crossed auntie (laugh): Your toes also? Then we have a chance.
+@tea uncle (talk): Good. Hold my cup. My hands are shaking.
+uncle (idle): It's over. Zaire won it, 2-0. [fact 2]
+auntie (talk): Second in all of Africa. Lift your head. We'll be back.

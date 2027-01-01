@@ -4,14 +4,14 @@ Zambia's story belongs to everyone who lived it. Writers, teachers, historians, 
 
 ## Pick your way in
 
-1. **I have a story.** Open the [Add your story](../../issues/new/choose) form. A volunteer turns it into a scene with you.
-2. **A fact is wrong, or I have a better source.** Open the [Report a wrong fact](../../issues/new/choose) form. These come first.
-3. **I can write a scene.** Read [Write a scene](#write-a-scene).
-4. **I can check a language.** Read [Languages](#languages).
-5. **I make 3D characters.** Read [3D characters](#3d-characters).
-6. **I code.** Read [For coders](#for-coders).
-
-Two easier ways are being built and don't work yet: packs, where one small folder adds one story, person or language, and sending a story with your own AI assistant ([the plan](docs/how-to-add-your-story-with-your-ai.md)).
+- **I only have a phone.** Open [Add to the game](https://lifeinzambia.com/add.html). It asks a few questions, draws the picture as you type, tells you what to fix, and lets you play it. At the end it opens a form here with your words filled in. You need a free GitHub account to send the form. Without one, save your work as a file and ask someone with an account to send it.
+- **My grandmother has a story.** Use the same page. Write it the way she tells it, with made-up names. Or open the [Add your story](../../issues/new/choose) form, and a volunteer turns your words into a scene with you.
+- **A fact is wrong, or I have a better source.** Open the [Report a wrong fact](../../issues/new/choose) form. These come first.
+- **I use ChatGPT, Claude or another AI.** On [the same page](https://lifeinzambia.com/add.html), press **Copy the guide for my AI**, paste it to your AI and tell it the story. Paste its answer back to see it and check it.
+- **I speak a Zambian language.** Choose the language there and translate one line at a time. Read [Languages](#languages).
+- **I make 3D characters or things.** Read [3D characters](#3d-characters).
+- **I work with files.** Read [Make a pack](#make-a-pack).
+- **I code.** Read [For coders](#for-coders).
 
 ## The rules in one minute
 
@@ -32,9 +32,28 @@ The full list is in [docs/content-rules.md](docs/content-rules.md).
 3. A maintainer reads it. Anything about history is checked against its sources. Anything political needs a second reader.
 4. It's merged, or you get a reason and can try again.
 
-By sending a contribution you agree to share it under this project's [MIT licence](LICENSE), and you confirm it's yours to share. 3D models may use CC0, CC BY 4.0 or CC BY-SA 4.0 instead, if you say which. Everything on GitHub is public, including your username, so choose one you're happy for people to see.
+By sending a contribution you agree to share it under this project's [MIT licence](LICENSE), and you confirm it's yours to share. A pack or a 3D model may use CC0, CC BY 4.0 or CC BY-SA 4.0 instead, if it says which. Everything on GitHub is public, including your username, so choose one you're happy for people to see.
 
-## Write a scene
+## Make a pack
+
+A pack is one small folder that adds one thing: a story, a person, a place, a thing, a sound or a language. You write plain words in text files. You never touch the game's code, and the game finds your pack by itself.
+
+**[The one-page guide](play/packs/README.md)** shows every kind, and each folder in `play/packs/` is a working example to copy.
+
+```
+node tools/new-pack.js story "My story"
+node tools/check-packs.js my-story
+python3 -m http.server 8000 --directory play
+```
+
+Open http://localhost:8000/?pack=my-story to play it. Then open a pull request with your folder, and GitHub runs the same checker. Here is [who reads it and who says yes](docs/how-packs-arrive-and-get-reviewed.md).
+
+If somebody sent a pack as a message, save it as a text file and run `node tools/new-pack.js --from message.txt`.
+
+## Write a chapter scene
+
+For a new everyday story, make a pack instead: it's easier. This part is for the big history chapters.
+
 
 A scene is a short play script in `play/content/chapters/`. Copy one that exists and change it.
 
@@ -69,7 +88,7 @@ Each chapter's moment cards (in `play/content/history/history-chapters.json`) st
 
 `tone: mourning` is for a funeral or a national loss: people stand still, and nobody cheers or dances in that scene, whatever the player taps.
 
-`props: flagpole, stage, drums, radio, stall` puts things in the scene. Stage directions can use them: `> flag rises`, `> drums play`, `> radio plays`, `> crowd hushes`, `> crowd dances`.
+`props: flagpole, stage, drums, radio, stall` puts things in the scene. Artists' own things work the same way: `props: mbaula, market-table` (each is a file in `play/content/props/`). Stage directions can use them: `> flag rises`, `> drums play`, `> radio plays`, `> crowd hushes`, `> crowd dances`.
 
 ## Add a character
 
@@ -95,7 +114,8 @@ The looks are listed in `play/assets/characters/looks.json`. Real people are nev
 
 Nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language goes in until someone who speaks it has checked it.
 
-- To check lines we already have, open an issue that says which language you speak and where you learned it.
+- To translate, use [Add to the game](https://lifeinzambia.com/add.html) or make a language pack. Half finished is welcome. Players see a language only after a second speaker has read every line.
+- To check someone else's lines, open an issue that says which language you speak and where you learned it.
 - To correct a word, say what it should be and how you'd use it at home.
 - Town and village speech can differ. Tell us which one yours is.
 
@@ -103,9 +123,9 @@ Nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language goes in unti
 
 The game needs people who look Zambian, in clothes that fit their time. You need Blender or any tool that saves a `.glb`.
 
-- **Start here:** [docs/add-your-3d-model.md](docs/add-your-3d-model.md), about 5 minutes.
+- **Start here:** [docs/add-your-3d-model.md](docs/add-your-3d-model.md), about 5 minutes. Any standard skeleton works, and the game teaches your person to walk.
 - **Full measurements and clothing by era:** [docs/character-pack-spec.md](docs/character-pack-spec.md).
-- **Only work that may be shared as a file.** Many sites let you use a character or a movement in a finished game but not pass the file on, and this repository passes it on. So please don't send characters or movements from Mixamo, MetaHuman or a paid asset store.
+- **Only work that may be shared as a file.** Many sites let you use a character or a movement in a finished game but not pass the file on, and this repository passes it on. So please don't send ready-made characters or movements from Mixamo, MetaHuman or a paid asset store. Your own body on a Mixamo skeleton, without its movements, is fine.
 - **Made-up people only.** No real person's face.
 
 ## Names and folders
@@ -123,5 +143,6 @@ The game needs people who look Zambian, in clothes that fit their time. You need
 - The source of `play/engine/world/world-sim.wasm` is missing for now, as the README says. Please don't send a changed copy of that file.
 - After changing a chapter or a lesson, run `node tools/make-pages.js` to remake the plain history pages.
 - Money, time and needs belong to the Blood rules in `rules/`. The page never changes money itself. Run `cd rules && blood test` if you change them.
+- Packs are read, loaded and checked in `play/engine/packs/`. A pack never holds code. `node tools/test-packs.js` runs their tests.
 - For anything big, open an issue first so nobody wastes a weekend. [docs/VISION.md](docs/VISION.md) says what we're aiming for.
 - Using an AI to write code is fine. Read it, run it and understand it before you send it, and say so in the pull request. AI agents read [AGENTS.md](AGENTS.md) first.

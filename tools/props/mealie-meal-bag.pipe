@@ -1,0 +1,6 @@
+# A 25 kg bag of mealie meal standing on the ground, tied at the top. No brand name on it. 0.74 m tall.
+_s = [(1,0.5),(0.8,0.85),(0.4,1),(-0.4,1),(-0.8,0.85),(-1,0.5),(-1,-0.5),(-0.8,-0.85),(-0.4,-1),(0.4,-1),(0.8,-0.85),(1,-0.5)]
+def _ring(z, a, b) = [(x*a, y*b, z) for (x,y) in _s]
+bag = loft([_ring(0,0.19,0.11), _ring(0.05,0.225,0.15), _ring(0.3,0.235,0.165), _ring(0.5,0.215,0.14), _ring(0.6,0.15,0.09), _ring(0.64,0.05,0.045), _ring(0.68,0.08,0.06), _ring(0.74,0.12,0.07)]) | smooth(50) | mat("sack", color="#ece6d6", roughness=0.95)
+band = box(0.475, 0.335, 0.13, z0=0.24) | intersect(loft([_ring(0,0.193,0.113), _ring(0.05,0.229,0.154), _ring(0.3,0.239,0.169), _ring(0.5,0.219,0.144), _ring(0.6,0.15,0.09)])) | mat("band", color="#2f7d4a", roughness=0.95)
+string = torus(0.052, 0.008, segs=12, rings=5, at=(0,0,0.64)) | mat("string", color="#b8402a")

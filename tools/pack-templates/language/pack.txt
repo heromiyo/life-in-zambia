@@ -1,0 +1,8 @@
+kind: language
+name: NAME HERE
+about: The game's words in this language.
+credit: Any name you like
+licence: MIT
+code: xxx
+own-name: What speakers call it
+checked-by-speaker: no

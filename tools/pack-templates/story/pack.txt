@@ -1,0 +1,5 @@
+kind: story
+name: NAME HERE
+about: One sentence that says what happens.
+credit: Any name you like
+licence: MIT

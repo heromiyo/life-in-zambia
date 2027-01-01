@@ -18,10 +18,20 @@ for (const e of eras) for (const l of e.looks) if (!looks.includes(l)) note(`con
 
 const characterFiles = fs.readdirSync(path.join(C, 'characters')).filter(f => !f.startsWith('.'));
 const characters = {};
+const checkPicture = (pic, where) => { if (!pic) return; const pf = path.join(PLAY, pic); if (!fs.existsSync(pf)) note(`${where}: the picture ${pic} is not there yet. Open the preview in a browser with 3D and press "Save its picture".`); else if (fs.statSync(pf).size > 60 * 1024) note(`${where}: the picture ${pic} is ${Math.round(fs.statSync(pf).size / 1024)} KB. Keep it under 60 KB, so phones on slow data see it quickly.`); };
 for (const f of characterFiles) {
   if (!f.endsWith('.character')) { note(`content/characters/${f}: only .character files go in this folder.`); continue; }
   const { character, errors } = LIZ.parseCharacter(read(path.join(C, 'characters', f)), 'content/characters/' + f); note(...errors); characters[character.role] = character;
+  checkPicture(character.picture, 'content/characters/' + f);
   if (character.model) { const mf = path.join(PLAY, character.model); if (!fs.existsSync(mf)) note(`content/characters/${f}: the model ${character.model} is not there yet. Put your .glb in play/assets/characters/contrib/.`); else note(...require('./check-model.js').check(mf).errors); }
+}
+const props = {}, PD = path.join(C, 'props');
+for (const f of fs.existsSync(PD) ? fs.readdirSync(PD).filter(x => !x.startsWith('.') && x !== 'README.md') : []) {
+  if (!LIZ.NAME_RULES.prop.test(f)) { note(`content/props/${f}: name prop files in lowercase words joined by hyphens, for example "market-table.prop".`); continue; }
+  const { prop, errors } = LIZ.parseProp(read(path.join(PD, f)), 'content/props/' + f); note(...errors); props[prop.id] = prop;
+  if (LIZ.PROPS[prop.id]) note(`content/props/${f}: the game already has a "${prop.id}". Pick another name.`);
+  checkPicture(prop.picture, 'content/props/' + f);
+  if (prop.model) { const mf = path.join(PLAY, prop.model); if (!fs.existsSync(mf)) note(`content/props/${f}: the model ${prop.model} is not there yet. Put your .glb in play/assets/props/.`); else note(...require('./check-model.js').checkProp(mf).errors); }
 }
 const sceneFiles = fs.readdirSync(path.join(C, 'chapters')).filter(f => f.endsWith('.scene'));
 const listed = read(path.join(C, 'chapters/chapters.txt')).split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
@@ -41,8 +51,8 @@ note(...LIZ.parseMoney(read(path.join(C, 'eras/money-and-news.txt')), 'content/e
 const tags = parsed.flatMap(([, p]) => p.scene.lines.filter(l => l.choose).flatMap(l => l.choose.map(o => o.tag)));
 for (const [f, { scene, errors }] of parsed) {
   note(...errors);
-  note(...LIZ.checkScene(scene, { characters, places, looks, chapters, tags })); lines += scene.lines.length;
+  note(...LIZ.checkScene(scene, { characters, places, looks, chapters, props, tags })); lines += scene.lines.length;
   const m = /^(\d{4})/.exec(f); if (m && scene.year && +m[1] !== scene.year) note(`${f}: the file name starts with ${m[1]} but the scene says "year: ${scene.year}". Make them match.`);
 }
 if (problems.length) { console.log(`Found ${problems.length} thing${problems.length > 1 ? 's' : ''} to fix:\n`); problems.forEach((p, i) => console.log(`${i + 1}. ${p}`)); process.exit(1); }
-console.log(`All good: ${sceneFiles.length} chapters and ${everydayFiles.length} everyday moments (${lines} lines), ${Object.keys(characters).length} characters, ${Object.keys(places).length} places, ${eras.length} eras.`);
+console.log(`All good: ${sceneFiles.length} chapters and ${everydayFiles.length} everyday moments (${lines} lines), ${Object.keys(characters).length} characters, ${Object.keys(places).length} places, ${Object.keys(props).length} props, ${eras.length} eras.`);

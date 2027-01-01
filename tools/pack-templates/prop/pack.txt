@@ -1,0 +1,5 @@
+kind: prop
+name: NAME HERE
+about: One sentence that says what it is for.
+credit: Any name you like
+licence: MIT

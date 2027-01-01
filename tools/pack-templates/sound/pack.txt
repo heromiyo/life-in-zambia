@@ -1,0 +1,8 @@
+kind: sound
+name: NAME HERE
+about: One sentence that says what it is.
+credit: Any name you like
+licence: MIT
+where: home
+years: 1961-2026
+caption: What can be heard

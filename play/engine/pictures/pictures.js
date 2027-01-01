@@ -22,8 +22,18 @@ const LOOKS = {
   v1: { skin: '#70482e', top: '#9a3fa6', in: '#9a3fa6', leg: '#3d4438', f: 1, hair: 'afro' }, v2: { skin: '#5d3a26', top: '#4a4034', in: '#efe9da', tie: '#b5382c', leg: '#4a4034' },
 };
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(clamp(v * k, 0, 255)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+// Pictures an artist sent with a 3D model (content/characters and content/props, "picture:"). Until one has loaded, or if it
+// fails, a person is drawn the ordinary way and a thing is left out, so nobody ever sees a hole.
+const ART = {};
+function art(name, url) { if (typeof url !== 'string') { ART[name] = { im: url, ok: true }; return; } /* drawn here already: a pack's drawing */ if (ART[name]) return; const im = new Image(); ART[name] = { im, ok: false }; im.onload = () => { ART[name].ok = im.width > 0 && im.height > 0; }; im.src = url; }
+function drawArt(g, name, x, y, h, { face = 1, lift = 0, shadow = .3 } = {}) {
+  const a = ART[name]; if (!a || !a.ok) return false; const w = h * a.im.width / a.im.height;
+  g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(0, 0, w * shadow, Math.min(h, w) * .07, 0, 0, TAU); g.fill();
+  g.scale(face < 0 ? -1 : 1, 1); g.drawImage(a.im, -w / 2, -h - lift, w, h); g.restore(); return true;
+}
 // Draws one person standing at (x, y = feet), h pixels tall. pose: idle, walk, talk, cheer, sit, wave. t: seconds. face: 1 right, -1 left.
 function person(g, id, x, y, h, { pose = 'idle', t = 0, face = 1, elder = false, holds = null, feel = 'glad' } = {}) {
+  if (ART[id] && drawArt(g, id, x, y, h * 1.02, { face, lift: pose === 'cheer' ? Math.abs(Math.sin(t * 6)) * h * .05 : pose === 'walk' ? Math.abs(Math.sin(t * 7)) * h * .015 : 0 })) return;
   const L = LOOKS[id] || LOOKS.m1, u = h / 100, skin = L.skin, arm = L.shorts || id === 'f2' || id === 'f4' || id === 'v1' ? skin : L.top;
   const bob = pose === 'cheer' ? Math.abs(Math.sin(t * 6)) * 5 : pose === 'walk' ? Math.abs(Math.sin(t * 7)) * 1.6 : Math.sin(t * 2) * .5, sit = pose === 'sit' ? 20 : 0;
   g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(0, 0, 17 * u, 4 * u, 0, 0, TAU); g.fill();
@@ -128,10 +138,11 @@ function picture(g, o) {
   if (o.flag != null) { const fx = c - U * 1.55, fy = hy + U * .16; limb(g, '#dfe2e0', U * .05, fx, fy, fx, fy - U * 2.5); flag(g, fx, fy - U * lerp(.55, 2.48, o.flag), U * .95, t); }
   // people: the far ones first. Everyone is drawn inside the free part of the screen, whatever its shape.
   const H = Math.min(vh * .47, vw * .44), span = o.span || 4, k = Math.min(H / 1.6, vw / (span + 1.5));
-  for (const p of [...o.people].sort((a, b) => b.d - a.d)) {
+  for (const p of [...o.people, ...(o.things || [])].sort((a, b) => b.d - a.d)) {
     const f = clamp((p.d + 1.2) / 9) ** .75, s = lerp(1, .42, f), y = lerp(vh * .955, hy + U * .12, f), x = c + p.x * k * lerp(1, .8, f); if (x < -H || x > w + H) continue;
+    if (p.thing) { drawArt(g, p.thing, x, y, H * s * p.tall / 1.72, { shadow: .46 }); continue; } // a thing an artist made, at its true size beside the people
     person(g, p.look, x, y, H * s, { pose: p.pose, t: t + p.x * 1.7, face: p.face, elder: p.elder, holds: p.holds, feel: o.feel });
-    if (p.talk) { const bx = clamp(x + H * .3, H * .28, vw - H * .28), by = Math.max(H * .17, y - H * s * 1.24); g.fillStyle = '#fff'; rr(g, bx - H * .17, by - H * .1, H * .34, H * .18, H * .08); g.fill(); poly(g, '#fff', bx - H * .08, by + H * .06, bx + H * .02, by + H * .06, bx - H * .13, by + H * .15); for (let i = 0; i < 3; i++) disc(g, '#1c2a22', bx + (i - 1) * H * .08, by - H * .01 - Math.max(0, Math.sin(t * 6 - i)) * H * .025, H * .021); }
+    if (p.talk) { const bx = clamp(x + H * .13, H * .28, vw - H * .28), by = Math.max(H * .17, y - H * s * 1.24); g.fillStyle = '#fff'; rr(g, bx - H * .17, by - H * .1, H * .34, H * .18, H * .08); g.fill(); poly(g, '#fff', bx - H * .08, by + H * .06, bx + H * .02, by + H * .06, bx - H * .13, by + H * .15); for (let i = 0; i < 3; i++) disc(g, '#1c2a22', bx + (i - 1) * H * .08, by - H * .01 - Math.max(0, Math.sin(t * 6 - i)) * H * .025, H * .021); }
   }
   if (o.drums != null) for (let i = 0; i < 3; i++) { const x = c + U * (1 + i * .5), y = vh * .93, b = o.drums > 0 ? Math.abs(Math.sin(t * 9 + i)) * U * .05 : 0; poly(g, i % 2 ? '#6b3e1e' : '#8a5a34', x - U * .2, y - U * .5 - b, x + U * .2, y - U * .5 - b, x + U * .14, y, x - U * .14, y); g.fillStyle = '#ead9b4'; g.beginPath(); g.ellipse(x, y - U * .5 - b, U * .2, U * .06, 0, 0, TAU); g.fill(); }
   if (o.radio) { const x = c - U * 1.2, y = vh * .9; box(g, '#6b4a2a', x - U * .3, y - U * .4, U * .6, U * .4); box(g, '#3a2a1a', x - U * .2, y - U * .62, U * .4, U * .22); disc(g, '#c9a25a', x - U * .08, y - U * .51, U * .07); for (let i = 1; i < 4; i++) { g.strokeStyle = `rgba(255,220,140,${.7 - i * .18})`; g.lineWidth = 2; g.beginPath(); g.arc(x + U * .1, y - U * .62, U * (.12 * i + (t % 1) * .1), -1.2, .2); g.stroke(); } }
@@ -142,6 +153,6 @@ function fireworks(g, w, hy, U, t) { const C = ['#ffd54a', '#ff6a3c', '#5ee06a',
 const tiles = {};
 function tile(id) { if (tiles[id]) return tiles[id]; const c = document.createElement('canvas'); c.width = 150; c.height = 190; const g = c.getContext('2d'), b = g.createLinearGradient(0, 0, 0, 190); b.addColorStop(0, '#f2c46a'); b.addColorStop(1, '#c9683a'); g.fillStyle = b; g.fillRect(0, 0, 150, 190); person(g, id, 72, 272, 250, { t: .4 }); return (tiles[id] = c.toDataURL('image/png')); }
 
-LIZ.Pictures = { person, picture, tile, LOOKS, PLACES: Object.keys(PLACE_ART) };
+LIZ.Pictures = { person, picture, tile, art, LOOKS, PLACE_ART, PLACES: Object.keys(PLACE_ART) };
 if (typeof module === 'object' && module.exports) module.exports = LIZ;
 })(typeof self !== 'undefined' ? self : globalThis);

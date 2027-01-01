@@ -1,0 +1,9 @@
+kind: sound
+name: By the river
+about: Water moving past the bank while small frogs call.
+credit: Made on a computer by the Life in Zambia team
+licence: MIT
+where: river-landing
+years: 1961-2026
+caption: Water and frogs
+in-play: no

@@ -1,0 +1,15 @@
+# Copy the shape, change the words. Every line under the blank line is something a person says or does.
+title: NAME HERE
+place: home
+year: 1995
+years: 1980-2026
+time: 16:30
+crowd: 4 quiet
+cast: neighbour, you
+
+> neighbour walks to you
+neighbour (wave): You are home early. Is something wrong?
+you (talk): Nothing is wrong. I came to help.
+choose: 🧹 Sweep the yard -> swept | 🍲 Cook for everyone -> cooked
+@swept neighbour (laugh): Look at this yard! Even the chickens are surprised.
+@cooked neighbour (cheer): I smelled it from my house. I brought my own plate.

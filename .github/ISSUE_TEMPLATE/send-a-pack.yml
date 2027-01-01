@@ -1,0 +1,32 @@
+name: Send a pack
+description: You made something with "Add to the game", or by hand, and want it in the game.
+title: "Pack: "
+labels: ["pack"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for adding to the game. Everything you put here is public, and GitHub shows your username next to it. Please use made-up names for private people.
+  - type: textarea
+    id: pack
+    attributes:
+      label: Your pack
+      description: Paste the words of your pack here, or drop the .zip file that the "Add to the game" page saved.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Only if it says something about history. Two links for each fact, from places that don't belong to each other.
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: Before you send
+      options:
+        - label: It's my own work, or its licence lets everyone share it, and the pack says which licence.
+          required: true
+        - label: It has no private person's name, photo, phone number or address.
+          required: true
+        - label: It doesn't ask anyone to take a side in politics.
+          required: true

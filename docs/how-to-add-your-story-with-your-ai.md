@@ -6,6 +6,8 @@ You do not need to know how to code. You talk to the AI assistant you already us
 
 Every story is checked before it goes into the game: first by automatic checks, then by the public, then by a review panel of a historian, an educator, a journalist and a maintainer. The rules are in [content-rules.md](content-rules.md).
 
+**There is a shorter way that needs no connection.** Open the game's "Add to the game" page, press "Copy the guide for my AI", and paste it into ChatGPT, Claude or any other assistant. Tell it your story, then paste its answer back on the page to see it, check it and play it. The steps below are for when the story server is switched on.
+
 ## What you need
 
 - A phone or computer with an AI assistant that can connect to outside tools. These connections are called "connectors", "apps" or "MCP servers". ChatGPT, Claude and several other assistants can do this, though it may depend on your plan.

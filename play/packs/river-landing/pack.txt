@@ -1,0 +1,7 @@
+kind: place
+name: A river landing in Western Province
+about: Where the canoes come in, with homes on the high ground behind.
+credit: The Life in Zambia team
+licence: MIT
+near: farm
+in-play: no

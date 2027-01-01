@@ -1,0 +1,7 @@
+kind: prop
+name: Dugout canoe
+about: A canoe cut from one tree, pulled up on the bank, with its long pole.
+credit: The Life in Zambia team
+licence: MIT
+height: 0.5
+in-play: no

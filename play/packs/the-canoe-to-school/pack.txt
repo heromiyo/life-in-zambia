@@ -1,0 +1,6 @@
+kind: story
+name: The canoe to school
+about: The river is high, and a girl's homework has to stay dry.
+credit: The Life in Zambia team
+licence: MIT
+in-play: no

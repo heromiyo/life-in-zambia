@@ -1,0 +1,6 @@
+kind: story
+name: The final played twice
+about: The family sits round the radio for a football final played twice in three days.
+credit: The Life in Zambia team
+licence: MIT
+in-play: no

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Add to the game · Life in Zambia</title>
+<meta name="description" content="Add a story, a person, a place, a sound or your language to Life in Zambia. No sign-in, and it works on a phone.">
+<link rel="stylesheet" href="engine/packs/add.css">
+</head>
+<body>
+<header class="top">
+  <div class="flag" aria-hidden="true"><i class="g"></i><i class="r"></i><i class="k"></i><i class="o"></i></div>
+  <b>Add to the game</b>
+  <a class="btn" href="index.html">Play</a>
+</header>
+<main id="add">
+  <noscript><p>This page needs JavaScript. You can also write a pack by hand: packs/README.md shows how.</p></noscript>
+  <section id="pick">
+    <h1>What will you add?</h1>
+    <p>Zambia's story belongs to everyone who lived it. Pick one, and this page helps you make it.</p>
+    <div class="kinds" id="kinds"></div>
+    <details><summary>I wrote it with an AI, or somebody sent it to me</summary>
+      <p>Copy the guide, paste it to ChatGPT, Claude or any other AI, and tell it your story. Then paste what it writes back here.</p>
+      <button id="guide" type="button">Copy the guide for my AI</button>
+      <label>Paste the pack here<textarea id="paste" rows="6" spellcheck="false" placeholder="=== pack.txt ==="></textarea></label>
+      <button id="open" type="button" class="go">Open it</button>
+    </details>
+  </section>
+  <section id="make" hidden>
+    <div class="picture"><canvas id="picture" width="360" height="420" role="img" aria-label="How it looks in the game"></canvas></div>
+    <div class="side">
+      <button id="back" type="button" class="link">‹ Start with something else</button>
+      <h1 id="title"></h1>
+      <div id="form"></div>
+      <div id="check" role="status" aria-live="polite"></div>
+      <div class="acts" id="acts"></div>
+      <section id="send"></section>
+    </div>
+  </section>
+  <section id="have"><h2>Added so far</h2><div class="have" id="list"></div></section>
+</main>
+<p id="toast" role="status" aria-live="polite"></p>
+<footer><p>What you write stays on this phone until you send it yourself. This page asks for no name, number or sign-in. Please use made-up names for private people.</p></footer>
+<script src="engine/story/story.js"></script>
+<script src="engine/pictures/pictures.js"></script>
+<script src="engine/packs/format.js"></script>
+<script src="engine/packs/check.js"></script>
+<script src="engine/packs/still.js"></script>
+<script src="engine/packs/send.js"></script>
+<script src="engine/packs/add.js"></script>
+</body></html>

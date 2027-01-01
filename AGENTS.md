@@ -4,8 +4,9 @@ Before you change anything in this repository, read these, in this order:
 
 1. [docs/VISION.md](docs/VISION.md): what the game is and the rules it keeps.
 2. [CONTRIBUTING.md](CONTRIBUTING.md): the folder layout, naming rules, file formats and the checks to run.
-3. [docs/content-rules.md](docs/content-rules.md): what may be said about history and living people.
-4. [research/blood/blood-guide.md](research/blood/blood-guide.md): how the Blood rules and the live simulation are written and built. Only needed for work in `rules/`.
+3. [play/packs/README.md](play/packs/README.md): how to add a story, person, place, thing, sound or language without touching the engine.
+4. [docs/content-rules.md](docs/content-rules.md): what may be said about history and living people.
+5. [research/blood/blood-guide.md](research/blood/blood-guide.md): how the Blood rules and the live simulation are written and built. Only needed for work in `rules/`.
 
 Rules that always hold:
 

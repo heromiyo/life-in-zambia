@@ -23,9 +23,10 @@ You don't need to code. Pick what fits you:
 
 | You are | What you can do | Start here |
 |---|---|---|
-| Someone with a family story | Fill in the "Add your story" form | [Open the form](../../issues/new/choose) |
+| Someone with a story and a phone | Make it in the game, see it drawn and play it | [Add to the game](https://lifeinzambia.com/add.html) |
+| Someone who would rather just tell it | Fill in the "Add your story" form, and a volunteer helps | [Open the form](../../issues/new/choose) |
 | A teacher, historian or reader | Report a wrong fact, or add a better source | [Open the form](../../issues/new/choose) |
-| A writer | Write a scene in a plain text file | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| A writer | Make a pack: one small folder of plain text | [play/packs](play/packs/README.md) |
 | A speaker of Bemba, Nyanja, Tonga, Lozi or another language | Check or translate lines | [CONTRIBUTING.md](CONTRIBUTING.md#languages) |
 | A 3D artist | Make a Zambian character | [docs/add-your-3d-model.md](docs/add-your-3d-model.md) |
 | A coder | Fix a bug or make it faster | [CONTRIBUTING.md](CONTRIBUTING.md#for-coders) |
@@ -53,6 +54,9 @@ node tools/check-content.js      # every scene, character, place and era file, i
 node tools/test-content.js       # the story reader, the checker and crowd placement
 node tools/test-story-road.js    # plays thousands of lives: no loop, no repeat, no dead end
 node tools/test-pictures.js      # every place can be drawn
+node tools/test-artist-models.js # 3D models and the movements they learn
+node tools/check-packs.js        # every pack, in plain English
+node tools/test-packs.js         # the pack reader and checker
 node tools/check-lessons.js      # teacher lesson guides
 node tools/test-submissions.js   # the story review system
 node tools/test-analytics.js     # the cookie-free counts
@@ -71,8 +75,10 @@ play/                     the whole game, as the browser loads it
     lessons/              one guide for each chapter, for teachers
     history/              the cleared facts, with their sources
     photos/               free photos, with credits
+  packs/                  one folder for each thing people add, with examples
+  add.html                the "Add to the game" page
   history/  questions/    plain pages made by tools/make-pages.js
-  engine/                 the code: story, pictures, street, coordination, lessons
+  engine/                 the code: story, pictures, street, coordination, packs, lessons
   assets/                 characters, street models, fonts and icons
   settings/               game settings such as prices, rent and pay
 rules/                    money, time and needs, written in Blood, with tests

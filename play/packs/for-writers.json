@@ -1,0 +1,230 @@
+{
+ "note": "Written by tools/check-packs.js --write. Do not edit by hand.",
+ "looks": [
+  "m1",
+  "m2",
+  "m3",
+  "m4",
+  "m5",
+  "m6",
+  "f1",
+  "f2",
+  "f3",
+  "f4",
+  "v1",
+  "v2"
+ ],
+ "places": [
+  {
+   "id": "home",
+   "name": "a home in Matero",
+   "spot": 0,
+   "room": false
+  },
+  {
+   "id": "homeroom",
+   "name": "inside a family home",
+   "spot": -1,
+   "room": true
+  },
+  {
+   "id": "market",
+   "name": "Soweto Market",
+   "spot": 1,
+   "room": false
+  },
+  {
+   "id": "rank",
+   "name": "the minibus rank",
+   "spot": 2,
+   "room": false
+  },
+  {
+   "id": "bank",
+   "name": "the bank and mobile money booth",
+   "spot": 3,
+   "room": false
+  },
+  {
+   "id": "unza",
+   "name": "UNZA, Great East Road campus",
+   "spot": 4,
+   "room": false
+  },
+  {
+   "id": "hospital",
+   "name": "the hospital",
+   "spot": 5,
+   "room": false
+  },
+  {
+   "id": "mall",
+   "name": "the mall",
+   "spot": 6,
+   "room": false
+  },
+  {
+   "id": "ground",
+   "name": "the football ground",
+   "spot": 7,
+   "room": false
+  },
+  {
+   "id": "church",
+   "name": "the church",
+   "spot": 8,
+   "room": false
+  },
+  {
+   "id": "civic",
+   "name": "the Civic Centre",
+   "spot": 9,
+   "room": false
+  },
+  {
+   "id": "library",
+   "name": "the library",
+   "spot": 10,
+   "room": false
+  },
+  {
+   "id": "airport",
+   "name": "the airport",
+   "spot": 11,
+   "room": false
+  },
+  {
+   "id": "music",
+   "name": "the nshima and music spot",
+   "spot": 12,
+   "room": false
+  },
+  {
+   "id": "techhub",
+   "name": "the tech hub",
+   "spot": 13,
+   "room": false
+  },
+  {
+   "id": "farm",
+   "name": "the farm at the edge of town",
+   "spot": 14,
+   "room": false
+  },
+  {
+   "id": "school",
+   "name": "the school",
+   "spot": 15,
+   "room": false
+  },
+  {
+   "id": "kapiri",
+   "name": "Kapiri Mposhi station",
+   "spot": -1,
+   "room": false
+  }
+ ],
+ "characters": [
+  {
+   "role": "auntie",
+   "name": "Auntie Mwila",
+   "look": "f1"
+  },
+  {
+   "role": "barber",
+   "name": "Musonda",
+   "look": "m2"
+  },
+  {
+   "role": "conductor",
+   "name": "Ba Chomba",
+   "look": "m4"
+  },
+  {
+   "role": "cousin",
+   "name": "Mutale",
+   "look": "m1"
+  },
+  {
+   "role": "elder",
+   "name": "Ba Mulenga",
+   "look": "m3"
+  },
+  {
+   "role": "friend",
+   "name": "Ba Phiri",
+   "look": "v2"
+  },
+  {
+   "role": "neighbour",
+   "name": "Mama Chanda",
+   "look": "f3"
+  },
+  {
+   "role": "nurse",
+   "name": "Chileshe",
+   "look": "f4"
+  },
+  {
+   "role": "student",
+   "name": "Mwaka",
+   "look": "v1"
+  },
+  {
+   "role": "uncle",
+   "name": "Uncle Bwalya",
+   "look": "m5"
+  }
+ ],
+ "ids": [
+  "m1",
+  "m2",
+  "m3",
+  "m4",
+  "m5",
+  "m6",
+  "f1",
+  "f2",
+  "f3",
+  "f4",
+  "v1",
+  "v2",
+  "home",
+  "homeroom",
+  "market",
+  "rank",
+  "bank",
+  "unza",
+  "hospital",
+  "mall",
+  "ground",
+  "church",
+  "civic",
+  "library",
+  "airport",
+  "music",
+  "techhub",
+  "farm",
+  "school",
+  "kapiri",
+  "auntie",
+  "barber",
+  "conductor",
+  "cousin",
+  "elder",
+  "friend",
+  "neighbour",
+  "nurse",
+  "student",
+  "uncle",
+  "flagpole",
+  "stage",
+  "drums",
+  "radio",
+  "stall",
+  "drum",
+  "market-table",
+  "mbaula",
+  "mealie-meal-bag"
+ ]
+}

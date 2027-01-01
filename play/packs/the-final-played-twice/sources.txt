@@ -1,0 +1,3 @@
+# The number is the N in [fact N]. Each fact needs two sources that don't belong to each other.
+1: Zambia and Zaire drew the 1974 Africa Cup of Nations final 2-2 on 12 March, so it was played again two days later. | RSSSF, the football statistics archive | https://rsssf.org/tables/74a.html | 11v11 | https://www.11v11.com/competitions/africa-cup-of-nations/1974/finals/
+2: Zaire won the replay 2-0 on 14 March 1974. | RSSSF, the football statistics archive | https://rsssf.org/tables/74a.html | 11v11 | https://www.11v11.com/competitions/africa-cup-of-nations/1974/finals/

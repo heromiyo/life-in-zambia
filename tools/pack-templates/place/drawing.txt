@@ -1,0 +1,8 @@
+# One shape on each line. Later lines sit in front of earlier ones.
+# at LEFT,UP is where its bottom middle stands. 0,0 is the ground in the middle. 1 is as tall as a person.
+tree   dark green        at -2.6,0    size 1.6x2.2
+hut    clay              at -1.2,0    size 1.8x1.7
+box    cream             at 1.2,0     size 2.4x1.1
+roof   iron              at 1.2,1.1   size 2.7x0.6
+window navy              at 0.7,0.4   size 0.4x0.4
+sign   "SCHOOL" black    at 1.5,0.75  size 1x0.25

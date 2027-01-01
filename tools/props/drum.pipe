@@ -1,0 +1,4 @@
+# A tall wooden drum with a hide top held by pegs. 0.95 m tall. A made-up, general shape: not any one people's drum.
+body = revolve([(0,0),(0.13,0),(0.115,0.25),(0.15,0.55),(0.19,0.8),(0.19,0.9),(0,0.9)], segs=18) | smooth(40) | mat("wood", color="#7a4a26", roughness=0.85)
+hide = cyl(0.196, 0.06, z0=0.87, segs=18) | bevel(top_rim, 0.012) | mat("hide", color="#d9c3a0", roughness=0.9)
+pegs = join([cyl(0.014, 0.09, axis=x, segs=6, at=(0.2*cos(2*pi*i/8), 0.2*sin(2*pi*i/8), 0.79), rot=(0,0,360*i/8)) for i in range(8)]) | mat("peg", color="#4b2c16")

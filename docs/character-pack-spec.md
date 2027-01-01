@@ -4,6 +4,8 @@ This is the spec for adding a new person ("a look") to the game: a Lusaka vendor
 
 The short version: one GLB file, one skinned mesh on the game's "Bip01" skeleton, under 10,000 triangles and 1 MB, your own work under CC BY 4.0 or CC0, no real person's face without written permission, and clothing that a source backs up for the era you say it belongs to.
 
+> **The easy way is now [add your 3D model](add-your-3d-model.md):** any standard skeleton works (Mixamo, Rigify, Unreal, Unity, Godot, VRM) and no movements are needed. This page is for a look that joins the built-in set, shared by the whole crowd.
+
 Copy `docs/templates/new-look.character-pack.md`, fill it in, and send it with your files.
 
 ## 1. How the game uses a look

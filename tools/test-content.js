@@ -83,4 +83,16 @@ t('the checker refuses a cheer in a scene in mourning', () => {
   const e = LIZ.checkScene(LIZ.parseScene(good.replace('cast: elder, you', 'cast: elder, you\ntone: mourning') + '\n> crowd cheers', 'x').scene, { places, characters, looks });
   assert.ok(e.some(m => /nobody cheers in a scene in mourning/.test(m)) && e.some(m => /cannot have a celebrating crowd/.test(m)), e.join('\n'));
 });
+// things artists make for the street (content/props)
+const PROP = 'name: Mbaula\nmodel: assets/props/mbaula.glb\npicture: assets/props/mbaula.webp\nheight: 0.39\nwhere: beside\nera: 1964-2026\nlicence: CC0\ncredit: Mutale';
+t('a prop file is read, and every mistake in one is explained', () => {
+  const { prop, errors } = LIZ.parseProp(PROP, 'content/props/mbaula.prop'); assert.deepStrictEqual(errors, []); assert.strictEqual(prop.id, 'mbaula'); assert.strictEqual(prop.height, .39);
+  const bad = LIZ.parseProp('name: X\nmodel: ../secret.glb\npicture: https://x.y/z.png\nheight: 900\nwhere: sky\nlicence: mine', 'content/props/x.prop').errors.join('\n');
+  for (const want of [/put your model in assets\/props/, /put the picture next to the model/, /height is in metres/, /"where:" is one of/, /add the licence/, /add who made the model/]) assert.ok(want.test(bad), want + '\n' + bad);
+});
+t('a scene can use an artist\'s prop only in the years it was in use', () => {
+  const props = { mbaula: LIZ.parseProp(PROP.replace('1964-2026', '1990-2026'), 'content/props/mbaula.prop').prop }, sc = y => LIZ.checkScene(Object.assign(LIZ.parseScene(good.replace('cast: elder, you', 'cast: elder, you\nprops: mbaula'), 'x').scene, { year: y }), { places, characters, looks, props });
+  assert.ok(!sc(2000).some(m => /mbaula/.test(m)), sc(2000).join('\n')); assert.ok(sc(1970).some(m => /in use from 1990/.test(m)));
+  assert.ok(LIZ.checkScene(LIZ.parseScene(good.replace('cast: elder, you', 'cast: elder, you\nprops: spaceship'), 'x').scene, { places, characters, looks }).some(m => /make content\/props\/spaceship\.prop/.test(m)));
+});
 (async () => { for (const [n, f] of later) { await f(); ok++; console.log('ok', n); } console.log(`\n${ok} tests passed`); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });

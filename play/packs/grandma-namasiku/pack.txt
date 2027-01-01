@@ -1,0 +1,15 @@
+kind: character
+name: Grandma Namasiku
+about: A grandmother by the river who wants her grandchildren to read to her.
+credit: The Life in Zambia team
+licence: MIT
+made-up: yes
+years: 1964-2026
+body: woman
+look: f3
+skin: dark brown
+headwrap: purple
+top: light blue
+skirt: purple
+pattern: cream
+in-play: no

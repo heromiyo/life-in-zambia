@@ -1,0 +1,16 @@
+# People stand below 0, in front of everything here, so the water stays above 0 and nobody stands in it.
+# The far bank, with homes on the high ground
+box     grass             at 0,0.5      size 14x0.45
+tree    dark green        at -3.1,0.8   size 1.5x1.9
+tree    dark green        at 3.3,0.85   size 1.3x1.6
+hut     clay              at -1.7,0.8   size 1.5x1.35
+hut     light brown       at -0.3,0.85  size 1.2x1.1
+box     brown             at 1.35,0.85  size 1.5x0.6
+roof    thatch            at 1.35,1.4   size 1.9x0.55
+window  navy              at 1.35,1.07  size 0.3x0.28
+# The river
+water   water             at 0,0        size 14x0.55
+canoe   #5a3a22           at 0.1,0.2    size 1.4x0.2
+# Reeds on the near bank
+grass   #4d7f33           at -2.9,-0.06 size 2x0.5
+grass   #6a9440           at 2.9,-0.06  size 2.2x0.55

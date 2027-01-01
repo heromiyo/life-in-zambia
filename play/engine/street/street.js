@@ -505,9 +505,10 @@ function paintFlat(dt) {
     const cast = o.people.filter(p => p.cast).sort((a, b) => a.x - b.x), gap = 1.15, worn = new Set(cast.map(p => p.look)), spare = [...new Set([...LIZ.looksFor(CONTENT.eras, sc.year), 'm2', 'f2', 'm6'])].filter(x => !worn.has(x));
     for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = spare.splice(p.role.length % spare.length, 1)[0]; // nobody else wears exactly what the player chose
     if (cast.length) { const mid = cast.reduce((a, p) => a + p.x, 0) / cast.length; for (let i = 1; i < cast.length; i++) cast[i].x = Math.max(cast[i].x, cast[i - 1].x + gap); const off = cast.reduce((a, p) => a + p.x, 0) / cast.length - mid; cast.forEach(p => (p.x -= off)); }
-    const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
+    const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; const q = p => 1 - .2 * Math.min(1, Math.max(0, (p.d + 1.2) / 9)) ** .75, px = p.x * q(p), near = cast.reduce((a, c) => { const v = c.x * q(c); return a == null || Math.abs(v - px) < Math.abs(a - px) ? v : a; }, null); if (near != null && Math.abs(px - near) < .54) p.x = (near + (px < near ? -.54 : .54)) / q(p); /* never a head right above a speaker's head */ if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
     o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...cast.map(p => Math.abs(p.x)), 1)));
     const pr = STAGE.props; if (pr.flagpole) o.flag = pr.flagpole.up ? pr.flagpole.up() : 0; o.stage = !!pr.stage; if (pr.drums) o.drums = pr.drums.beat ? pr.drums.beat() : 0; o.radio = !!pr.radio;
+    o.things = Object.values(pr).filter(x => x.art).map(x => ({ ...x.art, x: (x.at.x - c.x) * .84, d: (x.at.z - c.z) * s }));
     o.feel = sc.tone === 'mourning' ? 'sad' : ['queue', 'angry'].includes(sc.crowd.mood) ? 'steady' : 'glad'; // nobody smiles at a funeral
     o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = (sc.chapter === 'opening' || sc.chapter === 'independence') && hour > 23; const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since;
   } else if (ui.screen === 'game') {
@@ -877,6 +878,7 @@ function openMenu() {
   sheet('More', `<button class="act" id="m-story"><span>🕰️ Ba Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
    <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${FLAT ? 'Pictures' : '3D'}</em></button>
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
+   ${LIZ.Packs.menu()}
    <a class="act" href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><span>🤝 Help make this game<small>Anyone can add a story, a fact, a picture, a language or code</small></span><em>›</em></a>
    <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone.</p></div>
    <div class="src"><p><b>Game money.</b> Kwacha and ZedMoney here are game money. You cannot buy them or cash them out.</p></div>
@@ -1133,20 +1135,27 @@ function presCard(id) { const p = STORY.presidents.find(x => x.id === id); if (!
 // ---------- the story ----------
 // ---------- the story engine: engine/story (words), engine/visual (the scene), engine/coordination (timing) ----------
 // Scenes, characters, places and eras are plain text files in content/. This part only connects them to the street.
-const CONTENT = { places: {}, eras: [], money: [], characters: {}, scenes: {}, everyday: [], problems: [] };
+const CONTENT = { places: {}, eras: [], money: [], characters: {}, props: {}, scenes: {}, everyday: [], problems: [] };
 const txtKept = {}; // each text file is fetched once, all of them at the same time: on a slow line, one after another takes a minute
 const txt = f => txtKept[f] || (txtKept[f] = (async () => { const r = await fetch(f); if (!r.ok) throw new Error('missing ' + f); return r.text(); })().catch(e => { delete txtKept[f]; throw e; }));
 async function loadCharacter(role) {
   if (CONTENT.characters[role] || role === 'you' || !/^[a-z]+(-[a-z]+)*$/.test(role)) return;
   const { character, errors } = LIZ.parseCharacter(await txt(`content/characters/${role}.character`), `content/characters/${role}.character`);
-  CONTENT.problems.push(...errors); CONTENT.characters[role] = character;
+  CONTENT.problems.push(...errors); CONTENT.characters[role] = character; if (FLAT && character.picture && !errors.length) PIC.art(role, character.picture);
+}
+async function loadProp(id) { // a thing an artist made (content/props/*.prop); the built-in props need no file
+  if (CONTENT.props[id] || LIZ.PROPS[id] || !LIZ.NAME_RULES.prop.test(id + '.prop')) return;
+  const { prop, errors } = LIZ.parseProp(await txt(`content/props/${id}.prop`), `content/props/${id}.prop`);
+  if (errors.length) { CONTENT.problems.push(...errors); throw new Error(errors[0]); } CONTENT.props[id] = prop;
+  if (FLAT && prop.picture) PIC.art('prop:' + id, prop.picture);
 }
 async function loadScene(f) {
   try {
     const { scene, errors } = LIZ.parseScene(await txt(f), f);
     for (const r of scene.cast) await loadCharacter(r).catch(e => errors.push(e.message));
+    for (const p of scene.props) await loadProp(p).catch(() => {}); // a missing prop is explained by the check below
     const looks = Object.keys(AVATARS()), chapters = Object.fromEntries(STORY.chapters.map(c => [c.id, c]));
-    errors.push(...LIZ.checkScene(scene, { characters: CONTENT.characters, places: CONTENT.places, looks, chapters, tags: CONTENT.tags || [] }));
+    errors.push(...LIZ.checkScene(scene, { characters: CONTENT.characters, places: CONTENT.places, looks, chapters, props: CONTENT.props, tags: CONTENT.tags || [] }));
     if (errors.length) { CONTENT.problems.push(...errors); console.warn('[story] ' + f + ' was not loaded:\n' + errors.join('\n')); return null; }
     if (scene.years && !scene.chapter) CONTENT.everyday.push(scene); else CONTENT.scenes[scene.chapter || f] = scene; return scene;
   } catch (e) { CONTENT.problems.push(`${f}: ${e.message}`); console.warn('[story]', f, e); return null; }
@@ -1164,9 +1173,12 @@ async function loadContent() {
   // try a scene before it is listed: ?scene=content/chapters/your-file.scene (only files in this folder)
   const trial = new URLSearchParams(location.search).get('scene');
   if (trial && /^content\/(chapters|everyday)\/[a-z0-9-]+\.scene$/.test(trial)) CONTENT.trial = await loadScene(trial);
+  // packs: things contributors add, each in its own folder (engine/packs). Nothing waits for them, except when one is being tried with ?pack=
+  const packs = LIZ.Packs.start({ CONTENT, pic: PIC, G, flat: () => FLAT, looks: () => Object.keys(AVATARS()), loadScript, lang: { get: () => (store.get(PREF) || {}).lang || null, set: v => { pref.lang = v; store.set(PREF, pref); } } });
+  if (new URLSearchParams(location.search).get('pack')) CONTENT.trial = await packs;
 }
 const G = {
-  THREE, Humans, characters: CONTENT.characters,
+  THREE, Humans, characters: CONTENT.characters, props: CONTENT.props,
   get scene() { return scene; }, get crowd() { return crowd; }, get light() { return !!pref.light; }, get eras() { return CONTENT.eras; },
   player: () => me, playerLook: () => look && look.id, shared: role => (role === 'elder' ? elder : null),
   anchor(id) {
@@ -1260,6 +1272,11 @@ function makeProp(kind, a) {
     const bench = new THREE.Mesh(new THREE.BoxGeometry(2.2, .8, 1.1), mat('#8a5a34')); bench.position.set(a.x + 3, .4, a.z + a.side * 2); grp.add(bench);
     for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), mat(i % 2 ? '#d63a1a' : '#e8b020')); t.position.set(a.x + 2.2 + i * .3, .9, a.z + a.side * 2); grp.add(t); }
   }
+  else if (CONTENT.props[kind]) { // the story never waits for it, and goes on without it if it cannot load
+    const p = CONTENT.props[kind], at = a.spot || { x: a.x + 3, z: a.z }; let gone = false; const rm0 = out.remove; out.remove = () => { gone = true; rm0(); };
+    out.at = at; out.art = { thing: 'prop:' + kind, tall: p.height };
+    if (!FLAT) (p.model ? Humans.thing(p.model, p.height) : LIZ.Packs.board(kind)).then(m => { if (gone) return; m.position.set(at.x, a.y || 0, at.z); m.rotation.y = a.side > 0 ? Math.PI : 0; grp.add(m); }).catch(e => console.warn('[prop]', kind, e));
+  }
   PROPS_LIVE.push(out); const rm = out.remove; out.remove = () => { rm(); const i = PROPS_LIVE.indexOf(out); if (i >= 0) PROPS_LIVE.splice(i, 1); };
   return out;
 }
@@ -1274,8 +1291,8 @@ const reportHTML = (where, what = '') => !REPORT_TO ? '' : `<a class="report" hr
 const pic = t => { const m = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*(.+)$/u.exec(t); return m ? `<i class="pic" aria-hidden="true">${m[1]}</i><span>${esc(m[2])}</span>` : `<span>${esc(t)}</span>`; };
 const personName = r => (r === 'you' ? 'You' : (CONTENT.characters[r] || {}).name || r);
 function lineHTML(l, sc) {
-  const ch = STORY.chapters.find(c => c.id === sc.chapter), m = l.fact && ch ? ch.moments[l.fact - 1] : null, f = m && m.fact;
-  return `<div class="say"><b>${esc(personName(l.who))}</b>${esc(l.text)}${f ? `<small class="said-src">Source: <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.publisher)}</a></small>` : ''}${reportHTML(`${sc.title}, ${sc.year}`, l.text)}</div>`;
+  const ch = STORY.chapters.find(c => c.id === sc.chapter), m = l.fact ? (sc.facts || (ch && ch.moments) || [])[l.fact - 1] : null, f = m && m.fact;
+  return `<div class="say"><b>${esc(personName(l.who))}</b>${esc(l.text)}${f ? `<small class="said-src">Source: <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.publisher.replace(/\s*\([^)]*\)\s*$/, ''))}</a></small>` : ''}${reportHTML(`${sc.title}, ${sc.year}`, l.text)}</div>`;
 }
 // What the player chose in scenes, kept on this phone only (never sent), so later chapters can remember.
 const STORY_FLAGS = 'liz.choices.v1';
@@ -1286,6 +1303,7 @@ async function playScene(sc, when, finish) {
   setUI({ storyPanel: false });
   // The picture gets a few seconds to get ready. If it can't, the story goes on without it.
   try { await Promise.race([(async () => { await ensureElder(); await DIRECTOR.play(sc); })(), new Promise(ok => setTimeout(ok, 5000))]); } catch (e) { console.error('[story] scene', e); }
+  LIZ.Packs.hear(sc);
   const mine = playScene.n = (playScene.n || 0) + 1; // an older scene never draws over a newer one
   let k = startLine > 0 && startLine < sc.lines.length ? startLine - 1 : -1; startLine = -1; const shown = [];
   const madeUp = () => { const made = sc.cast.filter(r => r !== 'you' && (CONTENT.characters[r] || {}).madeUp).map(personName); return made.length ? `<p class="note">${esc(made.join(' and '))} ${made.length > 1 ? 'are' : 'is'} made up. Everything about history comes with a source you can tap.</p>` : ''; };
@@ -1293,8 +1311,8 @@ async function playScene(sc, when, finish) {
   const nextIndex = () => { let j = k + 1; while (j < sc.lines.length && !fits(sc.lines[j])) j++; return j; };
   const draw = (extra = '') => {
     setUI({ storyPanel: true }); $('st-title').textContent = sc.title; $('st-when').textContent = when || sc.time;
-    const mo = sc.everyday && moneyOf(sc.year);
-    $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
+    const mo = sc.everyday && !sc.facts && moneyOf(sc.year);
+    $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + (shown.length < 2 ? LIZ.Packs.note(sc) : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
   };
   const offer = l => {
     $('st-foot').innerHTML = l.choose.map(o => `<button class="go alt chz" data-tag="${esc(o.tag)}" data-text="${esc(o.text)}">${pic(o.text)}</button>`).join('');
@@ -1369,13 +1387,14 @@ function slideIn() { const st = $('story'); st.classList.remove('in'); void st.o
 const onLabel = n => { const nx = nextAfter(n); return nx < 0 ? 'To midnight' : 'Next: ' + STORY.chapters[nx].year; };
 function onward(n) { const c = STORY.chapters[n], nx = nextAfter(n); if (c.president) shownPres[c.president] = 1; if (L) act(OP.chapter, n, 0, true); if (nx < 0) return newYearEnding(); liveBetween(n, nx); }
 function playChapter(n, o = {}) {
-  { const sc = CONTENT.scenes[STORY.chapters[n].id], c = STORY.chapters[n]; if (sc && !o.cards) { setUI({ chapter: n }); saveStep({ chapter: n, past: false, line: Math.max(0, startLine) });
+  { const sc = CONTENT.scenes[STORY.chapters[n].id], c = STORY.chapters[n]; if (sc && !o.cards) { setUI({ chapter: n }); saveStep({ chapter: n, past: false, line: Math.max(0, startLine), mid: null });
     const route = ui.route, rp = route.indexOf(n);
     return playScene(sc, c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : ''), () => {
       lived(c.id); if (L) act(OP.chapter, n, 0, true); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
       if (CH_PHOTO[c.id]) $('st-in').insertAdjacentHTML('beforeend', photoHTML(...CH_PHOTO[c.id])); // what it really looked like
       $('st-foot').innerHTML = `<button id="st-more">Real facts</button><button class="go" id="st-go">${onLabel(n)}</button>`;
       $('st-go').onclick = () => onward(n); $('st-more').onclick = () => playChapter(n, { cards: true });
+      if ((store.get(ONB) || {}).back) { $('st-in').insertAdjacentHTML('beforeend', '<button class="act" id="st-home"><span>🏠 Back to my life in Lusaka<small>The other years wait for you under More</small></span><em>›</em></button>'); $('st-home').onclick = storyEnd; }
     }); } }
   if (!o.cards) DIRECTOR.stop();
   setUI({ chapter: n }); saveStep({ chapter: n, past: !!o.cards, line: 0 }); setTimeout(slideIn, 0); const c = STORY.chapters[n]; if (!o.cards) storyClock = { h: /independence|riots|gabon|darkhours/.test(c.id) ? 22 : [17.6, 16.2, 17.9][n % 3], out: c.id === 'darkhours' }; setEra(c.year);
@@ -1401,21 +1420,22 @@ function playChapter(n, o = {}) {
 // One or two everyday moments picked at random from the ones whose years fit, each lived at most once, then a true story
 // from the radio that the short road would otherwise skip, then the next chapter. Time only moves forward here.
 const EVERYDAY = 'liz.everyday.v1';
-function liveBetween(n, nx) {
+function liveBetween(n, nx, mid) { // mid: the everyday moment a reload came back to
   const c = STORY.chapters[n], to = STORY.chapters[nx], on = () => rewind(eraNow, to.year, () => playChapter(nx));
-  saveStep({ chapter: n, past: true, line: 0 });
+  saveStep({ chapter: n, past: true, line: 0, mid: null });
   const radio = []; for (let i = n + 1; i < nx; i++) for (const m of STORY.chapters[i].moments) radio.push([STORY.chapters[i].year, m]);
   let place = (CONTENT.scenes[c.id] || {}).place, left = to.year - c.year >= 10 ? 2 : 1, year = Math.max(c.year, ...(String(c.date).match(/\b(19|20)\d\d\b/g) || []).map(Number).filter(y => y <= to.year)); // a chapter can run over a few years (2018 and 2020): life goes on from its last one
   const step = () => {
-    const pick = left-- > 0 ? LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] }) : null;
+    const again = mid && CONTENT.everyday.find(x => x.file === mid.file); if (again) left = mid.left + 1;
+    const pick = left-- > 0 ? again ? { scene: again, year: mid.year } : LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] }) : null;
     if (!pick) return on();
-    year = pick.year; place = pick.scene.place; store.set(EVERYDAY, [...(store.get(EVERYDAY) || []), pick.scene.file]);
-    const go = () => playScene(Object.assign({}, pick.scene, { year, everyday: true }), `${year} · Life goes on`, () => {
+    mid = null; year = pick.year; place = pick.scene.place; store.set(EVERYDAY, [...new Set([...(store.get(EVERYDAY) || []), pick.scene.file])]); saveStep({ chapter: n, past: true, line: 0, mid: { nx, file: pick.scene.file, year, left } });
+    const go = () => (pick.scene.pack ? LIZ.Packs.story(pick.scene.pack) : Promise.resolve(pick.scene)).then(story => playScene(Object.assign({}, story, { year, everyday: true }), `${year} · Life goes on`, () => {
       const then = radio.filter(r => r[0] === year), near = then.length ? then : radio.filter(r => r[0] < year && r[0] > c.year), got = near.length ? near[Math.random() * near.length | 0] : null; if (got) radio.splice(radio.indexOf(got), 1);
       if (got) { $('st-in').insertAdjacentHTML('beforeend', `<div class="card"><span class="k">Meanwhile in Zambia</span>${src(got[1].fact)}</div>`); $('st-in').scrollTop = 1e6; }
       const more = left > 0 && LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] });
       $('st-foot').innerHTML = `<button class="go" id="st-next">${more ? 'Life goes on' : 'On to ' + to.year}</button>`; $('st-next').onclick = step;
-    }).catch(e => { console.error('[everyday]', e); on(); });
+    })).catch(e => { console.error('[everyday]', e); on(); });
     rewind(eraNow, year, go);
   };
   step();
@@ -1436,7 +1456,8 @@ function newYearEnding() {
 // The years this life has not walked through yet, and the two ways back into the story.
 const yearsLeft = () => { const seen = new Set(store.get(LIVED) || []); return STORY ? STORY.chapters.map((c, i) => i).filter(i => !seen.has(STORY.chapters[i].id)) : []; };
 async function walkYears(route) {
-  onboard('story', { chapter: route[0], route }); setUI({ screen: 'story', storyPanel: false, route: makeRoute() }); newYear.big = false;
+  onboard('story', { chapter: route[0], route, back: true }); // back: this player already has a daily life to go back to
+  setUI({ screen: 'story', storyPanel: false, route: makeRoute() }); newYear.big = false;
   await ensureElder(); showLabels(false); rewind(2026, STORY.chapters[route[0]].year, () => playChapter(route[0]));
 }
 function againStory() { store.del(LIVED); store.del(EVERYDAY); walkYears(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); }
@@ -1476,7 +1497,7 @@ function askNewLife(title) {
   sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
   $('nl-no').onclick = () => { closeSheet(); if (title) resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
 }
-const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED].forEach(k => store.del(k)); shownPres = {}; setUI({ startMode: 'story' }); showMaker(); };
+const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(FLAT);
 function set3D(on) { if (on && !can3D()) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.g3 = on; store.set(PREF, pref); location.reload(); }
@@ -1493,7 +1514,7 @@ async function resume() {
   }
   if (!s) return;
   try { L = Z.replay(s.seed, s.settings, s.log); seed = s.seed; look = s.look && s.look.id ? s.look : { id: 'm1', name: '' }; saveLog = s.log; SETTINGS.values = s.settings; await placeMe();
-    if (o && o.step === 'story') { const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; if (o.past && ch >= 0 && nx < 0) { await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return newYearEnding(); } startLine = o.past ? -1 : o.line || -1; { const at = STORY.chapters[nx >= 0 ? nx : ch]; if (at) setEra(at.year); } return startStory(nx >= 0 ? nx : ch); }
+    if (o && o.step === 'story') { const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; if (o.past && ch >= 0 && nx < 0) { await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return newYearEnding(); } startLine = o.past ? -1 : o.line || -1; { const at = STORY.chapters[nx >= 0 ? nx : ch]; if (at) setEra(at.year); } if (nx >= 0 && o.mid && o.mid.nx === nx && CONTENT.everyday.some(x => x.file === o.mid.file)) { setEra(o.mid.year); await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return liveBetween(ch, nx, o.mid); } return startStory(nx >= 0 ? nx : ch); }
     enterGame(); elderToMarket();
   } catch (e) { console.error(e); toast('That save could not be read. Start a new life.'); }
 }
@@ -1533,14 +1554,43 @@ function titlePhotos() {
 function titleView() { if (photoMode) return; const w = innerWidth, h = innerHeight; cam.clearViewOffset(); if (PREVIEW) return; if (w > 900 && w > h) cam.setViewOffset(w, h, w * .24, 0, w, h); else cam.setViewOffset(w, h, 0, -h * .16, w, h); }
 // ?character=role shows a character file (and an artist's own model) on the title street, cycling its movements.
 let PREVIEW = null;
+const NO3D = 'this browser cannot draw 3D. Turn on graphics (hardware) acceleration in its settings, or try another browser.';
+// Says why a preview can't be shown, and leaves it on the screen: an artist may be looking away when it appears.
+function noPreview(name, e) { const t = `Can't show ${name}: ${e.message}`; toast(t); setTimeout(() => { $('loadmsg').textContent = t; }, 0); }
 async function previewCharacter(role) {
   try {
-    await loadCharacter(role); const c = CONTENT.characters[role]; if (!c) throw new Error('no such character');
+    if (FLAT) throw new Error(NO3D);
+    await loadCharacter(role).catch(() => LIZ.Packs.character(role)); const c = CONTENT.characters[role]; if (!c) throw new Error('no such character');
     if (c.model) Humans.register('c:' + role, { url: c.model, g: /^woman$/i.test(c.body) ? 'f' : 'm', label: c.name });
     const p = await Humans.make(c.model ? 'c:' + role : c.look); p.mesh.position.set(W.tx, 0, W.tz); p.stage = true; scene.add(p.mesh); crowd.push(p); PREVIEW = p; W.lift = .9; W.pitch = .4; $('t-photo').hidden = true; const hero = document.querySelector('#title .hero'); if (hero) hero.style.opacity = .15; titleView();
     const moves = ['Idle_A', 'Walking_A', 'Talk', 'Cheering', 'Sit_Chair_Idle']; let k = 0; (function next() { if (PREVIEW !== p) return; p.play(moves[k++ % moves.length], .3); setTimeout(next, 2600); })();
-    toast(`Previewing ${c.name}, from content/characters/${role}.character${c.model ? ' with ' + c.model : ''}`);
-  } catch (e) { toast(`Could not show content/characters/${role}.character: ${e.message}`); console.warn('[preview]', e); }
+    if (c.model) pictureButton(() => p.mesh, role);
+    toast(`Previewing ${c.name}`);
+  } catch (e) { noPreview(role, e); console.warn('[preview]', e); }
+}
+// In a preview, one button saves the picture that phones without 3D will show: the model alone, from the front, on nothing.
+function pictureButton(get, name) {
+  let b = $('pv-save'); if (!b) { b = document.createElement('button'); b.id = 'pv-save'; b.className = 'go'; b.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50'; document.body.appendChild(b); }
+  b.textContent = 'Save its picture'; b.onclick = async () => {
+    try {
+      const o = get(), back = { parent: o.parent, p: o.position.clone(), r: o.rotation.y }, sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#8a7355', .95)); const key = new THREE.DirectionalLight('#fff1d6', .75); key.position.set(-2, 3, 4); sc.add(key);
+      o.position.set(0, 0, 0); o.rotation.y = .32; const tilt = new THREE.Group(); tilt.rotation.x = .24; tilt.add(o); sc.add(tilt); tilt.updateMatrixWorld(true); const box = LIZ.measure(THREE, tilt), h = box.max.y - box.min.y, w = box.max.x - box.min.x, H = 360, W0 = Math.max(24, Math.round(H * w / h));
+      const c = new THREE.OrthographicCamera(box.min.x, box.max.x, box.max.y, box.min.y, .1, 100); c.position.z = 50; const rr = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); rr.setPixelRatio(1); rr.setSize(W0, H); rr.setClearColor(0, 0); rr.toneMapping = THREE.ACESFilmicToneMapping; rr.render(sc, c);
+      const blob = await new Promise(ok => rr.domElement.toBlob(ok, 'image/webp', .82)); rr.dispose(); back.parent.add(o); o.position.copy(back.p); o.rotation.y = back.r;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + (blob.type === 'image/png' ? '.png' : '.webp'); a.click(); toast(`Saved ${a.download}. Put it next to your model and add a "picture:" line.`);
+    } catch (e) { toast('Could not make the picture: ' + e.message); console.warn('[preview]', e); }
+  };
+}
+// ?prop=mbaula shows an artist's prop on the title street, turning slowly, beside a person for size.
+async function previewProp(id) {
+  try {
+    if (FLAT) throw new Error(NO3D);
+    await loadProp(id).catch(() => LIZ.Packs.thing(id)); const p = CONTENT.props[id]; if (!p) throw new Error('no such prop');
+    const m = await (p.model ? Humans.thing(p.model, p.height) : LIZ.Packs.board(id)), who = await Humans.make('f1'); m.position.set(W.tx, 0, W.tz); who.mesh.position.set(W.tx + .9 + p.height * .4, 0, W.tz); who.stage = true; who.play('Idle_A'); scene.add(m, who.mesh); crowd.push(who); PREVIEW = who;
+    W.lift = .5; W.pitch = .4; $('t-photo').hidden = true; const hero = document.querySelector('#title .hero'); if (hero) hero.style.opacity = .15; titleView(); (function turn() { if (PREVIEW !== who) return; m.rotation.y += .008; requestAnimationFrame(turn); })();
+    pictureButton(() => m, id);
+    toast(`Previewing ${p.name}`);
+  } catch (e) { noPreview(id, e); console.warn('[preview]', e); }
 }
 function titleSpin() { if (!scene) return; const gen = titleSpin.gen = (titleSpin.gen || 0) + 1; titleView(); (function spin(t) { if (ui.screen === 'title' && gen === titleSpin.gen) { W.yaw += .0006; W.zoom = PREVIEW ? 5 : 1.5 + .2 * Math.sin(t / 7000); requestAnimationFrame(spin); } else if (gen === titleSpin.gen && ui.screen !== 'story') cam.clearViewOffset(); })(0); }
 function showLabels(on) { scene.traverse(o => { if (o.userData.label) o.visible = on; }); }
@@ -1552,8 +1602,10 @@ renderScreens();
   $('b-gfx').textContent = '3D: ' + (pref.g3 ? 'on' : 'off'); $('b-gfx').setAttribute('aria-pressed', !!pref.g3);
   $('b-new').disabled = true; $('b-new').textContent = 'Loading…';
   // pictures unless the player asked for 3D and this device can draw it
-  FLAT = !((store.get(PREF) || {}).g3 && can3D());
-  if (FLAT) Object.assign(Humans, { init: async () => ({}), make: async id => flatPerson(id), register() {}, load: async () => ({}) }); else { await loadScript('vendor/three/GLTFLoader.js'); await loadScript('vendor/three/SkeletonUtils.js'); }
+  // looking at an artist's own model (?character= or ?prop=) needs 3D too; the player's own setting stays as it was
+  const PV = new URLSearchParams(location.search), looking = PV.has('character') || PV.has('prop');
+  FLAT = !(((store.get(PREF) || {}).g3 || looking) && can3D());
+  if (FLAT) Object.assign(Humans, { init: async () => ({}), make: async id => flatPerson(id), register() {}, load: async () => ({}) }); else { await loadScript('vendor/three/GLTFLoader.js'); await loadScript('vendor/three/SkeletonUtils.js'); await loadScript('engine/people/fit-moves.js'); }
   // the buildings are the biggest file: fetched gzipped, with the progress on the button, and plain on old browsers
   const streetFile = async () => {
     if (typeof DecompressionStream === 'undefined') return got('assets/street/street-buildings.bin', 'buf');
@@ -1579,8 +1631,12 @@ renderScreens();
     W.tx = PLACES[1].b.x; W.tz = 0; W.zoom = .7; frame();
     makeCrowd().catch(err => console.error(err)); showLabels(false); { const mk = PLACES[1].b; W.tx = mk.x - 6; W.tz = mk.z - Math.sign(mk.z) * 9; W.yaw = (mk.z > 0 ? Math.PI : 0) + .5; } W.follow = false; W.zoom = 1.5; W.pitch = .28; W.lift = 3.5; camSnap = true; titleCount();
     titleButtons();
-    { const role = new URLSearchParams(location.search).get('character'); if (role && /^[a-z]+(-[a-z]+)*$/.test(role)) previewCharacter(role); }
+    { const role = new URLSearchParams(location.search).get('character'); if (role && /^[a-z]+(-[a-z]+)*$/.test(role)) previewCharacter(role); const thing = new URLSearchParams(location.search).get('prop'); if (thing && LIZ.NAME_RULES.prop.test(thing + '.prop')) previewProp(thing); }
     $('loadmsg').textContent = '';
+    if (new URLSearchParams(location.search).get('pack')) { // trying a pack: straight to it, with no family to choose first
+      if (CONTENT.trial) { look = look || { id: 'm1', name: '' }; L = Z.Life(); L.start(1, SETTINGS.values); await placeMe(); return startStory(-1); }
+      if (LIZ.Packs.trialError) toast('This pack needs a fix first: ' + LIZ.Packs.trialError.split('\n')[0]);
+    }
     titleSpin(); titlePhotos(); // the photos come last, so they never slow down the game itself
   } catch (err) { $('loadmsg').textContent = 'The street could not load on this browser. Try another browser or turn on light graphics.'; console.error(err); }
 })();

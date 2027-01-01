@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/<scr
 const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://lifeinzambia.com/' });
 const w = dom.window, errors = [];
 w.addEventListener('error', e => errors.push(e.message));
-const ctx = new Proxy({}, { get: (t, k) => k === 'measureText' ? () => ({ width: 10 }) : k === 'createImageData' ? (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : typeof k === 'string' ? (t[k] ?? (() => {})) : undefined, set: (t, k, v) => (t[k] = v, true) });
+const ctx = new Proxy({}, { get: (t, k) => /Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : k === 'createImageData' ? (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : typeof k === 'string' ? (t[k] ?? (() => {})) : undefined, set: (t, k, v) => (t[k] = v, true) });
 w.HTMLCanvasElement.prototype.getContext = () => ctx;
 w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,';
 w.fetch = async f => { const b = fs.readFileSync(path.join(WEB, f)); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), json: async () => JSON.parse(b), text: async () => b.toString('utf8') }; };
@@ -21,7 +21,9 @@ w.THREE.FileLoader.prototype.load = function (url, onLoad, onP, onErr) { try { c
 w.THREE.ImageLoader.prototype.load = function (url, onLoad) { const im = w.document.createElement('img'); setTimeout(() => onLoad && onLoad(im), 0); return im; };
 // stand-in renderer
 w.THREE.WebGLRenderer = class { constructor() { this.domElement = w.document.createElement('canvas'); this.shadowMap = {}; } setPixelRatio() {} setSize() {} render(s, c) { this.n = (this.n || 0) + 1; } setRenderTarget() {} readRenderTargetPixels() {} };
-w.eval(['vendor/three/GLTFLoader.js', 'vendor/three/SkeletonUtils.js', 'engine/people/people.js', 'engine/life/life.js', 'engine/story/story.js', 'engine/visual/visual.js', 'engine/coordination/coordination.js', 'engine/world/world.js', 'engine/analytics/analytics.js', 'engine/street/street.js'].map(f => fs.readFileSync(path.join(WEB, f), 'utf8')).join('\n;\n'));
+// the page itself says which pieces it loads, in which order
+const pieces = [...fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').matchAll(/<script src="(engine\/[^"?]+)/g)].map(m => m[1]).filter(f => !/device\.js$/.test(f));
+w.eval(['vendor/three/GLTFLoader.js', 'vendor/three/SkeletonUtils.js', ...pieces].map(f => fs.readFileSync(path.join(WEB, f), 'utf8')).join('\n;\n'));
 const $ = id => w.document.getElementById(id), click = id => $(id).dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -34,8 +36,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // a scene: tap Next until its last line, then return the label of the button that ends it
   const scene = async () => { for (let i = 0; i < 60; i++) { const ch = $('st-foot').querySelector('[data-tag]'); if (ch) { ch.click(); await wait(300); continue; } const b = $('st-next'); if (b && !b.disabled && b.textContent === 'Next') b.click(); else if (b && !b.disabled) return b.textContent; await wait(300); } return 'stuck'; };
   console.log('opening lines end with:', await scene(), '|', [...$('st-in').querySelectorAll('.say b')].map(b => b.textContent).join(', ')); click('st-next'); await wait(2600);
-  for (let n = 0; n < 24; n++) { if ($('st-next') && !$('st-go')) { const end = await scene(); console.log('  scene', $('st-title').textContent, '->', end, '| lines', $('st-in').querySelectorAll('.say').length, '| sources', $('st-in').querySelectorAll('.said-src a').length); click('st-next'); await wait(200); } const t = $('st-title').textContent; const mo = $('st-in').querySelectorAll('.mo'); mo[0]?.click(); await wait(10); $('st-in').querySelectorAll('.mo')[1]?.click(); await wait(10); const srcs = $('st-in').querySelectorAll('.src a').length; console.log('chapter', t, '| moments', mo.length, '| sources shown', srcs); if (!$('st-go')) break; click('st-go'); await wait(2400); }
-  console.log('ending:', $('st-title').textContent); await wait(9500); console.log('after count:', $('st-title').textContent);
+  // the whole road: chapters, everyday moments and choices, until the ending asks for a wish
+  const seen = new Set(); for (const end = Date.now() + 100000; !$('wish') && Date.now() < end;) {
+    const t = $('st-title').textContent; if (t && !seen.has(t)) { seen.add(t); console.log('part', t, '| sources', $('st-in').querySelectorAll('.src a, .said-src a').length); }
+    const ch = $('st-foot').querySelector('[data-tag]'), mo = $('st-in').querySelector('.mo:not(.done)'), go = $('st-go') || $('st-next'); if (ch) ch.click(); else if (mo && !mo.dataset.tried) { mo.dataset.tried = 1; mo.click(); } else if (go && !go.disabled) go.click(); await wait(120);
+  }
+  console.log('ending:', $('st-title').textContent, '| parts', seen.size);
   $('wish').value = 'Jobs for the youth'; click('st-pic'); await wait(2500); console.log('picture:', $('s-in').querySelector('img') ? 'made' : $('s-in').textContent.slice(0, 60)); click('s-x');
   click('st-live'); await wait(50); console.log('hud shown', !$('hud').hidden, '|', $('c-time').textContent, '|', $('w-cash').textContent, '|', $('h-name').textContent);
   const acts = () => [...$('acts').querySelectorAll('.act')].map(b => b.textContent.trim().slice(0, 40));

@@ -38,6 +38,14 @@ function crowdSpots(n, { centre, side, cast = [], cams = [], rng = Math.random, 
   return out.sort((a, b) => Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z));
 }
 
+// Where an artist's prop stands: beside the people, behind them by the building, or between them and the road.
+function propSpot(i, where, centre, side) {
+  const step = Math.floor(i / 2) * 1.5, left = i % 2 ? -1 : 1;
+  if (where === 'behind') return { x: centre.x + left * (1.2 + step), z: centre.z + side * 2.6 };
+  if (where === 'front') return { x: centre.x + left * (2.6 + step), z: centre.z - side * 1.6 };
+  return { x: centre.x + left * (2.9 + step), z: centre.z + side * .9 };
+}
+
 // g is what the street lends: THREE, the scene, Humans, the player, the elder, anchors for places, era and light.
 function Stage(g) {
   const cast = {}, pool = {};
@@ -64,8 +72,9 @@ function Stage(g) {
     for (const [i, r] of roles.entries()) { const p = who(r), o = who(roles[i === 0 ? 1 : 0]); if (p && o && p !== o) p.mesh.rotation.y = p.face = yawTo(p.mesh.position, o.mesh.position); }
     // the crowd: era clothes, placed around the cast, doing what the mood says
     const look = MOOD_LOOK[sc.crowd.mood] || MOOD_LOOK.quiet;
+    const ownProps = (sc.props || []).filter(k => g.props && g.props[k]), ownSpots = ownProps.map((k, i) => propSpot(i, g.props[k].where, centre, side));
     const want = Math.min(sc.crowd.size, g.light ? 14 : 28);
-    const places = crowdSpots(want, { centre, side, cast: spots, cams: g.shotsFor(centre, side, spots, a), area: a.area, keep: a.keep || [] });
+    const places = crowdSpots(want, { centre, side, cast: spots, cams: g.shotsFor(centre, side, spots, a), area: a.area, keep: [...(a.keep || []), ...ownSpots.map(s => ({ ...s, r: 1.3 }))] });
     const looks = LIZ.looksFor(g.eras, sc.year).filter(l => l !== g.playerLook() && !Object.values(g.characters).some(c => c.look === l && sc.cast.includes(c.role)));
     for (const list of Object.values(pool)) for (const p of list) { p.mesh.visible = false; p.path = null; p.walk = null; }
     const used = {}; extras = [];
@@ -85,13 +94,13 @@ function Stage(g) {
     if (look.face === 'line') extras.forEach((p, i) => { p.mesh.position.set(centre.x + 2.5 + i * .8, 0, centre.z + side * 2); p.mesh.rotation.y = p.face = -Math.PI / 2; });
     // props: the street lends the drawing of each one; the stage only says where
     for (const p of Object.values(props)) p.remove(); props = {};
-    for (const kind of sc.props || []) props[kind] = g.prop(kind, { ...a, centre, side, year: sc.year });
+    for (const kind of sc.props || []) props[kind] = g.prop(kind, { ...a, centre, side, year: sc.year, spot: ownSpots[ownProps.indexOf(kind)] });
     return { centre, side };
   }
   function clear() { for (const p of Object.values(props)) p.remove(); props = {}; for (const list of Object.values(pool)) for (const p of list) { p.mesh.visible = false; p.path = null; } for (const p of Object.values(cast)) if (!p.keep) p.mesh.visible = false; scene = null; g.ambient(true, false); }
   return { build, clear, who, get extras() { return extras; }, get cast() { return cast; }, get centre() { return centre; }, get side() { return side; }, get scene() { return scene; }, get props() { return props; }, get open() { return open; }, get room() { return room; } };
 }
 
-Object.assign(LIZ, { MOOD_LOOK, crowdSpots, inWedge, yawTo, Stage });
+Object.assign(LIZ, { MOOD_LOOK, propSpot, crowdSpots, inWedge, yawTo, Stage });
 if (typeof module === 'object' && module.exports) module.exports = LIZ;
 })(typeof self !== 'undefined' ? self : globalThis);

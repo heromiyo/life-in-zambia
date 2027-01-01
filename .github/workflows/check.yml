@@ -14,6 +14,9 @@ jobs:
       - run: node tools/test-content.js
       - run: node tools/test-story-road.js
       - run: node tools/test-pictures.js
+      - run: node tools/test-artist-models.js
+      - run: node tools/check-packs.js ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--strict' || '' }}
+      - run: node tools/test-packs.js
       - run: node tools/check-lessons.js
       - run: node tools/test-submissions.js
       - run: node tools/test-analytics.js

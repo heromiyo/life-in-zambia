@@ -6,16 +6,16 @@
 //   pictures, 3D models, fonts, wasm, photos   cache first: fetched once, then served from the phone
 //   the page, engine JS, manifest              network first, the phone's copy when offline or slow (4 s), so the
 //                                              page, the code and the story always belong to the same version
-//   content/ and settings/ text and JSON       network first, the phone's copy when offline or slow (4 s)
+//   content/, packs/ and settings/ text        network first, the phone's copy when offline or slow (4 s)
 //
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = 'efec8edfc10d';
+const VERSION = 'cb1187e20d9e';
 const CACHE = 'liz2-' + VERSION;
-const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|webmanifest|css)$/i;
+const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|prop|webmanifest|css|mp3)$/i;
 const CODE = /\.(html|js|css|webmanifest)$/i;
-const FRESH = /\/(content|settings)\/.+\.(txt|scene|character|json)$/i;
+const FRESH = /\/(content|settings|packs)\/.+\.(txt|scene|character|prop|json)$/i;
 const SERVER = /^\/(api|mcp|review|admin)(\/|$)|^\/admin\.html$/;
 const SCOPE = new URL(self.registration.scope).pathname;
 

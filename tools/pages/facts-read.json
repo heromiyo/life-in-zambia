@@ -22,7 +22,8 @@
   "oneparty 1": "0d83e0c97dc3",
   "oneparty 3": "46695007e312",
   "oneparty riots1990.4": "e7de7cff9d84",
-  "oneparty 4": "9f0af8ea7c94",
+  "oneparty 4": "3cc1ea7c463d",
+  "oneparty 8": "146eb324f127",
   "oneparty 7": "96ef4230e358",
   "tazara 1": "04b3531ac76c",
   "tazara 2": "fea058331b9d",
@@ -72,7 +73,8 @@
   "termlimits2026 1": "aa6d435b1bf8",
   "termlimits2026 3": "697c17b73b68",
   "termlimits2026 4": "0c545e1f6e43",
-  "termlimits2026 7": "d19e424c1f4a"
+  "termlimits2026 7": "28fa289ffbe2",
+  "termlimits2026 8": "4aa9af682e68"
  },
  "pages": {
   "history/1961-cha-cha-cha/": [
@@ -96,7 +98,7 @@
    "2027-01-01"
   ],
   "history/1972-one-party-state/": [
-   "3cd116c26e9c",
+   "69b46691ed89",
    "2027-01-01",
    "2027-01-01"
   ],
@@ -166,7 +168,7 @@
    "2027-01-01"
   ],
   "history/2026-term-limits/": [
-   "b205349eb2d1",
+   "2a2465f20bf6",
    "2027-01-01",
    "2027-01-01"
   ],
