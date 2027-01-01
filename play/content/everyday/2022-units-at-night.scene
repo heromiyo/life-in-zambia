@@ -1,0 +1,13 @@
+title: The units are finished
+place: homeroom
+year: 2022
+years: 2014-2026
+time: 20:15
+crowd: 1 quiet
+cast: student, nurse, you
+
+student (shrug): The units are finished, the nshima is half cooked, and the match is starting.
+nurse (laugh): Three emergencies in one house.
+choose: 💡 Buy units with the lunch money -> units22 | 🔥 Finish cooking on the brazier -> brazier22
+@units22 student (cheer): Light! Tomorrow we eat bread, and tonight we watch football.
+@brazier22 nurse: The food tastes better from the brazier. And the neighbours came with chairs.

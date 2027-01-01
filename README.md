@@ -1,0 +1,91 @@
+# Life in Zambia
+
+**The story of Zambia, from Cha-cha-cha in 1961 to New Year 2027, as a free game you can play on a phone.**
+
+Play it at [lifeinzambia.com](https://lifeinzambia.com). There is nothing to install and no sign-up.
+
+You pick who you are and which family you're born into. Then Ba Mulenga, a retired teacher on your street, walks you through the days that made the country: independence night, the first kwacha, the mealie meal queues, the vote of 1991, the national team in 2012. In each one you are an ordinary Zambian living through it. In between, everyday life goes on: rent, work, school fees and the minibus.
+
+We make it for a child in Shangombo with a small phone and slow data, and for the 22 million people of Zambia.
+
+## What we promise
+
+- **Every fact has a source.** Tap it and see where it was published. Only facts backed by two sources reach the screen.
+- **We are not political.** Where people disagree, the game shows each side with its source, and it never asks you to pick one.
+- **Made-up people tell the story.** Real people appear only through sourced facts, never with invented words.
+- **Nothing about you leaves your phone.** No sign-up, no tracking, and only pretend money.
+
+## Help tell the story
+
+You don't need to code. Pick what fits you:
+
+| You are | What you can do | Start here |
+|---|---|---|
+| Someone with a family story | Fill in the "Add your story" form | [Open the form](../../issues/new/choose) |
+| A teacher, historian or reader | Report a wrong fact, or add a better source | [Open the form](../../issues/new/choose) |
+| A writer | Write a scene in a plain text file | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| A speaker of Bemba, Nyanja, Tonga, Lozi or another language | Check or translate lines | [CONTRIBUTING.md](CONTRIBUTING.md#languages) |
+| A 3D artist | Make a Zambian character | [docs/add-your-3d-model.md](docs/add-your-3d-model.md) |
+| A coder | Fix a bug or make it faster | [CONTRIBUTING.md](CONTRIBUTING.md#for-coders) |
+
+Please read the [content rules](docs/content-rules.md) and the [code of conduct](CODE_OF_CONDUCT.md) first. They are short.
+
+## Run it on your computer
+
+You need Python 3, which most computers have.
+
+```sh
+cd play
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. To try a scene you wrote, open http://localhost:8000/?scene=content/chapters/your-file.scene, press New life and pick a look.
+
+## Check your changes
+
+These need [Node](https://nodejs.org) 18 or newer and no other installs. GitHub runs them on every pull request.
+
+```sh
+node tools/check-content.js      # every scene, character, place and era file, in plain English
+node tools/test-content.js       # the story reader, the checker and crowd placement
+node tools/test-story-road.js    # plays thousands of lives: no loop, no repeat, no dead end
+node tools/test-pictures.js      # every place can be drawn
+node tools/check-lessons.js      # teacher lesson guides
+node tools/test-submissions.js   # the story review system
+node tools/test-analytics.js     # the cookie-free counts
+```
+
+## Where things are
+
+```
+play/                     the whole game, as the browser loads it
+  content/                what writers and historians edit
+    chapters/             one .scene file for each chapter
+    everyday/             small made-up moments between chapters
+    characters/           one .character file for each made-up person
+    places/  eras/        where and when a scene can happen
+    lessons/              one guide for each chapter, for teachers
+    history/              the cleared facts, with their sources
+    photos/               free photos, with credits
+  engine/                 the code: story, pictures, street, coordination, lessons
+  assets/                 characters, street models, fonts and icons
+  settings/               game settings such as prices, rent and pay
+rules/                    money, time and needs, written in Blood, with tests
+server/                   adverts and story review (not switched on)
+research/                 every fact, its sources, and whether it is cleared to show
+tools/                    checkers, tests and build scripts
+docs/                     the vision, the content rules and the guides
+```
+
+Folders and files are lowercase words joined by hyphens. Scene files start with their year, like `1964-independence-night.scene`. Story text never goes in the engine, and code never goes in the content.
+
+More detail: [docs/VISION.md](docs/VISION.md) for what the game is meant to be, and [docs/how-it-works.md](docs/how-it-works.md) for how the code fits together.
+
+## Found a mistake?
+
+- **A wrong or unfair fact:** use the [form](../../issues/new/choose). History comes before new features.
+- **A security problem:** please don't open an issue. Follow [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Our code, stories and art are under the [MIT licence](LICENSE): use them, change them and share them, and keep the licence note. Photos, 3D models, fonts and libraries made by other people keep their own licences, listed in [CREDITS.md](CREDITS.md).

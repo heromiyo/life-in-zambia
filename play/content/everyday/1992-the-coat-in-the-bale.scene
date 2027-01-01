@@ -1,0 +1,13 @@
+title: The coat in the bale
+place: market
+year: 1992
+years: 1991-2008
+time: 07:40
+crowd: 14 gathering
+cast: neighbour, cousin, you
+
+neighbour (wave): New bale of salaula! Come early, dig deep, and do not fight.
+cousin (laugh): I found a winter coat made for snow. In Lusaka!
+choose: 🧥 Buy the coat and sew it smaller -> coat92 | 👕 Buy school shirts for the children -> shirts92
+@coat92 cousin (cheer): Now you look like a visiting professor.
+@shirts92 neighbour (cheer): Four shirts for the price of one. Your mother raised you well.

@@ -1,0 +1,21 @@
+# April 1993, the football ground after the news from Gabon. Facts come from the chapter "gabon1993".
+chapter: gabon1993
+title: The day the music stopped
+place: ground
+year: 1993
+time: 09:10
+crowd: 12 watching
+cast: elder, uncle, nurse, you
+tone: mourning
+
+elder (idle): April 1993. The Air Force plane carrying our national team went into the Atlantic after a stop in Libreville. All thirty people on board died. [fact 1]
+uncle (sit): I was going to listen to the match with your brothers. The radio is still on. Nobody touches it.
+nurse (sit): My baby is due next month. What a year to be born into.
+nurse: The players will be buried at the edge of Independence Stadium. People will call it Heroes' Acre. [fact 2]
+uncle: Chipolopolo. Copper bullets, for our copper. [fact 3]
+> everyone looks at you
+choose: 🕯️ Light a candle at the ground -> candle1993 | 🎵 Sing for the team with the street -> sang1993
+@candle1993 nurse: One candle for each of them. Thirty.
+@sang1993 uncle (idle): Sing, mwana. Let them hear it across the sea.
+elder: A year later a rebuilt team, captained by Kalusha Bwalya, loses the Cup of Nations final 2-1 to Nigeria in Tunis. [fact 4]
+uncle (laugh): Bwalya! No relation, sadly. But I will take the credit.

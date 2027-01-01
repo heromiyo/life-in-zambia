@@ -1,0 +1,13 @@
+title: Half a bag left
+place: homeroom
+year: 1983
+years: 1977-1990
+time: 18:10
+crowd: 1 quiet
+cast: auntie, uncle, you
+
+auntie (point): There is half a bag of mealie meal, and pay day is next week.
+uncle (talk): The woman next door has none at all. I heard her children.
+choose: 🥣 Share what we have -> shared83 | 🔒 Cook less and keep it -> kept83
+@shared83 auntie (cheer): Then we all eat a little. That is how this street survives.
+@kept83 uncle: I understand. But take her children a plate each. Just that.

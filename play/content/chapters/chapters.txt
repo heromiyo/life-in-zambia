@@ -1,0 +1,23 @@
+# The scene files the game loads, one per line. Add your file here after you make it.
+# Try a scene before adding it: open the game with ?scene=content/chapters/your-file.scene at the end of the address.
+# The opening comes first, then the chapters in year order.
+2026-new-years-eve-at-soweto-market.scene
+1961-cha-cha-cha.scene
+1964-independence-night.scene
+1966-first-day-at-unza.scene
+1968-first-kwacha.scene
+1972-one-party-one-radio.scene
+1976-freedom-railway.scene
+1986-mealie-meal-queue.scene
+1990-radio-morning.scene
+1991-the-hour-has-come.scene
+1993-the-day-the-music-stopped.scene
+2001-will-he-stay.scene
+2005-the-debt-is-lifted.scene
+2011-dont-kubeba.scene
+2012-chipolopolo-in-libreville.scene
+2013-three-zeros-disappear.scene
+2018-who-counts-a-term.scene
+2021-a-third-handover.scene
+2024-dark-hours.scene
+2026-term-limits-on-the-table.scene

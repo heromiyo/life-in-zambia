@@ -1,0 +1,13 @@
+title: Beep me
+place: rank
+year: 2004
+years: 2002-2010
+time: 17:20
+crowd: 10 gathering
+cast: conductor, cousin, you
+
+conductor (laugh): Everybody has a phone now, and nobody has units. Beep me, and I will beep you back!
+cousin (shrug): So who will actually call?
+choose: 📞 Buy units and phone your mother -> called04 | 📳 Beep her and wait -> beeped04
+@called04 cousin (laugh): Two minutes, and she talked for one and a half about your weight.
+@beeped04 conductor (cheer): She beeped back! That means she loves you, and she also has no units.

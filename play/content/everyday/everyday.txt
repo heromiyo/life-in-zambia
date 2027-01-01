@@ -1,0 +1,19 @@
+# Small everyday moments the game plays between history chapters, in any order, each at most once.
+# All of them are made up. They claim no history, so they need no sources. 'years:' says when each one could happen.
+# To add one: write a .scene file in this folder, give it 'years: from-to', and list it here.
+1961-the-puncture.scene
+1962-one-pair-of-shoes.scene
+1965-read-my-letter.scene
+1969-coins-on-the-table.scene
+1973-visitors-from-the-village.scene
+1978-help-at-the-funeral-house.scene
+1983-half-a-bag.scene
+1988-the-shop-is-empty.scene
+1992-the-coat-in-the-bale.scene
+1997-school-fees.scene
+2004-beep-me.scene
+2009-the-kitchen-party.scene
+2014-the-last-seat.scene
+2016-a-cousin-calls.scene
+2022-units-at-night.scene
+2023-one-bundle.scene

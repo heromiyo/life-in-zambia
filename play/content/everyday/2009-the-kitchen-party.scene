@@ -1,0 +1,13 @@
+title: The kitchen party
+place: home
+year: 2009
+years: 1995-2026
+time: 15:00
+crowd: 14 celebrating
+cast: nurse, auntie, you
+
+nurse (wave): The bride is under the chitenge and the drums are ready. What did you bring?
+auntie (laugh): In my day we brought one pot and plenty of advice.
+choose: 🍲 A big cooking pot -> pot09 | 💃 An envelope and a dance -> danced09
+@pot09 auntie (cheer): That pot will feed three generations.
+@danced09 nurse (cheer): Look at you go! Even the grandmothers stood up.

@@ -1,0 +1,143 @@
+namespace zed.rules_test
+
+fn life(seed: i32) -> Vec<i32> {
+    let v: Vec<i32> = Vec.new()
+    for _ in 0..zed.rules.LEN { v.push(0) }
+    let c: Vec<i32> = Vec.new()
+    zed.rules.start(mut v, seed, c)
+    v
+}
+
+fn next(r: i64) -> i64 { (r * 48_271) % 2_147_483_647 }
+
+test "random play never breaks a life" {
+    for seed in 1..40u64 {
+        let v: Vec<i32> = life(seed.to_i32())
+        let r: i64 = seed.to_i64() * 7919
+        for _ in 0..1500u64 {
+            r = next(r)
+            let op: i32 = (r % 27).to_i32()
+            r = next(r)
+            let a: i32 = (r % 45).to_i32() - 3
+            r = next(r)
+            let b: i32 = (r % 110).to_i32() - 5
+            let _ = zed.rules.act(mut v, op, a, b)
+            assert(v[3] >= 0)
+            assert(v[4] >= 0)
+            assert(v[17] >= 0)
+            for n in 5..10u64 { assert(v[n] >= 0 && v[n] <= 1000) }
+            assert(v[23] >= 0)
+            assert(v[19] >= 0 && v[19] <= 15)
+        }
+    }
+}
+
+test "wild numbers are refused, not obeyed" {
+    let v: Vec<i32> = life(5)
+    let cash: i32 = v[3]
+    assert(zed.rules.act(mut v, 14, 0 - 500, 0) < 0)
+    assert(zed.rules.act(mut v, 15, 2_147_483_647, 0) < 0)
+    assert(zed.rules.act(mut v, 12, 0 - 90, 0) < 0)
+    assert(zed.rules.act(mut v, 18, 999, 0) < 0)
+    assert(zed.rules.act(mut v, 1, 100_000, 0) < 0)
+    assert(zed.rules.act(mut v, 99, 1, 1) < 0)
+    assert(v[3] == cash)
+}
+
+test "a chapter pays once" {
+    let v: Vec<i32> = life(9)
+    assert(zed.rules.act(mut v, 25, 4, 0) == 150)
+    assert(zed.rules.act(mut v, 25, 4, 0) < 0)
+    assert(zed.rules.act(mut v, 25, 5, 0) == 150)
+}
+
+test "the same life played twice ends the same" {
+    let x: Vec<i32> = life(77)
+    let y: Vec<i32> = life(77)
+    for i in 0..400u64 {
+        let op: i32 = (i % 23).to_i32()
+        let a: i32 = (i % 16).to_i32()
+        assert(zed.rules.act(mut x, op, a, 1) == zed.rules.act(mut y, op, a, 1))
+    }
+    for i in 0..zed.rules.LEN { assert(x[i] == y[i]) }
+}
+
+test "settings come from the portal, and bad ones fall back" {
+    let v: Vec<i32> = Vec.new()
+    for _ in 0..zed.rules.LEN { v.push(0) }
+    let c: Vec<i32> = Vec.new()
+    for i in 0..zed.rules.CFGN { c.push(zed.rules.default_setting(i)) }
+    c[0] = 400
+    c[34] = 0 - 5
+    zed.rules.start(mut v, 3, c)
+    assert(zed.rules.rent(v, 0) == 400)
+    assert(v[3] == 900)
+}
+
+test "nobody faints in their sleep" {
+    let v: Vec<i32> = life(11)
+    v[6] = 10
+    v[2] = 22 * 60
+    assert(zed.rules.act(mut v, 4, 0, 0) == 0)
+    assert(v[39] == 0)
+    assert(v[6] > 800)
+}
+
+test "your family's skill pays more at the jobs that use it" {
+    let c: Vec<i32> = Vec.new()
+    for i in 0..zed.rules.CFGN { c.push(zed.rules.default_setting(i)) }
+    let farm: Vec<i32> = Vec.new()
+    let civil: Vec<i32> = Vec.new()
+    for _ in 0..zed.rules.LEN { farm.push(0); civil.push(0) }
+    let fs: i32 = 1
+    while zed.rules.lottery(fs) != 2 { fs += 1 }
+    let cs: i32 = 1
+    while zed.rules.lottery(cs) != 1 { cs += 1 }
+    zed.rules.start(mut farm, fs, c)
+    zed.rules.start(mut civil, cs, c)
+    // job 3 is a hands job: the farm family earns 20 percent more there
+    assert(zed.rules.wage(farm, 3) == zed.rules.wage(civil, 3) * 120 / 100)
+    // job 1 is a people job: neither family gets extra
+    assert(zed.rules.wage(farm, 1) == zed.rules.wage(civil, 1))
+    // the admin can turn it off
+    c[35] = 0
+    zed.rules.start(mut farm, fs, c)
+    assert(zed.rules.wage(farm, 3) == zed.rules.wage(civil, 3))
+}
+
+test "today's hustle: do a mission, claim it once, and check in once a day" {
+    let c: Vec<i32> = Vec.new()
+    for i in 0..zed.rules.CFGN { c.push(zed.rules.default_setting(i)) }
+    let v: Vec<i32> = Vec.new()
+    for _ in 0..zed.rules.LEN { v.push(0) }
+    zed.rules.start(mut v, 5, c)
+    // day 0 missions are kinds 0, 2 and 4: work, chat, fun
+    assert(zed.rules.mission(0, 1) == 2)
+    assert(zed.rules.act(mut v, 26, 1, 0) < 0)
+    assert(zed.rules.act(mut v, 24, 0, 0) == 0)
+    let cash: i32 = v[3]
+    assert(zed.rules.act(mut v, 26, 1, 0) == 100)
+    assert(v[3] == cash + 100)
+    assert(zed.rules.act(mut v, 26, 1, 0) < 0)
+    assert(zed.rules.act(mut v, 27, 0, 0) == 25)
+    assert(zed.rules.act(mut v, 27, 0, 0) < 0)
+}
+
+test "wishes pay respect, and respect buys a perk for good" {
+    let c: Vec<i32> = Vec.new()
+    for i in 0..zed.rules.CFGN { c.push(zed.rules.default_setting(i)) }
+    let v: Vec<i32> = Vec.new()
+    for _ in 0..zed.rules.LEN { v.push(0) }
+    zed.rules.start(mut v, 5, c)
+    // day 0 wishes are kinds 1, 3 and 5: sleep at home, two shifts, fun
+    assert(zed.rules.wish(0, 0) == 1)
+    assert(zed.rules.act(mut v, 28, 0, 0) < 0)
+    v[51] = 6
+    let before: i32 = zed.rules.price(v, 1)
+    assert(zed.rules.act(mut v, 28, 0, 0) == 0)
+    assert(v[51] == 0)
+    assert(zed.rules.act(mut v, 28, 0, 0) < 0)
+    v[51] = 10
+    assert(zed.rules.act(mut v, 28, 1, 0) == 0)
+    assert(zed.rules.price(v, 1) == before - before / 10)
+}

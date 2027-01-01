@@ -1,0 +1,13 @@
+title: One data bundle
+place: homeroom
+year: 2023
+years: 2018-2026
+time: 19:30
+crowd: 1 quiet
+cast: student, barber, you
+
+student (point): I have an assignment to send, and there is one small bundle left.
+barber (laugh): And I have a video of a goat riding a bicycle. Very important.
+choose: 📝 The assignment first -> assignment23 | 🐐 One video, then the assignment -> goat23
+@assignment23 student (cheer): Sent with four minutes to spare. You saved my whole term.
+@goat23 barber (laugh): The goat was worth it. Now she must walk to campus to hand it in.

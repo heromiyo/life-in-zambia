@@ -1,0 +1,19 @@
+name: Check content and tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check-content.js
+      - run: node tools/test-content.js
+      - run: node tools/test-story-road.js
+      - run: node tools/test-pictures.js
+      - run: node tools/check-lessons.js
+      - run: node tools/test-submissions.js
+      - run: node tools/test-analytics.js

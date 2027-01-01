@@ -1,0 +1,13 @@
+title: Visitors from the village
+place: homeroom
+year: 1973
+years: 1968-1990
+time: 19:10
+crowd: 3 quiet
+cast: uncle, auntie, you
+
+uncle (wave): Look who is here! Four relatives, two bags of groundnuts and one live chicken.
+auntie (shrug): You are welcome, all of you. But we are already five in this house.
+choose: 🛏️ Give them your bed -> gavebed73 | 🌙 Share the floor and tell stories -> floor73
+@gavebed73 uncle (cheer): They will speak of you in the village until you are old.
+@floor73 auntie (laugh): Nobody slept. But I have never laughed like that.

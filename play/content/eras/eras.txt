@@ -1,0 +1,7 @@
+# Who you see on the street in each era. The looks are the character models in assets/characters/looks.json:
+#   m1 denim jacket, m2 hoodie, m3 suit, m4 football kit, m5 overalls, m6 grey hood,
+#   f1 office wear, f2 pilot, f3 party dress, f4 nurse, v1 visitor, v2 expat engineer
+# Each line: first year-last year: looks, in the mix you want | what people wore (a note for writers)
+1950-1979: m3, f1, m5, f4, m1, f3, f1, m3 | men in jackets and ties, women in dresses and office wear, miners and workers in overalls
+1980-1999: m1, f1, m3, f3, m5, f4, m4, f1 | more casual clothes, football shirts, nurses and office workers
+2000-2100: m1, f3, m2, f1, m6, v1, m4, f4, m5, f3, m3 | everyday Lusaka: jackets, hoodies, party dresses, football kits, workers and visitors

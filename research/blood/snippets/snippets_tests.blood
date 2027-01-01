@@ -1,0 +1,61 @@
+// Tests for the guide snippets. Not run in the research session (no compiler there).
+// Forms from: std/tape_tests.blood (`(seed: u64, mut t: std.Tape)`), std/soa_tests.blood.
+namespace zedguide
+
+test "the same log replays to the same life" {
+    let log: Vec<Action> = [.Work { job: 1 }, .Eat { item: 2 }, .Go { place: 3, mode: 0 }, .Wait]
+    assert zedguide.replay(77, 500, log) == zedguide.replay(77, 500, log)
+}
+
+test "wild numbers are refused at the edge" {
+    assert zedguide.decode(99, 1, 1) is .None
+    assert zedguide.decode(3, 0 - 5, 0) is .None
+    assert zedguide.decode(3, 300, 0) is .None
+}
+
+// Tape draws whole actions (std.Draw) and shrinks a failing log to the shortest one.
+test "random lives never go negative" (seed: u64, mut t: std.Tape) {
+    let l = zedguide.Life.start(seed, 500)
+    for _ in 0..t.pick(200) {
+        let a = t.draw<Action>()
+        let _ = zedguide.step(mut l, a)
+        assert l.cash >= 0
+        assert l.food <= 1000
+    }
+}
+
+test "rolls are a pure function of seed and tick" {
+    let a = zedguide.Life.start(5, 0)
+    let b = zedguide.Life.start(5, 0)
+    assert zedguide.roll(a, 3, 20) == zedguide.roll(b, 3, 20)
+}
+
+test "crowd columns move together" {
+    let c = Walker.SoA.new()
+    c.push(move Walker { x: 0.0, z: 0.0, vx: 1.0, vz: 2.0 })
+    zedguide.crowd_tick(mut c, 0.5)
+    assert c.get_view(0) is .Some(r) && r.x == 0.5 && r.z == 1.0
+}
+
+test "the silent chronicle costs nothing" {
+    provide { Chronicle.Silent } {
+        let l = zedguide.Life.start(1, 0)
+        assert zedguide.act_and_note(mut l, .Eat { item: 1 }) == .Some(.NoCash)
+    }
+}
+
+test "a slow run of frames lowers the crowd budget" {
+    let b = zedguide.Budget { count: 2048, floor: 512, samples: 0, missed: 0 }
+    for _ in 0..30u64 { b.frame(33.0, 0) }
+    assert b.count == 1536
+}
+
+test "two agents in one cell see each other" {
+    let agents: Vec<Agent> = [
+        Agent { x: 1.0, z: 1.0, vx: 0.0, vz: 0.0, next: 0 },
+        Agent { x: 1.5, z: 1.2, vx: 0.0, vz: 0.0, next: 0 },
+    ]
+    let heads: Vec<u32> = Vec.filled(16, 0u32)
+    zedguide.index_cells(mut agents, mut heads, 4.0, 4)
+    assert zedguide.neighbours(agents, heads, 0, 4.0, 4, 2.0) == 2
+}

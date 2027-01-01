@@ -1,0 +1,10 @@
+/// Snippets for the Blood guide (blood-guide.md). Written against Blood 0.0.30 syntax.
+/// NOT COMPILED YET: the research session had no Blood compiler. Check with
+/// `blood check && blood test` from this folder before copying anything into the game.
+Package {
+    name: "zedguide"
+    src: "."
+    caps: []
+    ffi: Ffi { symbols: ["guide_*"] }
+    toolchain: "0.0.30"
+}

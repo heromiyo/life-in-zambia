@@ -1,0 +1,13 @@
+title: School fees
+place: school
+year: 1997
+years: 1992-2020
+time: 07:30
+crowd: 6 gathering
+cast: cousin, nurse, you
+
+cousin (point): School opens on Monday. Your brother's girl was sent home last term because of fees.
+nurse (talk): She wants to be a nurse like me. She already bandages the chickens.
+choose: ⏳ Pay half and ask for time -> halffees97 | 🎒 Sell something to pay it all -> soldfees97
+@halffees97 cousin: I will speak to the headmaster. Half today is a promise, not a problem.
+@soldfees97 nurse (cheer): Then one day, when you are sick, she will know what to do.

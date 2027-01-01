@@ -1,0 +1,20 @@
+# 2024, homework by phone torch during load-shedding. Facts come from the chapter "darkhours".
+chapter: darkhours
+title: Default, drought, dark hours
+place: homeroom
+year: 2024
+time: 20:30
+crowd: 1 quiet
+cast: elder, student, barber, you
+
+you (sit): No power again since six in the morning. I am doing homework by phone torch.
+student (laugh): Use mine. My battery is at eighty. Yours is at what, nine?
+> barber walks to you
+barber (wave): Bring your phones! My solar panel kept the barbershop running all day. Haircut and charging, one price.
+elder (sit): This year the drought was declared a national disaster. Eighty-four of 116 districts were hit. [fact 2]
+student: About one million of the 2.2 million hectares planted were lost. Auntie Mwila's old field too. [fact 2]
+barber (shrug): At least the debt talks are done. A deal with the holders of about three billion dollars of Eurobonds. [fact 3]
+student (laugh): Deals do not charge phones, Musonda.
+choose: 🔌 Charge at Musonda's barbershop -> charge2024 | 🔦 Finish homework by torch -> torch2024
+@charge2024 barber (cheer): Customer number one! Sit, I will cut your hair while we wait.
+@torch2024 elder: Good. Your great-grandparents studied by paraffin lamp. You will manage tonight.

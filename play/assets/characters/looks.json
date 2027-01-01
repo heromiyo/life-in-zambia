@@ -1,0 +1,88 @@
+{
+ "avatars": {
+  "m1": {
+   "label": "Denim jacket",
+   "g": "m",
+   "src": "Male_Adult_12",
+   "kb": 151
+  },
+  "m2": {
+   "label": "Hoodie",
+   "g": "m",
+   "src": "Male_Adult_04",
+   "kb": 215
+  },
+  "m3": {
+   "label": "Suit",
+   "g": "m",
+   "src": "Business_Male_05",
+   "kb": 141
+  },
+  "m4": {
+   "label": "Football kit",
+   "g": "m",
+   "src": "Sports_Male_03",
+   "kb": 207
+  },
+  "m5": {
+   "label": "Overalls",
+   "g": "m",
+   "src": "Construction_Male_03",
+   "kb": 221
+  },
+  "m6": {
+   "label": "Grey hood",
+   "g": "m",
+   "src": "Male_Adult_18",
+   "kb": 126
+  },
+  "f1": {
+   "label": "Office wear",
+   "g": "f",
+   "src": "Business_Female_01",
+   "kb": 204
+  },
+  "f2": {
+   "label": "Pilot",
+   "g": "f",
+   "src": "Pilot_Female_02",
+   "kb": 176
+  },
+  "f3": {
+   "label": "Party dress",
+   "g": "f",
+   "src": "Female_Party_02",
+   "kb": 252
+  },
+  "f4": {
+   "label": "Nurse",
+   "g": "f",
+   "src": "Medical_Female_01",
+   "kb": 197
+  },
+  "v1": {
+   "label": "Visitor",
+   "g": "f",
+   "src": "Female_Adult_03",
+   "kb": 227
+  },
+  "v2": {
+   "label": "Expat engineer",
+   "g": "m",
+   "src": "Business_Male_01",
+   "kb": 203
+  }
+ },
+ "anims": {
+  "m_idle": 45,
+  "m_talk": 89,
+  "m_cheer": 107,
+  "m_sit": 55,
+  "m_walk": 44,
+  "f_idle": 47,
+  "f_talk": 82,
+  "f_cheer": 98,
+  "f_sit": 57,
+  "f_walk": 45
+ }
+}

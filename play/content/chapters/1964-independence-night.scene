@@ -1,0 +1,29 @@
+# 24 October 1964 at the stadium in Lusaka. Facts come from the chapter "independence" in history-chapters.json.
+chapter: independence
+title: Kwacha! Independence night
+place: ground
+year: 1964
+time: 23:40
+crowd: 40 celebrating
+cast: elder, uncle, auntie, you
+props: flagpole, stage, drums
+
+elder (point): Twenty-fourth of October, 1964. Look around you, mwana. The stadium is full.
+@chilenje1961 uncle (laugh): Three years ago you walked with me to Chilenje in the dark. Now look where we are standing.
+@home1961 auntie (laugh): Three years ago you stayed home frying groundnuts with me. Tonight nobody stays home.
+uncle (talk): In January Kaunda became Prime Minister at thirty-nine. Thirty-nine, iwe! [fact 2]
+you: Who is the woman at the front?
+> crowd hushes
+elder: Princess Mary. She reads a message from the Queen and hands over the instruments of independence. [fact 4]
+> crowd cheers
+> drums play
+> crowd dances
+auntie (point): Look, the Nyau dancers in their masks! Drums from everywhere. [fact 6]
+> flag rises
+elder (cheer): Our flag. Green for the land, red for the struggle, black for the people, orange for our minerals, and the eagle rising above our problems. [fact 5]
+> auntie walks to you
+auntie: Your little cousin Chileshe is on my back, crying for your paper flag.
+choose: 🚩 Keep the flag for yourself -> keptflag1964 | 🎁 Give it to little Chileshe -> gaveflag1964
+@keptflag1964 you (laugh): Sorry, Chileshe! This one I am keeping forever.
+@gaveflag1964 auntie (laugh): Look at that smile. She will remember this her whole life.
+you (cheer): Zambia! Kwacha!

@@ -1,0 +1,21 @@
+# 1 January 2013, the till at a shop in a new mall. Facts come from the chapter "rebase2013".
+chapter: rebase2013
+title: Three zeros disappear
+place: mall
+year: 2013
+time: 09:00
+crowd: 10 busy
+cast: elder, neighbour, barber, you
+
+> neighbour walks to you
+neighbour (talk): Iwe! Yesterday this bread had three zeros. Today it has none. Where did my zeros go?
+you (laugh): A thousand old kwacha is one new kwacha now, Mama Chanda. [fact 1]
+neighbour (shrug): So I am poorer?
+barber (laugh): Same money, fewer zeros, Mama. Your purse just got lighter to carry.
+neighbour: Then I will pay with my old notes. Let them suffer.
+you: That is fine. Old and new notes are both good for six months. [fact 2]
+@keptnote1968 elder: Your first kwacha from 1968 is still in your Bible? Now it has a little brother.
+@fanta1968 elder (laugh): In 1968 you spent your first kwacha on Fanta. At least the Fanta was worth it.
+choose: 🪙 Count her change slowly -> slow2013 | 👛 Let her count it herself -> herself2013
+@slow2013 neighbour (cheer): Natotela. The only honest till in this whole mall.
+@herself2013 neighbour (laugh): Good. Trust nobody with zeros.

@@ -1,0 +1,14 @@
+title: Read my letter
+place: homeroom
+year: 1965
+years: 1964-1975
+time: 17:30
+crowd: 2 quiet
+cast: auntie, uncle, you
+
+uncle (talk): The man next door has a letter from his brother in the village. He wants you to read it, because you have school.
+auntie (point): Read it softly. A letter is private, even when you need help to open it.
+you: The rains were good. And he asks for money for a blanket.
+choose: ✉️ Write his answer for him -> wrote65 | 🛌 Add a little money for the blanket -> blanket65
+@wrote65 uncle (cheer): One page, no mistakes. Now every neighbour will knock on our door.
+@blanket65 auntie (laugh): We will eat less relish this week. But his mother will sleep warm.

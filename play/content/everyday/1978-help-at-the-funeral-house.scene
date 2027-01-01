@@ -1,0 +1,13 @@
+title: At the funeral house
+place: home
+year: 1978
+years: 1970-2010
+time: 16:30
+crowd: 12 gathering
+cast: auntie, friend, you
+
+auntie (idle): An old man on our street has died. The family is outside by the fire, and people are coming from far.
+friend (talk): They need firewood, water and somebody to sit with them. Words are not needed.
+choose: 🪵 Carry water and firewood -> carried78 | 🤝 Sit with the family all night -> sat78
+@carried78 auntie: You did not say a word, and they will never forget it.
+@sat78 friend: Good. Grief is lighter when the circle is big.

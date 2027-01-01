@@ -1,0 +1,113 @@
+name: Add your story
+description: Add your family's moment in Zambian history to Life in Zambia, without an AI assistant. It is reviewed the same way as every other story.
+title: "Story: "
+labels: ["story", "needs-scene"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for adding to Zambia's story. Please read this first:
+        - **Everything you write here is public.** GitHub shows your username next to it. Use made-up names for the people in your story, and do not write your own name, phone number, email or address.
+        - A volunteer turns your words into a scene for the game and sends it through the same automatic checks and public review as stories written with an AI. You can follow it from a link posted on this issue.
+        - The rules are in `docs/content-rules.md`: sources for every fact, both sides on politics, no words put in real people's mouths, no hate, and suitable for children.
+  - type: dropdown
+    id: era
+    attributes:
+      label: Era
+      description: Which time in history is your moment from?
+      options:
+        - "1961: Cha-cha-cha"
+        - "1964: Kwacha! Independence night"
+        - "1966: A university, new town names"
+        - "1968: Kwacha, Mulungushi and the mines"
+        - "1972: One party, one radio voice"
+        - "1976: The freedom railway"
+        - "1986: Mealie meal riots"
+        - "1990: Food riots and a strange radio morning"
+        - "1991: The hour has come to vote"
+        - "1993: The day the music stopped"
+        - "2001: Will he stay?"
+        - "2005: The debt is lifted"
+        - "2011: The Cobra wins"
+        - "2012: Chipolopolo in Libreville"
+        - "2013: Three zeros disappear"
+        - "2018: Who counts a term?"
+        - "2021: A third handover"
+        - "2024: Default, drought, dark hours"
+        - "2026: Term limits on the table"
+        - "Another year (say which below)"
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Year and date
+      description: The year, and the day if you know it.
+      placeholder: "24 October 1964"
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Place
+      description: Where on the game's street does it happen? Pick the closest.
+      options:
+        - a home in Matero
+        - Soweto Market
+        - the minibus rank
+        - the bank and mobile money booth
+        - UNZA, Great East Road campus
+        - the hospital
+        - the mall
+        - the football ground
+        - the church
+        - the Civic Centre
+        - the library
+        - the airport
+        - the nshima and music spot
+        - the tech hub
+        - the farm at the edge of town
+        - the school
+        - Kapiri Mposhi station
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Tell the moment in your own words, as your family tells it. A few short paragraphs is plenty. Say what people did, said and felt.
+      placeholder: "My grandmother walked from Matero with her sister to see the new flag go up at midnight..."
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is in it (made-up names)
+      description: List the people in your moment with made-up names, and one line about each. Real public figures (presidents, politicians) can only appear through sourced facts, never as people who speak.
+      placeholder: |
+        Mama Mwila: a mother from Matero who sewed her own paper flag
+        Kabwe: her nephew, eleven years old
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links (starting with https://) to where the history in your moment comes from, such as a newspaper, the National Archives, a book's page or a university. Say which part of your story each one backs up. Family memories do not need a source; dates, numbers and anything about real public figures do.
+      placeholder: |
+        https://www.legislation.gov.uk/ukpga/1964/65 (the date Zambia became independent)
+    validations:
+      required: true
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: Before you send
+      options:
+        - label: I used made-up names, and there is no phone number, email, address or ID number in what I wrote.
+          required: true
+        - label: I wrote this myself. It does not copy someone else's text or song lyrics.
+          required: true
+        - label: If my moment is about politics, I included more than one side.
+          required: true
+        - label: I understand my story will be public, checked by readers and a review panel, and may be edited or turned down.
+          required: true

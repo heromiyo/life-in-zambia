@@ -1,0 +1,17 @@
+{
+  "name": "Life in Zambia",
+  "short_name": "Life in Zambia",
+  "description": "Live your Lusaka story, from 1964 to today. A free life game from Zambia. No sign-up, nothing about you leaves your phone.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1410",
+  "theme_color": "#0d1410",
+  "lang": "en",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

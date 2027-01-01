@@ -1,0 +1,23 @@
+# 2001, outside the church after the service. Facts come from the chapter "thirdterm2001".
+chapter: thirdterm2001
+title: Will he stay?
+place: church
+year: 2001
+time: 11:30
+crowd: 16 gathering
+cast: elder, auntie, friend, you
+
+elder (wave): February 2001. Today the Oasis Declaration is read in churches. [fact 5]
+auntie (talk): Churches, the Law Association and civic groups, all asking the President not to seek a third term. [fact 5]
+friend (shrug): Some in the party want to change its rules so he can stand again. Let the members decide, they say.
+auntie (point): The Constitution says two terms. A party rule cannot change that by itself.
+@voted1991 elder: You queued to vote in 1991. Ten years later, one question: how long is enough?
+@home1991 auntie (laugh): You, who stayed home in 1991, now you have opinions!
+choose: ✍️ Sign the declaration -> signed2001 | 👥 Let the party process run -> party2001 | ⏳ Wait and see -> wait2001
+@signed2001 auntie (cheer): Your name next to the bishops'. Natotela.
+@party2001 friend: A party has its rules. Let them run their course.
+@wait2001 elder (laugh): Waiting is also a Zambian sport.
+elder: By the end of April the MMD changes its rules so he can stand. Days later it expels Vice President Christon Tembo and at least eight other ministers. [fact 1]
+elder: More than a third of MPs sign against a third term. Enough to block the two-thirds an amendment needs. [fact 6]
+> everyone looks at elder
+elder (point): On the fourth of May he announces he will not seek a third term, and dissolves his cabinet. [fact 4]

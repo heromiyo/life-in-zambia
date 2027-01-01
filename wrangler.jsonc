@@ -1,0 +1,8 @@
+{
+  // The public game: the static files in play/, served from Cloudflare. No server code and no player data.
+  // The adverts and add-your-story server has its own config in server/ and is not part of this.
+  "name": "lifeinzambia",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./play" },
+  "workers_dev": true
+}

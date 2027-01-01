@@ -1,0 +1,21 @@
+# The lesson guides the teachers' page shows, one per line, in any order. Add your file here after you make it.
+# Check every guide before you share it: node tools/check-lessons.js (from the game folder)
+1961-cha-cha-cha.lesson
+1964-independence-night.lesson
+1966-a-university-and-new-names.lesson
+1968-kwacha-mulungushi-and-the-mines.lesson
+1972-one-party-state.lesson
+1976-the-freedom-railway.lesson
+1986-mealie-meal-riots.lesson
+1990-food-riots-and-article-4.lesson
+1991-the-hour-has-come.lesson
+1993-the-day-the-music-stopped.lesson
+2001-will-he-stay.lesson
+2005-the-debt-is-lifted.lesson
+2011-the-cobra-wins.lesson
+2012-chipolopolo-in-libreville.lesson
+2013-three-zeros-disappear.lesson
+2018-who-counts-a-term.lesson
+2021-a-third-handover.lesson
+2024-default-drought-dark-hours.lesson
+2026-term-limits-on-the-table.lesson

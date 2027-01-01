@@ -1,0 +1,13 @@
+title: Coins on the table
+place: homeroom
+year: 1969
+years: 1969-1979
+time: 18:40
+crowd: 1 quiet
+cast: auntie, uncle, you
+
+auntie (point): Count with me. This pile is food, this pile is rent, and this small one is school.
+uncle (shrug): And the radio batteries? How will we hear the football?
+choose: 🔋 Batteries for the radio -> batteries69 | 📓 A new exercise book -> exercise69
+@batteries69 uncle (cheer): Now all the neighbours will sit at our window on Saturday!
+@exercise69 auntie (laugh): A book lasts longer than a football match. Write small.

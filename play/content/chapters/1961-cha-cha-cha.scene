@@ -1,0 +1,21 @@
+# Northern Rhodesia, 1961. You are sixteen. Facts come from the chapter "chachacha" in history-chapters.json.
+chapter: chachacha
+title: Cha-cha-cha
+place: homeroom
+year: 1961
+time: 20:10
+crowd: 2 quiet
+cast: elder, uncle, auntie, you
+
+elder (sit): 1961. You are sixteen, and in this house the grown-ups only talk politics after dark.
+> uncle walks to you
+uncle (talk): Close the door, mwana. Do you know why they call it cha-cha-cha?
+you (shrug): The dance, uncle?
+uncle (laugh): The dance! People turned it into a chant for freedom. [fact 1]
+auntie (point): Bwalya, tell the child the rest. The clashes are with the security forces, not with European civilians. [fact 2]
+uncle: There is a small house in Old Chilenje, number 394. Kaunda's family lives there, and people say the meetings happen inside. [fact 5]
+auntie: Tomorrow your uncle wants to walk you past it. I say you are too young.
+choose: 🚶 Walk with Uncle to Chilenje -> chilenje1961 | 🏠 Stay home with Auntie -> home1961
+@chilenje1961 uncle (cheer): Good. Walk quietly, listen much, say little.
+@home1961 auntie (laugh): Good. Somebody must help me fry groundnuts. Freedom needs food too.
+elder (point): Watch. Once Britain signals it will rethink the constitution, the damage stops. Then majority rule, then independence. [fact 3]

@@ -1,0 +1,13 @@
+title: The last seat
+place: rank
+year: 2014
+years: 1996-2026
+time: 06:20
+crowd: 9 gathering
+cast: conductor, nurse, you
+
+conductor (point): One seat, one seat! Matero, town, we are going!
+nurse (talk): I have a long shift behind me and my feet are finished.
+choose: 💺 Give Chileshe the seat -> seat14 | 🚐 Squeeze in together -> squeeze14
+@seat14 nurse: Natotela. You will be late, and I will remember it.
+@squeeze14 conductor (laugh): Four people on three seats. That is not a crime, that is love.

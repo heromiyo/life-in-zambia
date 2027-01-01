@@ -1,0 +1,23 @@
+// The doors the browser and the server knock on.
+namespace zed.wasm
+
+@export("life_len") pub fn life_len() -> i32 { zed.rules.LEN.to_i32() }
+@export("life_cfg_len") pub fn life_cfg_len() -> i32 { zed.rules.CFGN.to_i32() }
+@export("life_default_setting") pub fn life_default_setting(i: i32) -> i32 { if i < 0 { return 0 }; zed.rules.default_setting(i.to_u64()) }
+@export("life_start") pub fn life_start(mut s: [i32], seed: i32, c: [i32]) -> i32 {
+    if s.len() < zed.rules.LEN { return -8 }
+    zed.rules.start(mut s, seed, c)
+    0
+}
+@export("life_act") pub fn life_act(mut s: [i32], op: i32, a: i32, b: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.act(mut s, op, a, b) }
+@export("life_spot") pub fn life_spot(city: i32, place: i32) -> i32 { zed.rules.spot(city, place) }
+@export("life_fare") pub fn life_fare(s: [i32], to: i32, mode: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.fare(s, to, mode) }
+@export("life_minutes") pub fn life_minutes(s: [i32], to: i32, mode: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.minutes(s, to, mode) }
+@export("life_price") pub fn life_price(s: [i32], item: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.price(s, item) }
+@export("life_rent") pub fn life_rent(s: [i32], level: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.rent(s, level) }
+@export("life_wage") pub fn life_wage(s: [i32], job: i32) -> i32 { if s.len() < zed.rules.LEN { return 0 - 8 }; zed.rules.wage(s, job) }
+@export("life_open") pub fn life_open(place: i32, hour: i32) -> i32 { if zed.rules.open(place, hour) { 1 } else { 0 } }
+@export("life_lottery") pub fn life_lottery(seed: i32) -> i32 { zed.rules.lottery(seed) }
+@export("life_mission") pub fn life_mission(d: i32, k: i32) -> i32 { if d < 0 || k < 0 || k > 2 { return 0 - 1 }; zed.rules.mission(d, k) }
+@export("life_wish") pub fn life_wish(d: i32, k: i32) -> i32 { if d < 0 || k < 0 || k > 2 { return 0 - 1 }; zed.rules.wish(d, k) }
+@export("life_wish_worth") pub fn life_wish_worth(w: i32) -> i32 { zed.rules.wish_worth(w) }

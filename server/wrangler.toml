@@ -1,0 +1,62 @@
+# Life in Zambia on Cloudflare. Fill account_id and database_id after `wrangler d1 create lifeinzambia`.
+name = "lifeinzambia"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# account_id = ""
+# Top-level key: it must stay above the first [table], or TOML files it under that table.
+routes = [ { pattern = "lifeinzambia.com", custom_domain = true }, { pattern = "www.lifeinzambia.com", custom_domain = true } ]
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# Without this, static assets answer first, and a browser visit to /review (a navigation request) would get
+# the game's index.html instead of the worker. These paths always run the worker.
+run_worker_first = ["/mcp", "/review", "/review/*", "/api/*", "/admin", "/admin/*", "/admin.html"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lifeinzambia"
+database_id = "REPLACE_AFTER_CREATE"
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Stories from the public. These are ceilings per counter key per minute; the admin tightens them from the
+# portal with the story_*_rate_cost settings. The bindings count in memory and keep nothing.
+# Note: AI platforms (ChatGPT, Claude) call /mcp from a few shared addresses, so keep MCP limits generous.
+[[ratelimits]]
+name = "MCP_RATE"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "SUBMIT_RATE"
+namespace_id = "1003"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "VOTE_RATE"
+namespace_id = "1004"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "PANEL_RATE"
+namespace_id = "1005"
+simple = { limit = 20, period = 60 }
+
+# Secrets (set with `wrangler secret put NAME`, never written here):
+#   GITHUB_TOKEN              fine-grained token, this repo only, Contents + Pull requests: read and write.
+#                             Without it, approved stories get a prepared patch instead of a pull request.
+#   PANEL_TOKEN_HISTORIAN_1   optional: one per panel seat, named PANEL_TOKEN_<SEAT ID>, at least 32 random characters.
+#                             Or issue tokens from the admin portal (POST /api/admin/panel-token); only their hash is stored.
+
+[vars]
+# Cloudflare Access team name and the Access application's AUD tag for /admin
+ACCESS_TEAM = ""
+ACCESS_AUD = ""

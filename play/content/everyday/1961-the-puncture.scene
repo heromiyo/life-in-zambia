@@ -1,0 +1,14 @@
+# Everyday life between the chapters. Made up: no history is claimed here.
+title: The puncture
+place: homeroom
+year: 1961
+years: 1961-1967
+time: 06:10
+crowd: 1 quiet
+cast: uncle, auntie, you
+
+uncle (shrug): The bicycle has a puncture, and the patches are finished. I have a long way to go this morning.
+auntie (point): Borrow from next door. Or walk, and save the favour for a bad day.
+choose: 🚲 Borrow the neighbour's bicycle -> bicycle61 | 🚶 Walk with Uncle to work -> walked61
+@bicycle61 auntie (laugh): Good. Take back the bicycle clean, with a few groundnuts on top.
+@walked61 uncle (cheer): Two pairs of feet! The road is short when somebody is talking.

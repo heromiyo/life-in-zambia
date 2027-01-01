@@ -1,0 +1,13 @@
+title: A relative calls
+place: mall
+year: 2016
+years: 2010-2026
+time: 13:10
+crowd: 10 busy
+cast: barber, neighbour, you
+
+barber (laugh): Your phone is ringing again. It is month end, so it must be family.
+neighbour (talk): The roof of your uncle's house is leaking, and the rains are close.
+choose: 💵 Send money for the roof -> roof16 | 🔨 Go on Saturday and fix it yourself -> fixed16
+@roof16 neighbour (cheer): He danced in the kitchen. Then he asked about the door.
+@fixed16 barber (laugh): You came back with one roof fixed and two thumbs bruised.

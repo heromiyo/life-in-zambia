@@ -1,0 +1,13 @@
+title: One pair of Sunday shoes
+place: homeroom
+year: 1962
+years: 1961-1970
+time: 08:20
+crowd: 1 quiet
+cast: auntie, uncle, you
+
+auntie (point): Church starts soon, and there is one good pair of shoes for two people.
+uncle (laugh): God looks at the heart. The choir looks at the shoes.
+choose: 👞 Wear the shoes yourself -> shoes62 | 🦶 Lend them, and go barefoot -> barefoot62
+@shoes62 auntie (laugh): Then sing loudly, so they look at your face.
+@barefoot62 auntie (cheer): You have a good heart. I will polish them for you next Sunday.

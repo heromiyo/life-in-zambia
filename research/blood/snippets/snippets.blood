@@ -1,0 +1,241 @@
+// Guide snippets, Blood 0.0.30. Not compiled in the research session: run
+// `blood check && blood test` here first. Each block names the upstream file it copies its form from.
+namespace zedguide
+
+// 1. A player action is plain data. The log of actions IS the save.
+//    Form from: std/draw_tests.blood (enum derive), skills/blood/references/language.md (Rule P').
+@derive(Copy, Eq, Show, std.Draw)
+pub enum Action {
+    Wait
+    Eat { item: u8 }
+    Work { job: u8 }
+    Go { place: u8, mode: u8 }
+    Choose { chapter: u8, option: u8 }
+}
+
+// Refusal reasons as an enum, not negative magic numbers. `code()` keeps the old wire numbers.
+@derive(Copy, Eq, Show)
+pub enum Refused {
+    NoCash
+    Tired
+    WrongPlace
+    Closed
+    Bad
+}
+
+pub fn Refused.code(r: Refused) -> i32 {
+    match r {
+        .NoCash => -1,
+        .Tired => -2,
+        .WrongPlace => -3,
+        .Closed => -4,
+        .Bad => -8,
+    }
+}
+
+// 2. Decode the wire form (op, a, b) once at the edge; everything inside is typed.
+pub fn decode(op: i32, a: i32, b: i32) -> Option<Action> {
+    if a < 0 || a > 255 || b < 0 || b > 255 { return .None }
+    let a8: u8 = a.to_u8()
+    let b8: u8 = b.to_u8()
+    match op {
+        1 => .Some(.Wait),
+        3 => .Some(.Eat { item: a8 }),
+        6 => .Some(.Work { job: a8 }),
+        2 => .Some(.Go { place: a8, mode: b8 }),
+        21 => .Some(.Choose { chapter: a8, option: b8 }),
+        _ => .None,
+    }
+}
+
+// 3. A typed life. Integers only in anything the server replays (rend's rule 2).
+@derive(Copy, Eq, Show)
+pub struct Life {
+    pub seed: u64
+    pub tick: u64
+    pub cash: i64
+    pub food: i32
+    pub rest: i32
+    pub place: u8
+}
+
+pub fn Life.start(seed: u64, start_cash: i64) -> Life {
+    Life { seed, tick: 0, cash: start_cash, food: 640, rest: 820, place: 0 }
+}
+
+// 4. Randomness without state: a pure function of (seed, tick, salt). Replays agree by construction.
+//    Form from: std/rand.blood (`std.rand.splitmix_word`).
+pub fn roll(l: Life, salt: u64, n: u64) -> u64 requires n > 0 {
+    std.rand.splitmix_word(l.seed, l.tick * 64 + salt) % n
+}
+
+// 5. The rules: (life, action) -> new life or a reason. No services, no floats, no clock.
+pub fn step(mut l: Life, a: Action) -> Option<Refused> {
+    let r: Option<Refused> = match a {
+        .Wait => .None,
+        .Eat { item } => if item > 9 { .Some(.Bad) } else if l.cash < 20 { .Some(.NoCash) } else {
+            l.cash -= 20
+            l.food = std.num.min(l.food + 250, 1000)
+            .None
+        },
+        .Work { job } => if job > 11 { .Some(.Bad) } else if l.rest < 100 { .Some(.Tired) } else {
+            l.cash += 120
+            l.rest -= 100
+            .None
+        },
+        .Go { place, mode } => if place > 15 || mode > 2 { .Some(.Bad) } else {
+            l.place = place
+            .None
+        },
+        .Choose { chapter, option } => if option > 2 || chapter > 40 { .Some(.Bad) } else { .None },
+    }
+    if r is .None { l.tick += 1 }
+    r
+}
+
+// 6. Replay a log. The server runs exactly this; the browser runs exactly this.
+pub fn replay(seed: u64, start_cash: i64, log: [Action]) -> Life {
+    let l = Life.start(seed, start_cash)
+    for a in log { let _ = step(mut l, a) }
+    l
+}
+
+// 7. A crowd in columns. Drawing state only (floats allowed): never part of the replayed life.
+//    Form from: std/soa_tests.blood (`Particle.SoA`, `view_of_mut`).
+@derive(Copy, Eq, std.SoA)
+pub struct Walker {
+    pub x: f32
+    pub z: f32
+    pub vx: f32
+    pub vz: f32
+}
+
+pub fn crowd_tick(mut crowd: Walker.SoA, dt: f32) {
+    let v: Walker.SoA.View = crowd.view_of_mut()
+    for i in 0..v.x.len() {
+        v.x[i] = v.x[i] + v.vx[i] * dt
+        v.z[i] = v.z[i] + v.vz[i] * dt
+    }
+}
+
+// 8. The browser edge: JS owns the Float32Arrays; Blood fills them. No globals, no handles.
+//    Writes 4 floats per walker (x, 0, z, yaw-free) for a three.js InstancedMesh. Returns count.
+//    Form from: examples/c-host/words.blood (`@export`, `mut out: [u8]`) and longtail web/engine.js.
+@export("guide_crowd_step")
+pub fn crowd_step(mut x: [f32], mut z: [f32], vx: [f32], vz: [f32], dt: f32, mut out: [f32]) -> i32 {
+    let n: u64 = x.len()
+    if z.len() != n || vx.len() != n || vz.len() != n { return -8 }
+    if out.len() < n * 4 { return -8 }
+    for i in 0..n {
+        x[i] = x[i] + vx[i] * dt
+        z[i] = z[i] + vz[i] * dt
+        out[i * 4] = x[i]
+        out[i * 4 + 1] = 0.0
+        out[i * 4 + 2] = z[i]
+        out[i * 4 + 3] = 1.0
+    }
+    n.to_i32()
+}
+
+// 9. Length-checked export over the existing flat save (what life_act should do).
+@export("guide_act")
+pub fn act(mut s: [i32], op: i32, a: i32, b: i32) -> i32 {
+    if s.len() < 8 { return -8 }
+    let .Some(action) = decode(op, a, b) else { return -8 }
+    let l = Life {
+        seed: s[0].to_u64(), tick: s[1].to_u64(), cash: s[2].to_i64(),
+        food: s[3], rest: s[4], place: std.num.clamp(s[5], 0, 15).to_u8(),
+    }
+    let r = step(mut l, action)
+    s[1] = l.tick.to_i32()
+    s[2] = std.num.clamp(l.cash, 0, 2_000_000_000).to_i32()
+    s[3] = l.food
+    s[4] = l.rest
+    s[5] = l.place.to_i32()
+    if r is .Some(why) { why.code() } else { 0 }
+}
+
+// 10. A service is for the OUTSIDE world (clock, storage, telemetry), not for game actions.
+//     Tests swap the layer. Form from: skills/blood/references/language.md (Greeter example).
+pub service Chronicle default Chronicle.Silent {
+    fn note(what: str) -> ();
+}
+pub layer Chronicle.Silent: Chronicle {
+    fn note(what: str) -> () { () }
+}
+
+pub fn act_and_note(mut l: Life, a: Action) -> Option<Refused> needs { Chronicle } {
+    let r = step(mut l, a)
+    if r is .Some(why) { Chronicle.note("refused: $why") }
+    r
+}
+
+// 11. Neighbour grid for crowds and particles, the same linked-list trick as the blood-lang.org fluid
+//     demo (site/app/ex_finale_ink.blood `finale_ink_index_cells`): one head per cell, one `next` per agent.
+//     `heads` holds 1-based indexes, 0 means empty. Cells are `cols` wide; clear `heads` to 0 each tick.
+@derive(Copy)
+pub struct Agent {
+    pub x: f32
+    pub z: f32
+    pub vx: f32
+    pub vz: f32
+    pub next: u32
+}
+
+pub fn index_cells(mut agents: [Agent], mut heads: [u32], cell: f32, cols: u64) {
+    for i in 0..agents.len() {
+        let cx: u64 = std.f32.max(0.0, agents[i].x / cell).to_u64()
+        let cz: u64 = std.f32.max(0.0, agents[i].z / cell).to_u64()
+        let at: u64 = std.num.min(cz * cols + cx, heads.len() - 1)
+        agents[i].next = heads[at]
+        heads[at] = i.to_u32() + 1
+    }
+}
+
+// Count neighbours within `r` in the 3x3 cells around agent `i` (walk each cell's chain).
+pub fn neighbours(agents: [Agent], heads: [u32], i: u64, cell: f32, cols: u64, r: f32) -> u32 {
+    let p = agents[i]
+    let cx: u64 = std.f32.max(0.0, p.x / cell).to_u64()
+    let cz: u64 = std.f32.max(0.0, p.z / cell).to_u64()
+    let found: u32 = 0
+    for dz in 0..3u64 {
+        for dx in 0..3u64 {
+            if cx + dx < 1 || cz + dz < 1 { continue }
+            let at: u64 = (cz + dz - 1) * cols + (cx + dx - 1)
+            if at >= heads.len() { continue }
+            let slot = heads[at]
+            while slot != 0 {
+                let o = agents[slot.to_u64() - 1]
+                let ddx = p.x - o.x
+                let ddz = p.z - o.z
+                if ddx * ddx + ddz * ddz < r * r { found += 1 }
+                slot = o.next
+            }
+        }
+    }
+    found
+}
+
+// 12. The fluid demo's frame budget (site/app/ex_finale.blood, HOST_RAF branch): every 30 frames,
+//     if more than 7 were slow (frame > 20 ms or work > 10 ms), drop the target count to 3/4,
+//     never below a floor. This is why the demo showed "1,704 particles" on a busy laptop.
+@derive(Copy, Eq, Show)
+pub struct Budget {
+    pub count: u64
+    pub floor: u64
+    pub samples: u32
+    pub missed: u32
+}
+
+pub fn Budget.frame(mut b: Budget, frame_ms: f32, work_ns: u64) {
+    if frame_ms > 20.0 || work_ns > 10_000_000 { b.missed += 1 }
+    b.samples += 1
+    if b.samples == 30 {
+        if b.missed > 7 {
+            let t = b.count * 3 / 4
+            b.count = if t < b.floor { b.floor } else { t }
+        }
+        b.samples = 0
+        b.missed = 0
+    }
+}

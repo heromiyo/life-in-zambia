@@ -1,0 +1,41 @@
+name: Report a wrong fact
+description: Something in the game is wrong, unfair or out of date, or you have a better source.
+title: "Fact: "
+labels: ["fact-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Getting Zambia's history right comes before new features. What you write here is public, so please leave out private people's names and details.
+  - type: input
+    id: where
+    attributes:
+      label: Where is it in the game?
+      description: The year or the name of the chapter, and the line if you remember it.
+      placeholder: "1976, the freedom railway"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: What does the game say, and what should it say?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can we check it?
+      description: A link that starts with https://, or the name, date and page of a book or newspaper. If you were there, say so, and we'll look for a published source.
+    validations:
+      required: true
+  - type: dropdown
+    id: about
+    attributes:
+      label: Is it about a real person or a political question?
+      options:
+        - "No"
+        - "Yes, a real person"
+        - "Yes, a political question"
+    validations:
+      required: true

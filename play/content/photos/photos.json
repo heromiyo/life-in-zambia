@@ -1,0 +1,86 @@
+{
+ "note": "Free-licence photos from Wikimedia Commons, resized by the game. Each is shown with its author and licence.",
+ "photos": [
+  {
+   "id": "kaunda1970",
+   "file": "content/photos/kaunda1970.jpg",
+   "title": "Bundesarchiv B 145 Bild-F031748-0006, Frankfurt-Main, Kenneth Kaunda bei Hoechst.jpg",
+   "artist": "Detlef Gräfingholt, Bundesarchiv",
+   "licence": "CC BY-SA 3.0 DE",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F031748-0006%2C_Frankfurt-Main%2C_Kenneth_Kaunda_bei_Hoechst.jpg",
+   "w": 960,
+   "h": 605
+  },
+  {
+   "id": "kaunda1977",
+   "file": "content/photos/kaunda1977.jpg",
+   "title": "President Kaunda van Zambia in ons land vlnr Kaunda Den Uyl , Van der Stoel, Bestanddeelnr 929-2268.jpg",
+   "artist": "Rob Croes, Anefo (Nationaal Archief)",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:President_Kaunda_van_Zambia_in_ons_land_vlnr_Kaunda_Den_Uyl_%2C_Van_der_Stoel%2C_Bestanddeelnr_929-2268.jpg",
+   "w": 935,
+   "h": 1024
+  },
+  {
+   "id": "kaunda1986",
+   "file": "content/photos/kaunda1986.jpg",
+   "title": "Kaunda1986.jpg",
+   "artist": "Roland Gerrits, Anefo (Nationaal Archief)",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kaunda1986.jpg",
+   "w": 1024,
+   "h": 681
+  },
+  {
+   "id": "tazara",
+   "file": "content/photos/tazara.jpg",
+   "title": "TAZARA train from Lusaka to Dar es Salaam.jpg",
+   "artist": "Davidktorza",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:TAZARA_train_from_Lusaka_to_Dar_es_Salaam.jpg",
+   "w": 532,
+   "h": 682,
+   "note": "Cropped by the game"
+  },
+  {
+   "id": "downtown",
+   "file": "content/photos/downtown.jpg",
+   "title": "Downtown Lusaka.JPG",
+   "artist": "Matthew Grollnek",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Downtown_Lusaka.JPG",
+   "w": 1024,
+   "h": 772
+  },
+  {
+   "id": "cairo2010",
+   "file": "content/photos/cairo2010.jpg",
+   "title": "2010 Cairo Road Lusaka Zambia 4973669840.jpg",
+   "artist": "Shaun Metcalfe",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2010_Cairo_Road_Lusaka_Zambia_4973669840.jpg",
+   "w": 960,
+   "h": 720
+  },
+  {
+   "id": "lusaka2002",
+   "file": "content/photos/lusaka2002.jpg",
+   "title": "ZM Lusaka 0202 004 (17078347728).jpg",
+   "artist": "Diego Tirira",
+   "licence": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ZM_Lusaka_0202_004_%2817078347728%29.jpg",
+   "w": 1024,
+   "h": 696
+  },
+  {
+   "id": "chilenje394",
+   "file": "content/photos/chilenje394.jpg",
+   "title": "Chilenje House 394 Eingangstafel.jpg",
+   "artist": "Mutinondo",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chilenje_House_394_Eingangstafel.jpg",
+   "w": 960,
+   "h": 777
+  }
+ ]
+}

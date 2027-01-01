@@ -1,0 +1,669 @@
+// Life in Zambia: the rules. Money, needs, jobs, homes, trade and events.
+// The browser and the server both run this module, so a save that did not
+// come from these rules is refused by the server.
+//
+// Prices, wages, fares and rents are not fixed here. They come from the
+// settings an admin keeps in the portal, copied into the life when it starts
+// (slots CFG..CFG+CFGN). The server starts every replay itself, with its own
+// settings, so a changed phone cannot change what things cost.
+namespace zed.rules
+
+/// Slots of a saved life. Never reorder: old saves use these numbers.
+pub const LEN: u64 = 128
+const VER: u64 = 0
+const SEED: u64 = 1
+const MIN: u64 = 2
+const CASH: u64 = 3
+const BANK: u64 = 4
+const FOOD: u64 = 5
+const REST: u64 = 6
+const CLEAN: u64 = 7
+const FUN: u64 = 8
+const SOCIAL: u64 = 9
+const JOB: u64 = 10
+const SHIFTS: u64 = 11
+const BOOK: u64 = 12
+const HAND: u64 = 13
+const PEOPLE: u64 = 14
+const HOME: u64 = 15
+const RENT: u64 = 16
+const DEBT: u64 = 17
+const CITY: u64 = 18
+const PLACE: u64 = 19
+const SOLAR: u64 = 20
+const RIDE: u64 = 21
+const MEALIE: u64 = 22
+const STOCK: u64 = 23
+const OUTAGE: u64 = 24
+const EVENT: u64 = 25
+const LASTEV: u64 = 26
+const BUYER: u64 = 27
+const OFFER: u64 = 28
+const PATIENCE: u64 = 29
+const GOALS: u64 = 30
+const KICKDAY: u64 = 31
+const KICKS: u64 = 32
+const CHAPTERS: u64 = 33
+const LOVE: u64 = 34
+const MARRIED: u64 = 35
+const SOLD: u64 = 36
+const EARNED: u64 = 37
+const TRIPS: u64 = 38
+const CLINIC: u64 = 39
+const WORKDAY: u64 = 40
+const WORKED: u64 = 41
+const STALL: u64 = 42
+const LASTPAY: u64 = 43
+const PRAYDAY: u64 = 44
+const LOTTERY: u64 = 45
+const HDAY: u64 = 46     // the day today's three missions belong to
+const HDONE: u64 = 47    // missions done today, one bit each
+const HCLAIM: u64 = 48   // missions claimed today, one bit each
+const CHECKIN: u64 = 49  // last day the player checked in
+const STREAK: u64 = 50   // days checked in in a row
+const RESPECT: u64 = 51  // respect earned from daily wishes, spent on perks
+const WDAY: u64 = 52     // the day today's wishes belong to
+const WDONE: u64 = 53    // wishes fulfilled today, one bit each
+const PERKS: u64 = 54    // perks owned for good, one bit each
+
+/// Settings copied in at the start of a life. Never reorder.
+pub const CFG: u64 = 56
+pub const CFGN: u64 = 42
+const C_RENT: u64 = 56   // 4 homes: 56..59, kwacha a week
+const C_PRICE: u64 = 60  // items 1..9: 60..68
+const C_PAY: u64 = 69    // jobs 1..11: 69..79, kwacha a shift
+const C_BUS: u64 = 80    // minibus base fare
+const C_TAXI: u64 = 81   // taxi base fare
+const C_COACH: u64 = 82  // coach to another city
+const C_PLANE: u64 = 83  // plane to another city
+const C_CLINIC: u64 = 84 // clinic bill after fainting
+const C_LOAN: u64 = 85   // kaloba interest, percent
+const C_STUDY: u64 = 86  // college fee a session
+const C_BAR: u64 = 87    // evening out
+const C_MALL: u64 = 88   // cinema and shops
+const C_FALLS: u64 = 89  // Victoria Falls entry
+const C_START: u64 = 90  // cash at the start of a life
+const C_FAM: u64 = 91    // extra pay, percent, at jobs that use the skill your family gave you
+const C_HUSTLE: u64 = 92 // pay for each of today's missions
+const C_HBONUS: u64 = 93 // bonus when all three of today's missions are claimed
+const C_CHECKIN: u64 = 94 // daily check-in, times the streak (up to 7 days)
+const C_PERK: u64 = 95   // perk prices in respect: 95 strong back, 96 market regular, 97 good neighbour
+
+const FULL: i32 = 1000
+const CAP: i32 = 2_000_000_000
+const MAXSET: i32 = 10_000_000
+
+// Reasons an action is refused
+const NO_CASH: i32 = -1
+const TIRED: i32 = -2
+const WRONG_PLACE: i32 = -3
+const CLOSED: i32 = -4
+const SKILL: i32 = -5
+const EVENT_FIRST: i32 = -6
+const NOT_NOW: i32 = -7
+const BAD: i32 = -8
+const HUNGRY: i32 = -9
+
+fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
+    if x < lo { return lo }
+    if x > hi { return hi }
+    x
+}
+
+/// The settings a life uses when the portal gives none. Index i is slot CFG + i.
+pub fn default_setting(i: u64) -> i32 {
+    match i {
+        0 => 350, 1 => 700, 2 => 1600, 3 => 3500,
+        4 => 234, 5 => 45, 6 => 12, 7 => 1800, 8 => 68_000, 9 => 7500, 10 => 40, 11 => 1500, 12 => 6000,
+        13 => 120, 14 => 160, 15 => 140, 16 => 200, 17 => 380, 18 => 430, 19 => 360, 20 => 330, 21 => 640, 22 => 500, 23 => 310,
+        24 => 10, 25 => 45, 26 => 320, 27 => 1900, 28 => 180, 29 => 30, 30 => 50, 31 => 60, 32 => 90, 33 => 30, 34 => 900, 35 => 20, 36 => 100, 37 => 150, 38 => 25, 39 => 6, 40 => 10, 41 => 25,
+        _ => 0,
+    }
+}
+
+fn roll(mut s: [i32], n: i32) -> i32 {
+    let next: i64 = (s[SEED].to_i64() * 1_103_515_245 + 12_345) % 2_147_483_648
+    s[SEED] = next.to_i32()
+    ((next / 65_536) % n.to_i64()).to_i32()
+}
+
+fn need(mut s: [i32], slot: u64, by: i32) { s[slot] = clamp(s[slot] + by, 0, FULL) }
+
+fn earn(mut s: [i32], k: i32) {
+    if k <= 0 { return }
+    let room: i32 = CAP - s[CASH]
+    let got: i32 = if k > room { room } else { k }
+    s[CASH] += got
+    let left: i32 = CAP - s[EARNED]
+    s[EARNED] += if got > left { left } else { got }
+    s[LASTPAY] = got
+}
+
+fn spend(mut s: [i32], k: i32) -> bool {
+    if k < 0 || s[CASH] < k { return false }
+    s[CASH] -= k
+    true
+}
+
+fn day(s: [i32]) -> i32 { s[MIN] / 1440 }
+fn hour(s: [i32]) -> i32 { (s[MIN] % 1440) / 60 }
+
+/// Weekly rent for each kind of home.
+pub fn rent(s: [i32], level: i32) -> i32 {
+    if level < 0 || level > 3 { return 0 }
+    s[C_RENT + level.to_u64()]
+}
+
+/// What a job needs and pays: place kind, city (-1 any), pay, skill slot, skill level.
+@derive(Copy)
+pub struct Job { place: i32, city: i32, pay: i32, skill: u64, level: i32 }
+
+pub fn job(s: [i32], id: i32) -> Job {
+    let pay: i32 = if id >= 1 && id <= 11 { s[C_PAY + (id - 1).to_u64()] } else { 0 }
+    match id {
+        1 => Job { place: 1, city: -1, pay: pay, skill: PEOPLE, level: 0 },
+        2 => Job { place: 2, city: -1, pay: pay, skill: PEOPLE, level: 1 },
+        3 => Job { place: 14, city: -1, pay: pay, skill: HAND, level: 0 },
+        4 => Job { place: 6, city: -1, pay: pay, skill: PEOPLE, level: 3 },
+        5 => Job { place: 15, city: -1, pay: pay, skill: BOOK, level: 8 },
+        6 => Job { place: 5, city: -1, pay: pay, skill: BOOK, level: 10 },
+        7 => Job { place: 3, city: -1, pay: pay, skill: BOOK, level: 6 },
+        8 => Job { place: 9, city: -1, pay: pay, skill: BOOK, level: 5 },
+        9 => Job { place: 13, city: 0, pay: pay, skill: BOOK, level: 14 },
+        10 => Job { place: 13, city: 1, pay: pay, skill: HAND, level: 6 },
+        11 => Job { place: 13, city: 2, pay: pay, skill: PEOPLE, level: 5 },
+        _ => Job { place: -1, city: -1, pay: 0, skill: BOOK, level: 0 },
+    }
+}
+
+pub fn rank(s: [i32]) -> i32 { clamp(s[SHIFTS] / 6, 0, 5) }
+pub fn wage(s: [i32], id: i32) -> i32 {
+    let j: Job = job(s, id)
+    let base: i32 = if j.skill == strength(s[LOTTERY]) { j.pay + j.pay * s[C_FAM] / 100 } else { j.pay }
+    if id == s[JOB] { base + base * rank(s) * 15 / 100 } else { base }
+}
+
+/// The skill your family gave you pays extra: hustlers at people jobs, civil servants' children at book jobs,
+/// farm families at hands jobs. The well connected have a car and a house instead (slot 95 is never a skill).
+pub fn strength(lot: i32) -> u64 {
+    match lot { 0 => PEOPLE, 1 => BOOK, 2 => HAND, _ => 95 }
+}
+
+/// Opening hours by place kind. Homes, bus stations, hospitals and the airport never close.
+pub fn open(place: i32, h: i32) -> bool {
+    match place {
+        0 | 2 | 5 | 11 | 13 => true,
+        1 => h >= 5 && h < 19,
+        6 => h >= 9 && h < 21,
+        12 => h >= 10,
+        7 | 8 => h >= 6 && h < 22,
+        14 => h >= 5 && h < 18,
+        _ => h >= 7 && h < 18,
+    }
+}
+
+/// Where each kind of place stands, in metres, packed as (x + 500) * 1000 + (z + 500).
+pub fn spot(city: i32, place: i32) -> i32 {
+    let at: (i32, i32) = match place {
+        0 => (104, 66), 1 => (-104, 62), 2 => (-62, 22), 3 => (-20, -22),
+        4 => (104, -62), 5 => (62, 22), 6 => (62, -62), 7 => (-104, -62),
+        8 => (20, 62), 9 => (20, -62), 10 => (20, -22), 11 => (146, -20),
+        12 => (62, 62), 13 => (-62, -62), 14 => (-146, 20), 15 => (-20, 62),
+        _ => (0, 0),
+    }
+    let x: i32 = if city == 1 { 0 - at.0 } else { at.0 }
+    let z: i32 = if city == 2 { 0 - at.1 } else { at.1 }
+    (x + 500) * 1000 + z + 500
+}
+
+fn far(s: [i32], to: i32) -> i32 {
+    let a: i32 = spot(s[CITY], s[PLACE])
+    let b: i32 = spot(s[CITY], to)
+    let dx: i32 = a / 1000 - b / 1000
+    let dz: i32 = a % 1000 - b % 1000
+    (if dx < 0 { 0 - dx } else { dx }) + (if dz < 0 { 0 - dz } else { dz })
+}
+
+/// Fare for a trip in town: mode 0 walk, 1 minibus, 2 taxi, 3 your own ride.
+pub fn fare(s: [i32], to: i32, mode: i32) -> i32 {
+    let d: i32 = far(s, to)
+    match mode { 1 => s[C_BUS] + d / 25, 2 => s[C_TAXI] + d / 2, 3 => if s[RIDE] == 2 { 6 + d / 8 } else { 0 }, _ => 0 }
+}
+pub fn minutes(s: [i32], to: i32, mode: i32) -> i32 {
+    let d: i32 = far(s, to)
+    match mode { 1 => 8 + d / 14, 2 => 4 + d / 26, 3 => if s[RIDE] == 2 { 3 + d / 26 } else { 3 + d / 11 }, _ => 2 + d / 5 }
+}
+
+/// 1 mealie meal 25 kg, 2 plate of nshima, 3 vitumbuwa and tea, 4 bicycle, 5 used car,
+/// 6 solar kit, 7 bundle of stock, 8 market stall, 9 kitchen party and wedding.
+pub fn price(s: [i32], item: i32) -> i32 {
+    if item < 1 || item > 9 { return 0 }
+    let p: i32 = s[C_PRICE + (item - 1).to_u64()]
+    if has(s, 1) { p - p / 10 } else { p }
+}
+
+fn faint(mut s: [i32]) {
+    s[CLINIC] += 1
+    s[PLACE] = 5
+    s[REST] = 500
+    s[FOOD] = 500
+    s[MIN] += 240
+    let bill: i32 = s[C_CLINIC]
+    if !spend(mut s, bill) { s[DEBT] = clamp(s[DEBT] + bill, 0, CAP) }
+}
+
+fn minute(mut s: [i32]) {
+    s[MIN] += 1
+    let m: i32 = s[MIN]
+    if m % 2 == 0 { need(mut s, FOOD, -1); need(mut s, REST, -1) }
+    if m % 3 == 0 { need(mut s, CLEAN, -1) }
+    if m % 6 == 0 { need(mut s, FUN, -1) }
+    if m % 7 == 0 { need(mut s, SOCIAL, -1) }
+    if s[FOOD] == 0 && m % 2 == 0 { need(mut s, REST, -1) }
+    if s[OUTAGE] > 0 && m >= s[OUTAGE] { s[OUTAGE] = 0 }
+    if m % 1440 == 1080 && s[SOLAR] == 0 && roll(mut s, 100) < 35 { s[OUTAGE] = m + 180 + roll(mut s, 180) }
+    if m % 1440 == 0 {
+        s[RENT] -= 1
+        if s[DEBT] > 0 { s[DEBT] = clamp(s[DEBT] + s[DEBT] / 50 + 1, 0, CAP) }
+        if s[RENT] <= -3 {
+            s[DEBT] = clamp(s[DEBT] + rent(s, s[HOME]), 0, CAP)
+            s[HOME] = 0
+            s[RENT] = 7
+        }
+    }
+    if m % 60 == 0 && s[EVENT] == 0 && s[PATIENCE] == 0 && hour(s) >= 6 && hour(s) < 22 && roll(mut s, 100) < 16 {
+        let e: i32 = 1 + roll(mut s, EVENTS)
+        if e != s[LASTEV] { s[EVENT] = e; s[LASTEV] = e }
+    }
+}
+
+fn pass(mut s: [i32], n: i32) {
+    for _ in 0..n.to_u64() { minute(mut s) }
+    if s[REST] == 0 { faint(mut s) }
+}
+
+/// What a choice in an event does.
+@derive(Copy)
+pub struct Effect { cash: i32 = 0, food: i32 = 0, rest: i32 = 0, fun: i32 = 0, social: i32 = 0, mins: i32 = 0, people: i32 = 0, book: i32 = 0 }
+
+const EVENTS: i32 = 18
+pub fn effect(id: i32, b: bool) -> Effect {
+    match id * 2 + (if b { 1 } else { 0 }) {
+        2 => Effect { cash: -30, fun: -20 }, 3 => Effect { mins: 25, fun: 20 },
+        4 => Effect { mins: 60, fun: -20 }, 5 => Effect { rest: -90, fun: 30, mins: 20 },
+        6 => Effect { cash: -200, social: 160 }, 7 => Effect { social: -60 },
+        8 => Effect { cash: -40, food: 260, fun: 60 }, 9 => Effect { fun: -10 },
+        10 => Effect { cash: -150, social: 240, fun: 220, mins: 120, people: 1 }, 11 => Effect { social: -70 },
+        12 => Effect { fun: 260, social: 140, mins: 110, rest: -60 }, 13 => Effect { cash: 60, rest: -80, fun: -50, mins: 60 },
+        14 => Effect { mins: 90, fun: -60 }, 15 => Effect { rest: -110, mins: 30 },
+        16 => Effect { cash: -120, fun: -40 }, 17 => Effect { mins: 45, social: 40, people: 1 },
+        18 => Effect { social: 120, people: 1, mins: 90, fun: 60 }, 19 => Effect { social: -30 },
+        20 => Effect { cash: -60, food: 120 }, 21 => Effect { food: -60, fun: -20 },
+        22 => Effect { fun: 160, rest: -120, social: 90 }, 23 => Effect { rest: -70, fun: -40 },
+        24 => Effect { mins: 90, book: 1, rest: -40 }, 25 => Effect { cash: -220, fun: -30 },
+        26 => Effect { rest: -100, social: 90, mins: 40 }, 27 => Effect { cash: -40 },
+        28 => Effect { cash: -30, food: 160, fun: 60 }, 29 => Effect { social: 80, rest: -40, mins: 30, fun: 90 },
+        30 => Effect { cash: 180, social: 60 }, 31 => Effect { social: 160, fun: 60 },
+        32 => Effect { mins: 75, fun: -30 }, 33 => Effect { cash: -90, mins: 15 },
+        34 => Effect { cash: -100, social: 180, people: 1 }, 35 => Effect { social: 110, rest: -80, mins: 90 },
+        36 => Effect { rest: -60, social: 120, mins: 60, people: 1 }, 37 => Effect { fun: -20 },
+        _ => Effect {},
+    }
+}
+
+fn choose(mut s: [i32], which: i32) -> i32 {
+    if s[EVENT] == 0 || which < 0 || which > 1 { return BAD }
+    let e: Effect = effect(s[EVENT], which == 1)
+    if e.cash < 0 && !spend(mut s, 0 - e.cash) { return NO_CASH }
+    if e.cash > 0 { earn(mut s, e.cash) }
+    s[EVENT] = 0
+    need(mut s, FOOD, e.food)
+    need(mut s, REST, e.rest)
+    need(mut s, FUN, e.fun)
+    need(mut s, SOCIAL, e.social)
+    s[PEOPLE] = clamp(s[PEOPLE] + e.people, 0, 100)
+    s[BOOK] = clamp(s[BOOK] + e.book, 0, 100)
+    pass(mut s, e.mins)
+    0
+}
+
+fn go(mut s: [i32], to: i32, mode: i32) -> i32 {
+    if to < 0 || to > 15 || mode < 0 || mode > 3 { return BAD }
+    if mode == 3 && s[RIDE] == 0 { return BAD }
+    if to == s[PLACE] { return NOT_NOW }
+    let f: i32 = fare(s, to, mode)
+    let t: i32 = minutes(s, to, mode)
+    if !spend(mut s, f) { return NO_CASH }
+    if mode == 0 { need(mut s, REST, 0 - t) }
+    s[PLACE] = to
+    pass(mut s, t)
+    0
+}
+
+fn work(mut s: [i32]) -> i32 {
+    let id: i32 = s[JOB]
+    let j: Job = job(s, id)
+    if id == 0 { return BAD }
+    if s[PLACE] != j.place || (j.city >= 0 && s[CITY] != j.city) { return WRONG_PLACE }
+    if !open(j.place, hour(s)) { return CLOSED }
+    if s[REST] < 260 { return TIRED }
+    if s[FOOD] < 120 { return HUNGRY }
+    if s[WORKDAY] == day(s) && s[WORKED] >= 2 { return NOT_NOW }
+    if s[WORKDAY] != day(s) { s[WORKDAY] = day(s); s[WORKED] = 0 }
+    let mood: i32 = (s[FUN] + s[SOCIAL] + s[CLEAN]) / 3
+    let pay: i32 = wage(s, id) * (70 + mood * 40 / 1000) / 100
+    s[WORKED] += 1
+    s[SHIFTS] = clamp(s[SHIFTS] + 1, 0, 100_000)
+    s[j.skill] = clamp(s[j.skill] + (if s[SHIFTS] % 3 == 0 { 1 } else { 0 }), 0, 100)
+    need(mut s, REST, if has(s, 0) { -95 } else { -130 })
+    need(mut s, FUN, -30)
+    need(mut s, SOCIAL, 60)
+    pass(mut s, 240)
+    earn(mut s, pay)
+    pay
+}
+
+fn play(mut s: [i32]) -> i32 {
+    let p: i32 = s[PLACE]
+    if !open(p, hour(s)) { return CLOSED }
+    match p {
+        8 => { if s[PRAYDAY] == day(s) + 1 { return NOT_NOW }; s[PRAYDAY] = day(s) + 1; need(mut s, SOCIAL, 260); need(mut s, FUN, 220); need(mut s, REST, 60); pass(mut s, 90) },
+        12 => { if !spend(mut s, s[C_BAR]) { return NO_CASH }; need(mut s, FUN, 340); need(mut s, SOCIAL, 220); need(mut s, FOOD, 180); pass(mut s, 100) },
+        6 => { if !spend(mut s, s[C_MALL]) { return NO_CASH }; need(mut s, FUN, 280); need(mut s, SOCIAL, 80); pass(mut s, 80) },
+        7 => { need(mut s, FUN, 200); need(mut s, SOCIAL, 140); need(mut s, REST, -60); pass(mut s, 60) },
+        13 => { if s[CITY] != 2 { return WRONG_PLACE }; if !spend(mut s, s[C_FALLS]) { return NO_CASH }; need(mut s, FUN, 600); need(mut s, SOCIAL, 100); pass(mut s, 120) },
+        _ => return WRONG_PLACE,
+    }
+    0
+}
+
+fn study(mut s: [i32]) -> i32 {
+    let p: i32 = s[PLACE]
+    if p != 4 && p != 10 && p != 15 { return WRONG_PLACE }
+    if !open(p, hour(s)) { return CLOSED }
+    if s[REST] < 160 { return TIRED }
+    if p == 4 && !spend(mut s, s[C_STUDY]) { return NO_CASH }
+    s[BOOK] = clamp(s[BOOK] + (if p == 4 { 2 } else { 1 }), 0, 100)
+    need(mut s, REST, -70)
+    need(mut s, FUN, -40)
+    pass(mut s, 120)
+    0
+}
+
+fn eat(mut s: [i32], what: i32) -> i32 {
+    match what {
+        0 => {
+            if s[PLACE] != 0 { return WRONG_PLACE }
+            if s[MEALIE] == 0 { return NOT_NOW }
+            s[MEALIE] -= 1
+            need(mut s, FOOD, 520)
+            pass(mut s, 45)
+        },
+        1 => {
+            if s[PLACE] != 1 && s[PLACE] != 6 && s[PLACE] != 12 { return WRONG_PLACE }
+            if !open(s[PLACE], hour(s)) { return CLOSED }
+            if !spend(mut s, price(s, 2)) { return NO_CASH }
+            need(mut s, FOOD, 480)
+            need(mut s, SOCIAL, 40)
+            pass(mut s, 30)
+        },
+        2 => {
+            if !spend(mut s, price(s, 3)) { return NO_CASH }
+            need(mut s, FOOD, 170)
+            pass(mut s, 10)
+        },
+        _ => return BAD,
+    }
+    0
+}
+
+fn buy(mut s: [i32], item: i32) -> i32 {
+    let p: i32 = s[PLACE]
+    match item {
+        1 => { if p != 1 && p != 6 { return WRONG_PLACE }; if s[MEALIE] > 60 { return NOT_NOW }; if !spend(mut s, price(s, 1)) { return NO_CASH }; s[MEALIE] += 14 },
+        4 => { if p != 1 { return WRONG_PLACE }; if s[RIDE] > 0 { return NOT_NOW }; if !spend(mut s, price(s, 4)) { return NO_CASH }; s[RIDE] = 1 },
+        5 => { if p != 6 { return WRONG_PLACE }; if s[RIDE] == 2 { return NOT_NOW }; if !spend(mut s, price(s, 5)) { return NO_CASH }; s[RIDE] = 2 },
+        6 => { if p != 6 && p != 1 { return WRONG_PLACE }; if s[SOLAR] == 1 { return NOT_NOW }; if !spend(mut s, price(s, 6)) { return NO_CASH }; s[SOLAR] = 1; s[OUTAGE] = 0 },
+        7 => { if p != 1 { return WRONG_PLACE }; if s[STALL] == 0 || s[STOCK] >= 40 { return NOT_NOW }; if !spend(mut s, price(s, 7) * 5) { return NO_CASH }; s[STOCK] += 5 },
+        8 => { if p != 1 { return WRONG_PLACE }; if s[STALL] == 1 { return NOT_NOW }; if !spend(mut s, price(s, 8)) { return NO_CASH }; s[STALL] = 1; s[STOCK] += 5 },
+        9 => { if s[LOVE] < 100 || s[MARRIED] == 1 { return NOT_NOW }; if p != 8 { return WRONG_PLACE }; if !spend(mut s, price(s, 9)) { return NO_CASH }; s[MARRIED] = 1; need(mut s, FUN, 1000); need(mut s, SOCIAL, 1000); pass(mut s, 300) },
+        _ => return BAD,
+    }
+    0
+}
+
+// A buyer has a secret limit. Ask too much too often and they walk away.
+fn buyer(mut s: [i32]) -> i32 {
+    if s[PLACE] != 1 { return WRONG_PLACE }
+    if !open(1, hour(s)) { return CLOSED }
+    if s[STOCK] == 0 || s[PATIENCE] > 0 { return NOT_NOW }
+    s[BUYER] = 55 + roll(mut s, 60) + clamp(s[PEOPLE], 0, 20)
+    s[OFFER] = s[BUYER] * (45 + roll(mut s, 25)) / 100
+    s[PATIENCE] = 3 + roll(mut s, 2)
+    0
+}
+fn sell(mut s: [i32], k: i32) -> i32 {
+    s[STOCK] -= 1
+    s[SOLD] = clamp(s[SOLD] + 1, 0, 1_000_000)
+    s[PATIENCE] = 0
+    s[BUYER] = 0
+    if s[SOLD] % 5 == 0 { s[PEOPLE] = clamp(s[PEOPLE] + 1, 0, 100) }
+    need(mut s, SOCIAL, 25)
+    pass(mut s, 15)
+    earn(mut s, k)
+    k
+}
+fn ask(mut s: [i32], k: i32) -> i32 {
+    if s[PATIENCE] == 0 || k < 1 || k > 1000 { return BAD }
+    if k <= s[BUYER] { return sell(mut s, k) }
+    s[PATIENCE] -= 1
+    s[OFFER] += (s[BUYER] - s[OFFER]) * 45 / 100
+    if s[PATIENCE] == 0 { s[BUYER] = 0; pass(mut s, 10) }
+    0
+}
+
+/// A penalty. Aim is -100 to 100, power 0 to 100. Returns 1 for a goal, 2 saved, 3 missed.
+fn kick(mut s: [i32], aim: i32, power: i32) -> i32 {
+    if s[PLACE] != 7 { return WRONG_PLACE }
+    if !open(7, hour(s)) { return CLOSED }
+    if aim < -100 || aim > 100 || power < 0 || power > 100 { return BAD }
+    if s[KICKDAY] != day(s) + 1 { s[KICKDAY] = day(s) + 1; s[KICKS] = 0 }
+    if s[KICKS] >= 10 { return NOT_NOW }
+    if s[REST] < 60 { return TIRED }
+    s[KICKS] += 1
+    need(mut s, REST, -8)
+    pass(mut s, 4)
+    let dive: i32 = roll(mut s, 3) * 80 - 80
+    if power > 90 || aim > 92 || aim < -92 { return 3 }
+    let gap: i32 = if aim > dive { aim - dive } else { dive - aim }
+    let reach: i32 = if power > 65 { 42 } else { 62 }
+    if gap < reach || power < 25 { need(mut s, FUN, 10); return 2 }
+    s[GOALS] = clamp(s[GOALS] + 1, 0, 1_000_000)
+    need(mut s, FUN, 45)
+    earn(mut s, 15)
+    1
+}
+
+fn travel(mut s: [i32], city: i32, mode: i32) -> i32 {
+    if city < 0 || city > 2 || city == s[CITY] || mode < 0 || mode > 1 { return BAD }
+    if mode == 0 && s[PLACE] != 2 { return WRONG_PLACE }
+    if mode == 1 && s[PLACE] != 11 { return WRONG_PLACE }
+    if !spend(mut s, if mode == 1 { s[C_PLANE] } else { s[C_COACH] }) { return NO_CASH }
+    s[CITY] = city
+    s[PLACE] = if mode == 1 { 11 } else { 2 }
+    s[TRIPS] = clamp(s[TRIPS] + 1, 0, 1_000_000)
+    pass(mut s, if mode == 1 { 90 } else { 360 })
+    0
+}
+
+/// Start a new life. A seed of any size is folded into range. Settings outside
+/// 0..10,000,000 fall back to the defaults.
+pub fn start(mut s: [i32], seed: i32, c: [i32]) {
+    for i in 0..LEN { s[i] = 0 }
+    for i in 0..CFGN {
+        let v: i32 = if i < c.len() { c[i] } else { -1 }
+        s[CFG + i] = if v >= 0 && v <= MAXSET { v } else { default_setting(i) }
+    }
+    s[VER] = 2
+    s[SEED] = clamp(if seed < 0 { 0 - (seed + 1) } else { seed }, 1, 2_147_483_646)
+    s[MIN] = 7 * 60
+    s[CASH] = s[C_START]
+    s[FOOD] = 640
+    s[REST] = 820
+    s[CLEAN] = 760
+    s[FUN] = 600
+    s[SOCIAL] = 520
+    s[RENT] = 7
+    s[MEALIE] = 3
+    // The birth lottery: where this life starts, decided by the seed, so the server agrees.
+    let lot: i32 = lottery(s[SEED])
+    s[LOTTERY] = lot
+    match lot {
+        1 => { s[CASH] += 600; s[HOME] = 1; s[BOOK] = 4 },
+        2 => { s[CASH] = s[CASH] * 2 / 3; s[MEALIE] = 12; s[HAND] = 4 },
+        3 => { s[CASH] = s[CASH] * 4; s[HOME] = 2; s[RIDE] = 2; s[RENT] = 28; s[BOOK] = 8 },
+        _ => { s[PEOPLE] = 2 },
+    }
+}
+
+/// 0 compound hustler, 1 civil servant's child, 2 farm family, 3 well connected.
+pub fn lottery(seed: i32) -> i32 {
+    let r: i32 = (seed / 7) % 20
+    if r < 0 { return 0 }
+    if r < 8 { 0 } else if r < 14 { 1 } else if r < 19 { 2 } else { 3 }
+}
+
+/// Do one thing. Zero or more means it happened; a negative number says why not.
+pub fn act(mut s: [i32], op: i32, a: i32, b: i32) -> i32 {
+    let r: i32 = act_one(mut s, op, a, b)
+    if r >= 0 && op != 26 && op != 27 && op != 28 { mark(mut s, op, a, b); wishes(mut s, op, a) }
+    r
+}
+
+/// Today's Hustle: three missions a day out of six kinds, the same for everyone on the same day.
+/// 0 work a shift, 1 eat, 2 chat with someone, 3 ride a minibus, 4 go out for fun, 5 buy mealie meal.
+pub fn mission(d: i32, k: i32) -> i32 { (d + k * 2) % 6 }
+
+fn today(mut s: [i32]) {
+    if s[HDAY] != day(s) { s[HDAY] = day(s); s[HDONE] = 0; s[HCLAIM] = 0 }
+}
+
+fn mark(mut s: [i32], op: i32, a: i32, b: i32) {
+    let kind: i32 = match op { 6 => 0, 3 => 1, 24 => 2, 2 => if b == 1 { 3 } else { -1 }, 9 => 4, 13 => if a == 1 { 5 } else { -1 }, _ => -1 }
+    if kind < 0 { return }
+    today(mut s)
+    for k in 0..3 {
+        let ki: i32 = k.to_i32()
+        let bit: i32 = 1 << ki
+        if mission(day(s), ki) == kind && s[HDONE] / bit % 2 == 0 { s[HDONE] += bit }
+    }
+}
+
+/// Daily wishes: three a day out of six, fulfilled by doing them, paid in respect (never money).
+/// 0 take a bath (1), 1 sleep at home (1), 2 eat nshima at home (1), 3 work two shifts (3), 4 save at the bank (2), 5 go out for fun (2).
+pub fn wish(d: i32, k: i32) -> i32 { (d * 5 + k * 2 + 1) % 6 }
+pub fn wish_worth(w: i32) -> i32 { match w { 3 => 3, 4 | 5 => 2, _ => 1 } }
+
+fn wishes(mut s: [i32], op: i32, a: i32) {
+    if s[WDAY] != day(s) { s[WDAY] = day(s); s[WDONE] = 0 }
+    let w: i32 = match op { 5 => 0, 4 => 1, 3 => if a == 0 { 2 } else { -1 }, 6 => if s[WORKED] >= 2 { 3 } else { -1 }, 14 => 4, 9 => 5, _ => -1 }
+    if w < 0 { return }
+    for k in 0..3 {
+        let ki: i32 = k.to_i32()
+        let bit: i32 = 1 << ki
+        if wish(day(s), ki) == w && s[WDONE] / bit % 2 == 0 { s[WDONE] += bit; s[RESPECT] = clamp(s[RESPECT] + wish_worth(w), 0, 100_000) }
+    }
+}
+
+fn has(s: [i32], p: i32) -> bool { s[PERKS] / (1 << p) % 2 == 1 }
+
+fn perk(mut s: [i32], p: i32) -> i32 {
+    if p < 0 || p > 2 { return BAD }
+    if has(s, p) { return NOT_NOW }
+    let cost: i32 = s[C_PERK + p.to_u64()]
+    if s[RESPECT] < cost { return NO_CASH }
+    s[RESPECT] -= cost
+    s[PERKS] += 1 << p
+    0
+}
+
+fn claim(mut s: [i32], k: i32) -> i32 {
+    if k < 0 || k > 2 { return BAD }
+    today(mut s)
+    let bit: i32 = 1 << k
+    if s[HDONE] / bit % 2 == 0 || s[HCLAIM] / bit % 2 == 1 { return NOT_NOW }
+    s[HCLAIM] += bit
+    let pay: i32 = s[C_HUSTLE] + (if s[HCLAIM] == 7 { s[C_HBONUS] } else { 0 })
+    earn(mut s, pay)
+    pay
+}
+
+fn checkin(mut s: [i32]) -> i32 {
+    let d: i32 = day(s)
+    if s[CHECKIN] == d + 1 { return NOT_NOW }
+    s[STREAK] = if s[CHECKIN] == d { clamp(s[STREAK] + 1, 1, 1000) } else { 1 }
+    s[CHECKIN] = d + 1
+    let pay: i32 = s[C_CHECKIN] * (if s[STREAK] > 7 { 7 } else { s[STREAK] })
+    earn(mut s, pay)
+    pay
+}
+
+fn act_one(mut s: [i32], op: i32, a: i32, b: i32) -> i32 {
+    if s.len() < LEN || s[VER] != 2 || s[MIN] > 1_500_000_000 { return BAD }
+    if s[EVENT] != 0 && op != 1 && op != 21 { return EVENT_FIRST }
+    if s[PATIENCE] != 0 && op != 1 && op != 18 && op != 19 && op != 20 { return EVENT_FIRST }
+    match op {
+        1 => { if a < 1 || a > 30 { return BAD }; pass(mut s, a); 0 },
+        2 => go(mut s, a, b),
+        3 => eat(mut s, a),
+        4 => {
+            if s[PLACE] != 0 { return WRONG_PLACE }
+            let until: i32 = (30 - hour(s)) % 24
+            let h: i32 = clamp(until, 3, 9)
+            let f: i32 = s[FOOD]
+            // Rest comes in each hour before the hour passes, so nobody faints asleep.
+            for _ in 0..h.to_u64() {
+                need(mut s, REST, 135 + s[HOME] * 15)
+                pass(mut s, 60)
+            }
+            s[FOOD] = clamp(f - h * 18, 60, FULL)
+            need(mut s, FUN, h * 12)
+            0
+        },
+        5 => { if s[PLACE] != 0 { return WRONG_PLACE }; need(mut s, CLEAN, 1000); pass(mut s, 25); 0 },
+        6 => work(mut s),
+        7 => {
+            let j: Job = job(s, a)
+            if j.place < 0 { return BAD }
+            if s[PLACE] != j.place || (j.city >= 0 && j.city != s[CITY]) { return WRONG_PLACE }
+            if s[j.skill] < j.level { return SKILL }
+            if s[JOB] == a { return NOT_NOW }
+            s[JOB] = a
+            s[SHIFTS] = 0
+            pass(mut s, 30)
+            0
+        },
+        8 => study(mut s),
+        9 => play(mut s),
+        10 => { if s[RENT] > 6 { return NOT_NOW }; if !spend(mut s, rent(s, s[HOME])) { return NO_CASH }; s[RENT] += 7; 0 },
+        11 => { if s[PLACE] != 1 { return WRONG_PLACE }; if s[DEBT] > 0 { return NOT_NOW }; if a != 500 && a != 1500 { return BAD }; s[DEBT] = a + a * s[C_LOAN] / 100; s[CASH] = clamp(s[CASH] + a, 0, CAP); 0 },
+        12 => { let k: i32 = if a < s[DEBT] { a } else { s[DEBT] }; if k <= 0 { return BAD }; if !spend(mut s, k) { return NO_CASH }; s[DEBT] -= k; 0 },
+        13 => buy(mut s, a),
+        14 => { if s[PLACE] != 3 { return WRONG_PLACE }; if !open(3, hour(s)) { return CLOSED }; if a <= 0 || a > CAP - s[BANK] { return BAD }; if !spend(mut s, a) { return NO_CASH }; s[BANK] += a; 0 },
+        15 => { if a <= 0 || a > s[BANK] || a > CAP - s[CASH] { return BAD }; s[BANK] -= a; s[CASH] += a; 0 },
+        16 => { if a < 0 || a > 3 || a == s[HOME] { return BAD }; if !spend(mut s, rent(s, a) * 2) { return NO_CASH }; s[HOME] = a; s[RENT] = 14; s[PLACE] = 0; pass(mut s, 180); 0 },
+        17 => buyer(mut s),
+        18 => ask(mut s, a),
+        19 => { if s[PATIENCE] == 0 { return BAD }; let k: i32 = s[OFFER]; sell(mut s, k) },
+        20 => { if s[PATIENCE] == 0 { return BAD }; s[PATIENCE] = 0; s[BUYER] = 0; 0 },
+        21 => choose(mut s, a),
+        22 => kick(mut s, a, b),
+        23 => travel(mut s, a, b),
+        24 => { if s[REST] < 40 { return TIRED }; need(mut s, SOCIAL, if has(s, 2) { 250 } else { 170 }); need(mut s, FUN, 40); s[PEOPLE] = clamp(s[PEOPLE] + (if roll(mut s, 3) == 0 { 1 } else { 0 }), 0, 100); if a == 1 { s[LOVE] = clamp(s[LOVE] + 9, 0, 100) }; pass(mut s, 25); 0 },
+        26 => claim(mut s, a),
+        27 => checkin(mut s),
+        28 => perk(mut s, a),
+        25 => { if a < 0 || a > 29 { return BAD }; let bit: i32 = 1 << a; if s[CHAPTERS] / bit % 2 == 1 { return NOT_NOW }; s[CHAPTERS] += bit; earn(mut s, 150); 150 },
+        _ => BAD,
+    }
+}

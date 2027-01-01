@@ -1,0 +1,27 @@
+name: Something doesn't work
+description: The game got stuck, looked wrong or was too slow.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you tap, and what did you see? A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Your phone or computer, and browser
+      placeholder: "Tecno Spark, Chrome"
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Your connection
+      options:
+        - Mobile data
+        - Wi-Fi
+        - Offline

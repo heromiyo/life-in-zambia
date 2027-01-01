@@ -1,0 +1,21 @@
+# Places on the street. A scene says "place: market" and the game puts the scene there.
+# Each line: id: the name people know it by | spot N (the building's number on the street, 0 to 15)
+# Adding a new spot needs a new building in the 3D street, so ask in an issue first.
+home: a home in Matero | spot 0
+homeroom: inside a family home | room
+market: Soweto Market | spot 1
+rank: the minibus rank | spot 2
+bank: the bank and mobile money booth | spot 3
+unza: UNZA, Great East Road campus | spot 4
+hospital: the hospital | spot 5
+mall: the mall | spot 6
+ground: the football ground | spot 7
+church: the church | spot 8
+civic: the Civic Centre | spot 9
+library: the library | spot 10
+airport: the airport | spot 11
+music: the nshima and music spot | spot 12
+techhub: the tech hub | spot 13
+farm: the farm at the edge of town | spot 14
+school: the school | spot 15
+kapiri: Kapiri Mposhi station | station
