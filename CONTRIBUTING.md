@@ -27,10 +27,10 @@ The full list is in [docs/content-rules.md](docs/content-rules.md).
 
 ## How a contribution gets in
 
-1. You open a form or a pull request.
+1. You open a form, or you fork this repository and open a pull request. Anyone can do either, and you don't need to ask first.
 2. The checks run by themselves and say in plain English what to fix.
-3. A maintainer reads it. Anything about history is checked against its sources. Anything political needs a second reader.
-4. It's merged, or you get a reason and can try again.
+3. A maintainer reads it. For now that's Francis Miyoba, who started the game. Anything about history is checked against its sources. Anything political needs a second reader.
+4. Only Francis can accept a change into the game. It goes in, or you get a reason and can try again.
 
 By sending a contribution you agree to share it under this project's [MIT licence](LICENSE), and you confirm it's yours to share. A pack or a 3D model may use CC0, CC BY 4.0 or CC BY-SA 4.0 instead, if it says which. Everything on GitHub is public, including your username, so choose one you're happy for people to see.
 
@@ -46,7 +46,7 @@ node tools/check-packs.js my-story
 python3 -m http.server 8000 --directory play
 ```
 
-Open http://localhost:8000/?pack=my-story to play it. Then open a pull request with your folder, and GitHub runs the same checker. Here is [who reads it and who says yes](docs/how-packs-arrive-and-get-reviewed.md).
+Open http://localhost:8000/?pack=my-story to play it. Then open a pull request from your fork with your folder, and GitHub runs the same checker. Here is [who reads it and who says yes](docs/how-packs-arrive-and-get-reviewed.md).
 
 If somebody sent a pack as a message, save it as a text file and run `node tools/new-pack.js --from message.txt`.
 
@@ -108,7 +108,7 @@ The looks are listed in `play/assets/characters/looks.json`. Real people are nev
 1. Add your file name to `play/content/chapters/chapters.txt`.
 2. Run `node tools/check-content.js`. Every problem comes with the file, the line and how to fix it.
 3. Try it in the game: run a local server in `play/` and open `?scene=content/chapters/your-file.scene`.
-4. Open a pull request. GitHub runs the same checks.
+4. Open a pull request from your fork. GitHub runs the same checks.
 
 ## Languages
 

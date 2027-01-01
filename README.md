@@ -33,6 +33,8 @@ You don't need to code. Pick what fits you:
 
 Please read the [content rules](docs/content-rules.md) and the [code of conduct](CODE_OF_CONDUCT.md) first. They are short.
 
+Anyone can fork this repository and send a pull request. Only Francis, who started the game, can accept one.
+
 ## Run it on your computer
 
 You need Git and Python 3. There is nothing to build.
