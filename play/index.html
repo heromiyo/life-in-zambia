@@ -139,7 +139,7 @@ a{color:var(--lilac)}
 .pages{display:inline-flex;flex-wrap:wrap;gap:0 16px;margin-right:12px}.pages a{padding:8px 0;font-weight:700}
 .fine{color:var(--dim);font-size:12px;padding:10px clamp(18px,6vw,80px) calc(12px + env(safe-area-inset-bottom));text-align:left}
 #t-photo{position:absolute;right:clamp(16px,4vw,48px);bottom:84px;width:min(300px,26vw);aspect-ratio:4/3;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px #000c;border:3px solid #f3ead2;background:#0006;transform:rotate(2deg)}#t-photo img{width:100%;height:100%;object-fit:cover;display:block}#t-photo.on img{animation:kb 7s ease-out both}#t-photo span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;padding:4px 8px;background:#000a;color:#f3ead2}@keyframes kb{from{opacity:0;transform:scale(1.12)}12%{opacity:1}to{opacity:1;transform:scale(1)}}
-.ph{margin:0;display:grid;gap:6px}.ph img{width:100%;height:auto;max-height:220px;object-fit:cover;border-radius:10px;display:block}.ph figcaption{font-size:14px;font-weight:700}.ph small{display:block;color:var(--dim);font-weight:600;font-size:12px}
+.ph{margin:0;display:grid;gap:6px}.ph img{width:100%;height:auto;max-height:220px;object-fit:cover;object-position:center 15%;border-radius:10px;display:block}.ph figcaption{font-size:14px;font-weight:700}.ph small{display:block;color:var(--dim);font-weight:600;font-size:12px}
 .sheet.phone>div{width:min(380px,calc(100% - 20px));border-radius:38px;border:10px solid #0b0f0c;box-shadow:0 0 0 2px #2b3b31,0 30px 80px #000;background:linear-gradient(180deg,#24402c,#121b15 40%);max-height:min(760px,92vh)}
 .sheet.phone header{padding-top:18px}.sheet.phone header::before{content:'';position:absolute;left:50%;top:6px;transform:translateX(-50%);width:90px;height:22px;border-radius:12px;background:#0b0f0c}
 #s-back{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:22px;line-height:1;margin-right:6px}
@@ -266,7 +266,7 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 
 <section id="yin" class="screen" hidden>
  <div class="yi-wrap">
-  <div class="yi-stats"><div class="yi-c"><span>Starting money</span><b id="yi-cash"></b><small>ZedMoney</small></div><div class="yi-row"><div><span>Home</span><b id="yi-home"></b></div><div><span>Your strength</span><b id="yi-skill"></b></div></div></div>
+  <div class="yi-stats"><div class="yi-c"><span>Starting money</span><b id="yi-cash"></b><small>pretend money</small></div><div class="yi-row"><div><span>Home</span><b id="yi-home"></b></div><div><span>Your strength</span><b id="yi-skill"></b></div></div></div>
   <div class="yi-text"><h2><span id="yi-name">You</span>'re in, and anything can <em>happen!</em></h2><p>Ba Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight.</p>
   <button class="go big" id="yi-go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Start playing</button>
   <button class="ghost" id="yi-back">Back</button><small id="yi-credit"></small></div>

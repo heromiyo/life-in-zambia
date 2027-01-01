@@ -505,7 +505,7 @@ function paintFlat(dt) {
     const cast = o.people.filter(p => p.cast).sort((a, b) => a.x - b.x), gap = 1.15, worn = new Set(cast.map(p => p.look)), spare = [...new Set([...LIZ.looksFor(CONTENT.eras, sc.year), 'm2', 'f2', 'm6'])].filter(x => !worn.has(x));
     for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = spare.splice(p.role.length % spare.length, 1)[0]; // nobody else wears exactly what the player chose
     if (cast.length) { const mid = cast.reduce((a, p) => a + p.x, 0) / cast.length; for (let i = 1; i < cast.length; i++) cast[i].x = Math.max(cast[i].x, cast[i - 1].x + gap); const off = cast.reduce((a, p) => a + p.x, 0) / cast.length - mid; cast.forEach(p => (p.x -= off)); }
-    const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; const q = p => 1 - .2 * Math.min(1, Math.max(0, (p.d + 1.2) / 9)) ** .75, px = p.x * q(p), near = cast.reduce((a, c) => { const v = c.x * q(c); return a == null || Math.abs(v - px) < Math.abs(a - px) ? v : a; }, null); if (near != null && Math.abs(px - near) < .54) p.x = (near + (px < near ? -.54 : .54)) / q(p); /* never a head right above a speaker's head */ if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
+    const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; const stood = []; if (flat.key !== sc.file || !flat.spots) flat.spots = new Map(); for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; const q = p => 1 - .2 * Math.min(1, Math.max(0, (p.d + 1.2) / 9)) ** .75, px = p.x * q(p), near = cast.reduce((a, c) => { const v = c.x * q(c); return a == null || Math.abs(v - px) < Math.abs(a - px) ? v : a; }, null), on = cast.map(c => c.x * q(c)), way = near != null && px < near ? -1 : 1, want = [0, .54, -.54, 1.08, -1.08, 1.62, -1.62].map(v => (Math.abs(v) ? near + v * way : px)).find(x => on.every(v => Math.abs(v - x) >= .53) && stood.every(v => Math.abs(v - x) >= .4)) ?? px, was = flat.spots.get(ei), at = was == null ? want : was + (want - was) * .15; flat.spots.set(ei, at); stood.push(want); p.x = at / q(p); /* never a head right above a speaker's head, nor two people on one spot; they step aside, they don't jump */ if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
     o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...cast.map(p => Math.abs(p.x)), 1)));
     const pr = STAGE.props; if (pr.flagpole) o.flag = pr.flagpole.up ? pr.flagpole.up() : 0; o.stage = !!pr.stage; if (pr.drums) o.drums = pr.drums.beat ? pr.drums.beat() : 0; o.radio = !!pr.radio;
     o.things = Object.values(pr).filter(x => x.art).map(x => ({ ...x.art, x: (x.at.x - c.x) * .84, d: (x.at.z - c.z) * s }));
@@ -1065,7 +1065,7 @@ function rollLottery() {
   if (want < 0) { pref.lot = Z.lottery(seed); store.set(PREF, pref); }
   const f = lastLot = lotFacts(seed);
   $('lt-card').innerHTML = `<div class="lt-head"><div class="em" aria-hidden="true">${f.lot.em}</div><div><h3>${esc(f.lot.t)}</h3><p class="note">${esc(f.lot.s)}</p></div></div>
-   <div class="lt-cash"><span>Starting money</span><b>${kw(f.cash)}</b><small>in ZedMoney, the game's pretend mobile money</small></div>
+   <div class="lt-cash"><span>Starting money</span><b>${kw(f.cash)}</b><small>in your pocket, pretend money for the game</small></div>
    <ul class="lt-rows">${f.rows.map(x => `<li><i aria-hidden="true">${x.i}</i><span><small>${esc(x.k)}</small><b>${esc(x.v)}</b><em>${esc(x.d)}</em></span></li>`).join('')}</ul>
    <p class="note">Your family is decided once on this phone, like real life. A new life keeps it.</p>`;
   $('lt-go').textContent = 'This is me';
@@ -1455,15 +1455,16 @@ function newYearEnding() {
 }
 // The years this life has not walked through yet, and the two ways back into the story.
 const yearsLeft = () => { const seen = new Set(store.get(LIVED) || []); return STORY ? STORY.chapters.map((c, i) => i).filter(i => !seen.has(STORY.chapters[i].id)) : []; };
+let away = null; // how much money this player had when they left daily life for the story
 async function walkYears(route) {
-  onboard('story', { chapter: route[0], route, back: true }); // back: this player already has a daily life to go back to
+  away = { cash: L ? L.get('cash') : 0 }; onboard('story', { chapter: route[0], route, back: true, cash: away.cash }); // back: this player already has a daily life to go back to
   setUI({ screen: 'story', storyPanel: false, route: makeRoute() }); newYear.big = false;
   await ensureElder(); showLabels(false); rewind(2026, STORY.chapters[route[0]].year, () => playChapter(route[0]));
 }
 function againStory() { store.del(LIVED); store.del(EVERYDAY); walkYears(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); }
 function openStory() {
   const left = yearsLeft(); if (!left.length) return againStory();
-  sheet("Ba Mulenga's story", `<button class="act" id="os-more"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'}<small>Only the ones you have not lived yet</small></span><em>›</em></button><button class="act" id="os-again"><span>Play the story again<small>From 1961 to midnight. Your life in Lusaka stays as it is</small></span><em>›</em></button>`);
+  sheet("Ba Mulenga's story", `<button class="act" id="os-more"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'}<small>Only the ones you have not lived yet. Each one pays you K150</small></span><em>›</em></button><button class="act" id="os-again"><span>Play the story again<small>From 1961 to midnight. You come back to the same day in Lusaka</small></span><em>›</em></button>`);
   $('os-more').onclick = () => { closeSheet(); walkYears(left); }; $('os-again').onclick = () => { closeSheet(); againStory(); };
 }
 function askWish() {
@@ -1482,7 +1483,7 @@ function askWish() {
   $('st-pic').onclick = () => { const w = $('wish').value.replace(/[<>]/g, '').trim().slice(0, 60); openPhoto(w); };
   $('st-live').onclick = storyEnd;
 }
-function storyEnd() { DIRECTOR.stop(); store.del(ONB); storyView(false); newYear.big = false; W.pitch = 1; W.lift = 0; elderToMarket(); me.mesh.position.copy(PLACES[L.get('place')].at); W.zoom = 1; enterGame(); toast(`Welcome to Lusaka${look.name ? ', ' + look.name : ''}. Tionana!`); }
+function storyEnd() { DIRECTOR.stop(); store.del(ONB); storyView(false); newYear.big = false; W.pitch = 1; W.lift = 0; elderToMarket(); me.mesh.position.copy(PLACES[L.get('place')].at); W.zoom = 1; enterGame(); const got = away ? L.get('cash') - away.cash : 0, who = look.name ? ', ' + look.name : ''; toast(away ? `Welcome back${who}.${got > 0 ? ` +${K(got)} for the years you lived.` : ''}` : `Welcome to Lusaka${who}. Tionana!`); away = null; }
 async function elderToMarket() {
   try { if (!elder) { elder = await Humans.make('m3', { tall: .97 }); scene.add(elder.mesh); crowd.push(elder); } } catch (e) { return; }
   const at = PLACES[1].b; elder.mesh.visible = true; elder.mesh.position.set(at.x + 5, 0, at.z + (at.z > 0 ? -7 : 7)); elder.mesh.rotation.y = at.z > 0 ? 0 : Math.PI; elder.play('Idle_A');
@@ -1497,7 +1498,7 @@ function askNewLife(title) {
   sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
   $('nl-no').onclick = () => { closeSheet(); if (title) resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
 }
-const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; setUI({ startMode: 'story' }); showMaker(); };
+const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(FLAT);
 function set3D(on) { if (on && !can3D()) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.g3 = on; store.set(PREF, pref); location.reload(); }
@@ -1514,7 +1515,7 @@ async function resume() {
   }
   if (!s) return;
   try { L = Z.replay(s.seed, s.settings, s.log); seed = s.seed; look = s.look && s.look.id ? s.look : { id: 'm1', name: '' }; saveLog = s.log; SETTINGS.values = s.settings; await placeMe();
-    if (o && o.step === 'story') { const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; if (o.past && ch >= 0 && nx < 0) { await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return newYearEnding(); } startLine = o.past ? -1 : o.line || -1; { const at = STORY.chapters[nx >= 0 ? nx : ch]; if (at) setEra(at.year); } if (nx >= 0 && o.mid && o.mid.nx === nx && CONTENT.everyday.some(x => x.file === o.mid.file)) { setEra(o.mid.year); await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return liveBetween(ch, nx, o.mid); } return startStory(nx >= 0 ? nx : ch); }
+    if (o && o.step === 'story') { away = o.back ? { cash: o.cash ?? L.get('cash') } : null; const ch = Number.isInteger(o.chapter) ? o.chapter : -1; setUI({ route: makeRoute() }); const nx = o.past && ch >= 0 ? nextAfter(ch) : -1; if (o.past && ch >= 0 && nx < 0) { await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return newYearEnding(); } startLine = o.past ? -1 : o.line || -1; { const at = STORY.chapters[nx >= 0 ? nx : ch]; if (at) setEra(at.year); } if (nx >= 0 && o.mid && o.mid.nx === nx && CONTENT.everyday.some(x => x.file === o.mid.file)) { setEra(o.mid.year); await ensureElder(); showLabels(false); setUI({ screen: 'story', storyPanel: false }); return liveBetween(ch, nx, o.mid); } return startStory(nx >= 0 ? nx : ch); }
     enterGame(); elderToMarket();
   } catch (e) { console.error(e); toast('That save could not be read. Start a new life.'); }
 }
