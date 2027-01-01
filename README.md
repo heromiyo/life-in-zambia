@@ -86,6 +86,10 @@ More detail: [docs/VISION.md](docs/VISION.md) for what the game is meant to be, 
 - **A wrong or unfair fact:** use the [form](../../issues/new/choose). History comes before new features.
 - **A security problem:** please don't open an issue. Follow [SECURITY.md](SECURITY.md).
 
+## This is a game
+
+The families and characters are made up, and the history comes from public sources. [LEGAL.md](LEGAL.md) says so in full.
+
 ## Licence
 
 Our code, stories and art are under the [MIT licence](LICENSE): use them, change them and share them, and keep the licence note. Photos, 3D models, fonts and libraries made by other people keep their own licences, listed in [CREDITS.md](CREDITS.md).

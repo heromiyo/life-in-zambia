@@ -11,7 +11,7 @@
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = 'df544fc9798e';
+const VERSION = '6d8ed77f042d';
 const CACHE = 'liz-' + VERSION;
 const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|webmanifest|css)$/i;
 const CODE = /\.(html|js|css|webmanifest)$/i;
