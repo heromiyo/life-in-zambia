@@ -1,5 +1,5 @@
 name: Add your story
-description: Add your family's moment in Zambian history to Life in Zambia, without an AI assistant. It is reviewed the same way as every other story.
+description: Add your family's moment in Zambian history to the game. You don't need to code.
 title: "Story: "
 labels: ["story", "needs-scene"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         Thank you for adding to Zambia's story. Please read this first:
         - **Everything you write here is public.** GitHub shows your username next to it. Use made-up names for the people in your story, and do not write your own name, phone number, email or address.
-        - A volunteer turns your words into a scene for the game and sends it through the same automatic checks and public review as stories written with an AI. You can follow it from a link posted on this issue.
+        - A volunteer reads your story, checks the history in it, and turns it into a scene with you. You'll see every step on this page.
         - The rules are in `docs/content-rules.md`: sources for every fact, both sides on politics, no words put in real people's mouths, no hate, and suitable for children.
   - type: dropdown
     id: era
@@ -109,5 +109,5 @@ body:
           required: true
         - label: If my moment is about politics, I included more than one side.
           required: true
-        - label: I understand my story will be public, checked by readers and a review panel, and may be edited or turned down.
+        - label: I understand my story will be public, checked before it goes in, and may be edited or turned down.
           required: true

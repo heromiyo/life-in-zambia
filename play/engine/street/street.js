@@ -877,6 +877,7 @@ function openMenu() {
   sheet('More', `<button class="act" id="m-story"><span>🕰️ Ba Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
    <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${FLAT ? 'Pictures' : '3D'}</em></button>
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
+   <a class="act" href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><span>🤝 Help make this game<small>Anyone can add a story, a fact, a picture, a language or code</small></span><em>›</em></a>
    <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone.</p></div>
    <div class="src"><p><b>Game money.</b> Kwacha and ZedMoney here are game money. You cannot buy them or cash them out.</p></div>
    <div class="src"><p><b>Made with.</b> Game rules written in Blood. 3D by three.js (MIT). Buildings and movements: Kenney, Quaternius and KayKit models (CC0), via mintdotgg/free-low-poly-models and KayKit Character Animations.</p></div>`);

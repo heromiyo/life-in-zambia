@@ -69,7 +69,7 @@ function page({ url, up, title, description, image, body, data, type = 'article'
 <main>
 ${body}
 </main>
-<footer><p>Life in Zambia is a free game. The families in it are made up. The history is real, and every fact has a source you can open. We do not take a political side.</p><p><a href="${up}">Play the game</a> · <a href="${up}history/">History by year</a> · <a href="${up}questions/">Questions</a> · <a href="${up}teachers">Lesson guides</a></p></footer>
+<footer><p>Life in Zambia is a free game. The families in it are made up. The history is real, and every fact has a source you can open. We do not take a political side.</p><p>Anyone can help make it better. Bring a story from your family, a fact with its source, a picture, a translation or code. <a href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md">How to help</a> · <a href="https://github.com/heromiyo/life-in-zambia">See how the game is made</a></p><p><a href="${up}">Play the game</a> · <a href="${up}history/">History by year</a> · <a href="${up}questions/">Questions</a> · <a href="${up}teachers">Lesson guides</a></p></footer>
 </body></html>
 `;
 }
