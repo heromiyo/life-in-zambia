@@ -89,7 +89,7 @@ const EVENTS = [null,
   ['A neighbour is roasting chicken with nshima.', 'Buy a plate for K40', 'Keep walking, you are on a budget'],
   ['Kitchen party invite! Bring a gift.', 'Go with a K150 gift', 'Make an excuse'],
   ['Chipolopolo are playing tonight!', 'Watch with your boi at the spot', 'Take an extra shift (+K60)'],
-  ['No water in the taps this morning.', 'Wait for the water bowser', 'Carry buckets from the borehole'],
+  ['No water in the taps today.', 'Wait for the water bowser', 'Carry buckets from the borehole'],
   ['Awe! Your phone screen cracked.', 'Fix it at the market for K120', 'Ask your friend who repairs phones'],
   ['A neighbour invites you to a wedding visit.', 'Go and dance', 'Stay home'],
   ['Mealie meal went up at the corner kantemba.', 'Buy a small bag for K60', 'Skip a meal, sorry sorry'],
@@ -432,7 +432,7 @@ function startTrip(from, to, mode) {
   const path = placeWalkPath(from, to); const lens = segLens(path), total = lens.reduce((a, b) => a + b, 0);
   let vehicle = null;
   if (mode > 0) { vehicle = model(mode === 1 ? 'van' : mode === 2 ? 'taxi' : (L.get('ride') === 2 ? 'sedan' : 'bicycle'), path[0].x, path[0].z, 0, .9); }
-  trip = { path, lens, total, d: 0, speed: mode === 0 ? 14 : mode === 1 ? 26 : 34, vehicle, mode };
+  trip = { path, lens, total, d: 0, speed: Math.max(mode === 0 ? 14 : mode === 1 ? 26 : 34, FLAT ? total / 1.5 : 0), vehicle, mode }; // in pictures you arrive after a moment
   me.play(mode === 0 || (mode === 3 && L.get('ride') === 1) ? 'Walking_A' : 'Idle_A');
   W.follow = true;
 }
@@ -478,6 +478,7 @@ function setLight(h, out) {
 }
 // ---------- painting the pictures ----------
 // Who stands where and what they do comes from the same director as the 3D street. This only turns it into a drawing.
+const PLACE_PIC = ['🏠', '🧺', '🚌', '🏦', '🎓', '🏥', '🛍️', '⚽', '⛪', '🏛️', '📚', '✈️', '🍲', '💻', '🌽', '🏫'];
 const PLACE_ID = ['home', 'market', 'rank', 'bank', 'unza', 'hospital', 'mall', 'ground', 'church', 'civic', 'library', 'airport', 'music', 'techhub', 'farm', 'school'];
 const flat = { t: 0, wait: 0, key: '', since: 0 };
 function freeView() { // the part of the screen the words don't cover
@@ -611,8 +612,13 @@ const FIRST = [
   ['Save K100 in ZedMoney', 'At the bank and mobile money agent', () => L.get('bank') >= 100],
   ['Visit the UNZA DataLab', 'Great East Road campus', () => !!(store.get('liz.seen') || {}).datalab],
 ];
+// Each first-day step takes you there.
+const goTo = p => (L.get('place') === p ? closeSheet() : openTrip(p));
+const FIRST_GO = [() => goTo(0), () => openJobs(), () => (L.get('job') ? goTo(JOBAT[L.get('job')] ?? 1) : openJobs()), () => goTo(3), () => goTo(4)];
+const firstRows = g => g.map((x, i) => x.ok ? `<div class="act job"><span>✓ ${esc(x.t)}<small>${esc(x.s)}</small></span></div>` : `<button class="act" data-f="${i}"><span>${esc(x.t)}<small>${esc(x.s)}</small></span><em>›</em></button>`).join('');
+$('s-in').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) FIRST_GO[+b.dataset.f](); });
 function firstDay() { return FIRST.map(([t, s, ok]) => ({ t, s, ok: !!ok() })); }
-function openFirstDay() { const g = firstDay(); sheet('Your first day', `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + g.map(x => `<div class="act ${x.ok ? 'job' : ''}"><span>${x.ok ? '✓ ' : ''}${esc(x.t)}<small>${esc(x.s)}</small></span></div>`).join('')); }
+function openFirstDay() { const g = firstDay(); sheet('Your first day', `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + firstRows(g)); }
 // ---------- Today's Hustle: three missions a day and a check-in. The rules decide and pay. ----------
 const MISSIONS = [
   { i: '💼', t: 'Work one shift', s: 'At your job. No job yet? The Jobs app has some.', go: () => L.get('job') ? openTrip(JOBAT[L.get('job')] ?? 1) : openJobs() },
@@ -641,7 +647,7 @@ function openHustle(tab) {
     body = `<div class="lt-cash"><span>Respect on your street</span><b>${rs} ⭐</b><small>Fulfil wishes to earn it. Spend it on perks that last for good.</small></div><h4 class="ph-h">Today's wishes</h4>` +
       [0, 1, 2].map(k => { const w = Z.wish(d, k), x = WISHES[w], ok = wd & (1 << k); return `<div class="act hu ${ok ? 'job' : ''}"><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><em>${ok ? '✓' : '+' + Z.wishWorth(w) + ' ⭐'}</em></div>`; }).join('') +
       `<h4 class="ph-h">Perks</h4>` + PERKS.map(([i, t, d2], p) => { const own = pk & (1 << p), cost = cfg[39 + p] ?? [6, 10, 25][p]; return `<div class="act hu"><span>${i} ${esc(t)}<small>${esc(d2)}</small></span>${own ? '<em>Yours</em>' : `<button class="sm ${rs >= cost ? 'go' : ''}" data-p="${p}" ${rs >= cost ? '' : 'disabled'}>${cost} ⭐</button>`}</div>`; }).join('');
-  } else if (tab === 'first') body = `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + g.map(x => `<div class="act ${x.ok ? 'job' : ''}"><span>${x.ok ? '✓ ' : ''}${esc(x.t)}<small>${esc(x.s)}</small></span></div>`).join('');
+  } else if (tab === 'first') body = `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + firstRows(g);
   else body = `<div class="act hu"><span>📅 Check in today<small>${h.ci ? `Day ${h.streak} in a row pays ${K(h.ciPay)}. Seven days in a row pays the most.` : 'Done. Come back tomorrow to keep your streak.'}</small></span>${h.ci ? '<button class="go sm" id="hu-ci">Claim</button>' : '<em>✓</em>'}</div>
     <p class="note">Three missions for today. Each pays ${K(h.pay)}, and all three pay ${K(h.bonus)} more. They change at midnight.</p>` +
     h.ms.map(x => `<div class="act hu"><span>${x.i} ${esc(x.t)}<small>${esc(x.s)}</small></span>${x.got ? '<em>✓</em>' : x.done ? `<button class="go sm" data-c="${x.k}">Claim ${K(h.pay)}</button>` : `<button class="sm" data-g="${x.m}">Go</button>`}</div>`).join('');
@@ -666,7 +672,7 @@ function openMe(tab = 'needs') {
     const feel = []; if (L.get('food') > 800) feel.push(['Belly full', 'That nshima was nice.']); if (L.get('home') > 0) feel.push(['Good house', 'Your place looks fine.']); if (L.get('people') > 2) feel.push(['Good friends', 'People know your name on this street.']); if (L.get('bank') > 500) feel.push(['Saving', 'ZedMoney is growing.']); if (L.get('debt') > 0) feel.push(['Owing money', 'The kaloba is on your mind.']); if (L.get('rest') < 300) feel.push(['Tired', 'Sleep soon.']);
     body += `<h4 class="ph-h">Feelings</h4>` + (feel.length ? feel.map(([a, b]) => `<div class="act"><span>${esc(a)}<small>${esc(b)}</small></span></div>`).join('') : '<p class="note">Nothing special yet.</p>');
   } else if (tab === 'goals') {
-    const g = firstDay(); body = `<h4 class="ph-h">Your first day</h4>` + g.map(x => `<div class="act ${x.ok ? 'job' : ''}"><span>${x.ok ? '✓ ' : ''}${esc(x.t)}<small>${esc(x.s)}</small></span></div>`).join('') +
+    const g = firstDay(); body = `<h4 class="ph-h">Your first day</h4>` + firstRows(g) +
       `<h4 class="ph-h">The story of Zambia</h4><button class="act" id="me-tl"><span>Walk through the years again<small>${STORY.chapters.length} short moments from 1961 to New Year 2027</small></span><em>›</em></button>`;
   } else {
     const at = JOBAT[job]; body = job ? `<div class="ph-bal"><small>${esc(PLACES[at].n)}</small><b>${esc(JOBS[job])}</b><small>${K(L.wage(job))} a shift · ${L.get('shifts')} shifts worked · earned ${K(L.get('earned'))} so far</small></div>` : '<p class="note">No job yet. Open your phone and tap Jobs.</p>';
@@ -691,7 +697,7 @@ function line(t, sub, cost, on, cls = '') { return { t, sub, cost, on, cls }; }
 // Ba Mulenga's story of the day: after midnight the story goes on, one chapter a day at Soweto Market.
 function storyOfDay() {
   const heard = L.get('chapters') || 0, seen = store.get('liz.storyday') || {}, d = today();
-  const n = STORY.chapters.findIndex((c, i) => !(heard & (1 << i))); if (n < 0) return null;
+  const n = STORY.chapters.findIndex((c, i) => !(heard & (1 << i)) && !(store.get(LIVED) || []).includes(c.id)); if (n < 0) return null;
   return { n, c: STORY.chapters[n], ready: seen.d !== d };
 }
 function openStoryOfDay() {
@@ -711,7 +717,7 @@ function placeActions(p) {
   }
   if (p === 0) {
     A.push(line('Eat nshima at home', `${L.get('mealie')} meals of mealie meal left`, '', () => { me.play('Sit_Chair_Idle'); act(OP.eat, 0); }));
-    A.push(line('Sleep', 'Until morning', '', () => { me.play('Sit_Floor_Idle'); act(OP.sleep); }));
+    const hrs = Math.max(3, Math.min(9, (30 - Math.floor(L.get('min') % 1440 / 60)) % 24)), up = (L.get('min') + hrs * 60) % 1440; A.push(line('Sleep', `${hrs} hours, until ${String(Math.floor(up / 60)).padStart(2, '0')}:${String(up % 60).padStart(2, '0')}`, '', () => { me.play('Sit_Floor_Idle'); act(OP.sleep); }));
     A.push(line('Bath and wash clothes', '25 minutes', '', () => act(OP.wash)));
     const rd = L.get('rent'); A.push(line('Pay rent for a week', rd > 6 ? `Paid for ${rd} days` : rd < 0 ? `Late by ${-rd} days` : `Due in ${rd} days`, K(L.rent(L.get('home'))), () => act(OP.rent)));
     for (let lv = 0; lv < 4; lv++) if (lv !== L.get('home')) A.push(line(`Move: ${HOMES[lv]}`, '2 weeks rent up front', K(L.rent(lv) * 2), () => act(OP.move, lv)));
@@ -760,7 +766,8 @@ function openTrip(to) {
   draw();
 }
 function openMap() {
-  sheet('Map of the street', `<canvas id="minimap" width="760" height="400" aria-label="Map. Tap a place to go."></canvas><p class="note">Tap a place, choose how to get there, then Go. You can also drag the street and tap a building.</p>`);
+  sheet('Map of the street', `<canvas id="minimap" width="760" height="400" aria-label="Map. Tap a place to go."></canvas><p class="note">Tap a place, choose how to get there, then Go.${FLAT ? '' : ' You can also drag the street and tap a building.'}</p><div class="mlist">` + PLACES.map((p, i) => `<button class="act ${i === L.get('place') ? 'job' : ''}" data-go="${i}"><span>${PLACE_PIC[i] || '📍'} ${esc(p.n)}${i === L.get('place') ? '<small>You are here</small>' : ''}</span></button>`).join('') + '</div>');
+  $('s-in').querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTo(+b.dataset.go));
   const c = $('minimap'), g = c.getContext('2d'), sx = x => 380 + x * 2.2, sz = z => 200 + z * 2.2;
   g.fillStyle = '#2b4a31'; g.fillRect(0, 0, 760, 400); g.fillStyle = '#555'; g.fillRect(0, sz(-6.5), 760, 13 * 2.2); for (const x of STREETS) g.fillRect(sx(x) - 7, 30, 14, 340);
   g.font = '800 15px Nunito Sans, sans-serif';
@@ -864,16 +871,18 @@ function openNews() {
    <h3>Prices this month</h3>${src(by('prices'))}${src(by('mealie'))}
    <h3>The government's plan</h3>${src(by('grow'))}
    <h3>Talk of the town: presidential term limits</h3>${src(by('motion'))}${src(by('notlaw'))}${src(by('for'))}${src(by('against'))}
-   <p class="note">Checked ${esc(FACTS.checked || '')}. Seen something wrong? Tell us from the More menu.</p>`);
+   <p class="note">Checked ${esc(FACTS.checked || '')}.</p>`);
 }
 function openMenu() {
-  sheet('More', `<button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${FLAT ? 'Pictures' : '3D'}</em></button>
+  sheet('More', `<button class="act" id="m-story"><span>🕰️ Ba Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
+   <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${FLAT ? 'Pictures' : '3D'}</em></button>
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
    <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone.</p></div>
    <div class="src"><p><b>Game money.</b> Kwacha and ZedMoney here are game money. You cannot buy them or cash them out.</p></div>
    <div class="src"><p><b>Made with.</b> Game rules written in Blood. 3D by three.js (MIT). Buildings and movements: Kenney, Quaternius and KayKit models (CC0), via mintdotgg/free-low-poly-models and KayKit Character Animations.</p></div>`);
   $('m-gfx').onclick = () => set3D(FLAT);
-  $('m-new').onclick = () => { closeSheet(); showMaker(); };
+  $('m-new').onclick = () => { closeSheet(); askNewLife(); };
+  $('m-story').onclick = () => { closeSheet(); openStory(); };
 }
 
 // ---------- 1964 and today ----------
@@ -1362,7 +1371,7 @@ function playChapter(n, o = {}) {
   { const sc = CONTENT.scenes[STORY.chapters[n].id], c = STORY.chapters[n]; if (sc && !o.cards) { setUI({ chapter: n }); saveStep({ chapter: n, past: false, line: Math.max(0, startLine) });
     const route = ui.route, rp = route.indexOf(n);
     return playScene(sc, c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : ''), () => {
-      lived(c.id); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
+      lived(c.id); if (L) act(OP.chapter, n, 0, true); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
       if (CH_PHOTO[c.id]) $('st-in').insertAdjacentHTML('beforeend', photoHTML(...CH_PHOTO[c.id])); // what it really looked like
       $('st-foot').innerHTML = `<button id="st-more">Real facts</button><button class="go" id="st-go">${onLabel(n)}</button>`;
       $('st-go').onclick = () => onward(n); $('st-more').onclick = () => playChapter(n, { cards: true });
@@ -1423,10 +1432,21 @@ function newYearEnding() {
     (function count() { yr.textContent = n > 0 ? n : '2027'; if (n-- > 0) setTimeout(count, 700); else { me.play('Cheering'); elder.play('Cheering'); setTimeout(() => { setUI({ year: null }); W.zoom = 1.6; W.pitch = .4; W.lift = .3; askWish(); slideIn(); }, 2600); } })();
   });
 }
+// The years this life has not walked through yet, and the two ways back into the story.
+const yearsLeft = () => { const seen = new Set(store.get(LIVED) || []); return STORY ? STORY.chapters.map((c, i) => i).filter(i => !seen.has(STORY.chapters[i].id)) : []; };
+async function walkYears(route) {
+  onboard('story', { chapter: route[0], route }); setUI({ screen: 'story', storyPanel: false, route: makeRoute() }); newYear.big = false;
+  await ensureElder(); showLabels(false); rewind(2026, STORY.chapters[route[0]].year, () => playChapter(route[0]));
+}
+function againStory() { store.del(LIVED); store.del(EVERYDAY); walkYears(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); }
+function openStory() {
+  const left = yearsLeft(); if (!left.length) return againStory();
+  sheet("Ba Mulenga's story", `<button class="act" id="os-more"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'}<small>Only the ones you have not lived yet</small></span><em>›</em></button><button class="act" id="os-again"><span>Play the story again<small>From 1961 to midnight. Your life in Lusaka stays as it is</small></span><em>›</em></button>`);
+  $('os-more').onclick = () => { closeSheet(); walkYears(left); }; $('os-again').onclick = () => { closeSheet(); againStory(); };
+}
 function askWish() {
   store.del(ONB); // the story is complete: Continue now opens daily life, never the story again
-  const seen = new Set(store.get(LIVED) || []), left = STORY.chapters.map((c, i) => i).filter(i => !seen.has(STORY.chapters[i].id));
-  const walk = route => { onboard('story', { chapter: route[0], route }); setUI({ route: makeRoute() }); newYear.big = false; rewind(2026, STORY.chapters[route[0]].year, () => playChapter(route[0])); };
+  const left = yearsLeft();
   setUI({ storyPanel: true }); $('st-title').textContent = 'Happy New Year 2027!'; $('st-when').textContent = '00:00';
   $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>That is the whole story, mwana. You made it to 2027! Now live your own life in Lusaka.</div>
    <label class="lbl" for="wish">What do you want for Zambia in 2027? (It stays on this phone and goes only on your picture)</label><input id="wish" maxlength="60" placeholder="Jobs for the youth">
@@ -1435,8 +1455,8 @@ function askWish() {
    + `<button class="act" id="st-again"><span>Play the story again</span><em>›</em></button>` + (STORY.newyear || []).map(cardHTML).join('');
   $('st-foot').innerHTML = `<button class="go" id="st-live">Live my own life in Lusaka</button>`;
   $('st-in').scrollTop = 0;
-  if (left.length) $('st-all').onclick = () => walk(left);
-  $('st-again').onclick = () => { store.del(LIVED); store.del(EVERYDAY); walk(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); };
+  if (left.length) $('st-all').onclick = () => walkYears(left);
+  $('st-again').onclick = againStory;
   $('st-pic').onclick = () => { const w = $('wish').value.replace(/[<>]/g, '').trim().slice(0, 60); openPhoto(w); };
   $('st-live').onclick = storyEnd;
 }
@@ -1448,11 +1468,13 @@ async function elderToMarket() {
 function forceFireworks() { newYear.force = true; newYear(); }
 
 $('d-map').onclick = openMap; if ($('firstday')) $('firstday').onclick = () => openHustle('first'); if ($('d-gift')) $('d-gift').onclick = () => openHustle(); $('needs').onclick = () => openMe('needs'); $('needs').style.cursor = 'pointer'; $('needs').style.pointerEvents = 'auto'; if ($('gowork')) $('gowork').onclick = () => openTrip(JOBAT[L.get('job')]); $('d-phone').onclick = openPhone; $('d-news').onclick = openNews; $('d-photo').onclick = () => openPhoto(''); $('d-menu').onclick = openMenu;
-$('b-new').onclick = () => {
+$('b-new').onclick = () => askNewLife(true);
+// A new life replaces the old one, so it always asks first.
+function askNewLife(title) {
   const has = store.get(SAVE) || (store.get(ONB) && store.get(ONB).step !== 'done'); if (!has) return newLife();
   sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
-  $('nl-no').onclick = () => { closeSheet(); resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
-};
+  $('nl-no').onclick = () => { closeSheet(); if (title) resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
+}
 const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED].forEach(k => store.del(k)); shownPres = {}; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(FLAT);

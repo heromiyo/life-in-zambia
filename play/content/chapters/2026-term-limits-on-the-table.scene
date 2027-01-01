@@ -10,11 +10,11 @@ cast: elder, student, conductor, barber, you
 elder (point): Nine days ago Parliament said yes to a motion by voice vote, after MPs of the main opposition party, NRPUP, walked out. [fact 1]
 student (talk): A motion is a request. This one asks government to start changing the rule on how long a President can serve. [fact 1]
 student (point): A motion does not change the law by itself. Two terms is still the rule. A change needs a bill and two-thirds of all MPs. [fact 2]
-conductor (talk): Let the people choose! Supporters say a term limit restricts voters' choice. Tayali says removing it "will actually strengthen democracy." [fact 3]
-barber (talk): And the Law Association calls the limit a safeguard for the rule of law. Chapter One cites seventy percent public support. [fact 4]
+conductor (talk): Let the people choose! Supporters say a term limit restricts voters' choice. Chilufya Tayali, a politician, says removing it "will actually strengthen democracy." [fact 3]
+barber (talk): And the Law Association calls the limit a safeguard for the rule of law. Chapter One, a group that defends rights, says seven in ten people support it, from a 2025 survey. [fact 4]
 student: And the government? In November it said this "is not a debate initiated by Government". [fact 7]
 student: In Parliament the Justice Minister said the President will respect the Constitution as it is, and when it is amended. [fact 7]
-@voted1991 elder: You voted in 1991 for more than one party. Whatever you think tonight, your vote is still yours.
+@voted1991 elder: In 1991 you voted when there was more than one party to choose from. Whatever you think tonight, your vote is still yours.
 @home1991 elder (laugh): You stayed home in 1991. This August you voted.
 @signed2001 elder: In 2001 you signed the Oasis Declaration. Read this one just as carefully, both sides.
 @party2001 elder: In 2001 you trusted the process. Here is the process: a bill, two-thirds of all MPs.
@@ -22,6 +22,7 @@ student: In Parliament the Justice Minister said the President will respect the 
 @keptnote1968 elder: Your first kwacha from 1968 is still in your Bible? Today a 25 kg bag of mealie meal costs roughly K200 to K260. [fact 5]
 @fanta1968 elder (laugh): You spent your first kwacha on Fanta in 1968. Today a 25 kg bag of mealie meal costs roughly K200 to K260. [fact 5]
 > everyone looks at you
+elder (talk): People see this two ways. Whose reasons do you want to hear first?
 choose: 💬 Ask why some want the limit removed -> askfor2026 | 💬 Ask why some want to keep it -> askagainst2026 | 👂 Hear both sides -> both2026
 @askfor2026 student: They say voters should be free to choose anyone, any number of times. Now ask the other side too.
 @askagainst2026 student: They say it stops power staying too long in one pair of hands. Now ask the other side too.

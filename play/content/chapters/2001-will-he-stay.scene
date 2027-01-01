@@ -9,8 +9,8 @@ cast: elder, auntie, friend, you
 
 elder (wave): February 2001. Today the Oasis Declaration is read in churches. [fact 5]
 auntie (talk): Churches, the Law Association and civic groups, all asking the President not to seek a third term. [fact 5]
-friend (shrug): Some in the party want to change its rules so he can stand again. Let the members decide, they say.
-auntie (point): The Constitution says two terms. A party rule cannot change that by itself.
+friend (shrug): Some in the party want to change its rules so he can stand again. Let the members decide, they say. [fact 1]
+auntie (point): The Constitution says two terms. A party rule cannot change that by itself. [fact 6]
 @voted1991 elder: You queued to vote in 1991. Ten years later, one question: how long is enough?
 @home1991 auntie (laugh): You, who stayed home in 1991, now you have opinions!
 choose: ✍️ Sign the declaration -> signed2001 | 👥 Let the party process run -> party2001 | ⏳ Wait and see -> wait2001
