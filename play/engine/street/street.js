@@ -630,6 +630,7 @@ function act(op, a = 0, b = 0, quiet = false) {
   if (r < 0 && !quiet) toast(WHY[r] || 'Not now');
   refresh();
   if (L.get('event')) showEvent();
+  else if (r === -6 && L.get('patience') && ui.screen === 'game') showHaggle(); // somebody closed the buyer's window without an answer: the rules wait for one, so show it again
   else if (!quiet && r >= 0 && op !== OP.wait && STORY && $('story').hidden && Math.random() < .12) historyDrop();
   return r;
 }
@@ -1157,7 +1158,7 @@ async function placeMe() {
 function enterGame() {
   showLabels(true); W.pitch = 1; W.lift = 0; newYear.big = false;
   storyClock = null; setEra(2026); setUI({ screen: 'game', storyPanel: false, year: null });
-  refresh(); if (L.get('event')) showEvent();
+  refresh(); if (L.get('event')) showEvent(); else if (L.get('patience')) showHaggle();
   clearInterval(enterGame.t); enterGame.t = setInterval(() => { if (ui.screen === 'game' && !ui.sheet && !trip && document.visibilityState === 'visible') act(OP.wait, 10, 0, true); }, 15000);
 }
 

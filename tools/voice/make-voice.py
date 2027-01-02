@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Records the story's lines with Kokoro (Apache 2.0), a voice made by a computer. It copies no real person, and none of
-the voices is Zambian: the game says so. Zambian names are said the way tools/voice/say.txt writes them.
+"""Records the story's lines with Kokoro (Apache 2.0), with one voice made by a computer, af_heart. It is not
+Zambian: the game says so. Zambian names are said the way tools/voice/say.txt writes them.
 
 Needs Python 3.10 to 3.12, ffmpeg, and: pip install kokoro-onnx "misaki[en]" soundfile
 plus kokoro-v1.0.onnx and voices-v1.0.bin from https://github.com/thewh1teagle/kokoro-onnx/releases
