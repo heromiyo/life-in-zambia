@@ -144,7 +144,7 @@ void main(){
   if (k > 6.5 && k < 10.5) { bool left = k < 8.5; float x = left ? -.088 : .088; if (k == 8. || k == 10.) rx(p, n, vec3(x, .51, 0.), left ? iB.z : iB.w); rx(p, n, vec3(x, .92, 0.), left ? -iB.x : -iB.y); }
   else if (k == 12.) { float w = smoothstep(-.14, .14, p.x), d = clamp((.95 - p.y) * 1.9, 0., 1.); float h = mix(iB.x, iB.y, w); rx(p, n, vec3(0., .95, 0.), -h * mix(d * .62, min(1., d * 2.2), smoothstep(1., 1.4, h))); p.x *= 1. + d * .05; }
   else if (k > .5) {
-    if (k == 11.) p.y = 1.597 + (p.y - 1.597) * (1. + iE.z * 1.7);
+    if (k == 11.) { float q = p.x / .04; p.y -= iG.w * .026 * (q * q - .45); if (iG.w > .3 && aCol.r > .8) p.z -= .03; p.y = 1.597 + (p.y - 1.597) * (1. + iE.z * 1.7); } // iG.w: 0 a smile, .5 a straight mouth, 1 turned down. Without a smile no teeth show
     if (k == 2. || k == 11.) { ry(p, n, vec3(0., 1.55, 0.), iE.x); rx(p, n, vec3(0., 1.53, 0.), iE.y); }
     else if (k > 2.5 && k < 6.5) { bool left = k < 4.5; float s = left ? -1. : 1.; vec3 sh = vec3(s * .19, 1.385, 0.); if (k == 4. || k == 6.) rx(p, n, vec3(s * .205, 1.12, 0.), left ? -iD.x : -iD.y); rx(p, n, sh, left ? -iC.x : -iC.y); rz(p, n, sh, s * (left ? iC.z : iC.w)); }
     ry(p, n, vec3(0.), iD.w); rx(p, n, vec3(0., 1., 0.), iD.z);
@@ -217,7 +217,7 @@ function People(THREE, uniforms, kinds, { nearAt = 13, far = 90 } = {}) {
       p.headYaw += (Math.max(-1, Math.min(1, p.look)) - p.headYaw) * ease * .7;
       const near = d < (p.always ? 30 : nearAt), m = meshOf(p.kind, near); room(m, m.n + 1); const i = m.n++ * 4, a = m.a; shown++;
       const s = p.tall, w = (f, x, y, z, q) => { const r = a[f].array; r[i] = x; r[i + 1] = y; r[i + 2] = z; r[i + 3] = q; };
-      w('iA', p.x, p.y + c[13] * s, p.z, p.yaw); w('iB', c[0], c[1], c[2], c[3]); w('iC', c[4], c[5], c[6], c[7]); w('iD', c[8], c[9], c[10], c[11]); w('iE', p.headYaw, c[12] + p.nod, p.mouth, s); w('iF', p.c[0], p.c[1], p.c[2], p.c[3]); w('iG', p.pattern, p.warm, p.pr, 0);
+      w('iA', p.x, p.y + c[13] * s, p.z, p.yaw); w('iB', c[0], c[1], c[2], c[3]); w('iC', c[4], c[5], c[6], c[7]); w('iD', c[8], c[9], c[10], c[11]); w('iE', p.headYaw, c[12] + p.nod, p.mouth, s); w('iF', p.c[0], p.c[1], p.c[2], p.c[3]); w('iG', p.pattern, p.warm, p.pr, p.sad || 0);
       if (d < 40) blobs.put(p.x, p.y, p.z, .36 * s);
     }
     for (const k in meshes) { const e = meshes[k]; e.g.instanceCount = e.n; e.m.visible = e.n > 0; if (e.n) for (const f of FIELDS) { const at = e.a[f]; at.updateRange.count = e.n * 4; at.needsUpdate = true; } }

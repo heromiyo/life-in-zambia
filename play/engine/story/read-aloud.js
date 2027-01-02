@@ -7,7 +7,7 @@
 // and the story goes on. Nothing is ever sent.
 (function () {
 'use strict';
-const LIZ = window.LIZ = window.LIZ || {}, KEY = 'liz.read.v1', VOICE = 'assets/voice/1/', KEPT = 'liz-voice-1'; // recorded again? raise both numbers, so phones fetch the new ones
+const LIZ = window.LIZ = window.LIZ || {}, KEY = 'liz.read.v1', VOICE = 'assets/voice/2/', KEPT = 'liz-voice-2'; // recorded again? raise both numbers, so phones fetch the new ones
 
 // The name of a line's recording, from who says it and the words. Change a word and the old recording is never used.
 function key(who, text) {
@@ -124,6 +124,7 @@ document.addEventListener('click', e => { if (unlocked) return; unlocked = true;
 const look = new MutationObserver(() => { question(); if (!on) return; if (panel.hidden) { said = ''; return hush(); } soon(); });
 look.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); for (const id of ['st-in', 'st-foot']) look.observe(document.getElementById(id), { childList: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else { said = ''; soon(); } });
+if (self.caches) caches.delete('liz-voice-1').catch(() => {}); // the first recordings, no longer used
 addEventListener('pagehide', hush);
 LIZ.ReadAloud.leave = v => { LIZ.ReadAloud.away = v; said = ''; if (v) hush(); else soon(); }; // while the player walks in a place, the page behind is quiet
 })();

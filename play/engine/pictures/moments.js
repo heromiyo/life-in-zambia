@@ -166,7 +166,7 @@ add('voice2026', 7, 'Parliament, 22 December 2026', S => { const { g, U, c, t } 
 add('rule2026', 6, 'What a change needs, December 2026', S => { const { U, c, t } = S; plain(S, '#2a3a4a', '#101820'); const w = S.vw * .84, px = Math.min(U * .19, S.vw * .045); paper(S, S.vw * .2, S.vh * .44, Math.min(S.vw * .24, U), S.vh * .36, 5, { head: 'MOTION' }); text(S, 'A motion is a request.', S.vw * .36, S.vh * .36, px, '#fff', 'left'); text(S, 'Two terms is still the rule.', S.vw * .36, S.vh * .36 + px * 1.7, px, '#ffe9a0', 'left'); if (t > 1.8) { bar(S, c - w / 2, S.vh * .8, w, U * .22, 0, '#7ab0d8', { mark: ease((t - 1.8) / 1.4) * 2 / 3 }); label(S, 'A change needs a bill and two thirds of all MPs', c, S.vh * .94, px * .9); if (t > 3.2) label(S, 'Two thirds', c - w / 2 + w * 2 / 3, S.vh * .71, px * .9); } });
 // ---------- drawing ----------
 // o: { w, h (canvas), vw, vh (the free part), t: seconds since it began }
-function draw(g, id, o) {
+function draw(g, id, o) { K.flagYear(+(/\d{4}$/.exec(id) || [2026])[0]);
   const m = LIST[id]; if (!m) return false; const S = { g, w: o.w, h: o.h, vw: o.vw, vh: o.vh, t: o.t, top: o.top || 20, gy: o.vh * .6, U: Math.min(o.vh * .3, o.vw * .27), c: o.vw / 2, year: +(/\d{4}$/.exec(id) || [2000])[0] };
   // a very slow step closer, as in a film, so that even a page of paper is never a dead picture
   const z = 1 + .03 * clamp(o.t / m.secs), zx = o.vw / 2, zy = o.vh * .75; g.save(); g.save(); g.translate(zx, zy); g.scale(z, z); g.translate(-zx, -zy); m.draw(S); g.restore(); g.globalAlpha = 1; const px = Math.max(12, Math.min(20, o.vw * .036)), f = ease(o.t / .5); // when and where, in words, at the top

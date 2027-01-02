@@ -40,9 +40,12 @@ def plain(t):
     t = re.sub(r'\bK(\d+)-(\d+)\b', r'\1 to \2 kwacha', t); t = re.sub(r'\b(\d+) ?kg bag', r'\1 kilogram bag', t); t = re.sub(r'\bUS\$(\d[\d,.]*\d|\d)( (?:thousand|million|billion))?', r'\1\2 US dollars', t)
     t = re.sub(r'\bK ?(\d[\d,.]*\d|\d)( (?:thousand|million|billion))?', r'\1\2 kwacha', t)
     t = re.sub(r'\$(\d[\d,.]*\d|\d)( (?:thousand|million|billion))?', r'\1\2 dollars', t)
+    th = lambda n: n + ('th' if 10 < int(n) < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(int(n) % 10, 'th'))
+    t = re.sub(r'\b(\d{1,2})-(\d{1,2}) (' + MONTH + r')\b', lambda m: f"the {th(m[1])} and {th(m[2])} of {m[3]}", t) # 20-21 January
+    t = re.sub(r'\b\d+(?:-\d+){2,}\b', lambda m: m[0].replace('-', ', '), t) # 10-10-5-3: single numbers
     t = re.sub(r'\b(\d{1,2}) (' + MONTH + r')\b', lambda m: f"the {m[1]}{'th' if 10 < int(m[1]) < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(int(m[1]) % 10, 'th')} of {m[2]}", t)
-    t = re.sub(r'\bthe the\b', 'the', t); t = re.sub(r'\b(On|In|By|From|Since|Until) the ', r'\1 the ', t)
-    t = re.sub(r'(\d) ?km\b', r'\1 kilometres', t); t = re.sub(r'(\d) ?kg\b', r'\1 kilograms', t); t = re.sub(r'(\d) ?ha\b', r'\1 hectares', t); t = re.sub(r'(\d) ?ml\b', r'\1 millilitres', t)
+    t = re.sub(r'\b([Tt]he) the\b', r'\1', t); t = re.sub(r'\b(On|In|By|From|Since|Until) the ', r'\1 the ', t)
+    t = re.sub(r'(\d) ?km (road|railway|line|walk)\b', r'\1 kilometre \2', t); t = re.sub(r'(\d) ?km\b', r'\1 kilometres', t); t = re.sub(r'(\d) ?kg\b', r'\1 kilograms', t); t = re.sub(r'(\d) ?ha\b', r'\1 hectares', t); t = re.sub(r'(\d) ?ml\b', r'\1 millilitres', t)
     t = re.sub(r'\b(\d+)-(\d+)\b', r'\1 to \2', t); t = t.replace('UNZA', 'Unza').replace('UNIP', 'Unip').replace('TAZARA', 'Tazara')
     return t
 g2p = en.G2P(trf=False, british=True, fallback=espeak.EspeakFallback(british=True))

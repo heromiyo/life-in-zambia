@@ -73,8 +73,9 @@ function person(g, id, x, y, h, { pose = 'idle', t = 0, face = 1, elder = false,
   if (pose === 'talk' || shout) { const o = (shout ? 2 : 1) + Math.abs(Math.sin(t * 8)) * (shout ? 1.4 : 2); g.fillStyle = '#3a1210'; g.beginPath(); g.ellipse(4.6, -84, 2.5, o, 0, 0, TAU); g.fill(); } else if (feel !== 'glad' && pose !== 'cheer') { g.strokeStyle = '#2a1510'; g.lineWidth = 1.2; g.beginPath(); if (feel === 'sad') g.arc(4.5, -81.4, 2.5, Math.PI * 1.18, Math.PI * 1.82); else { g.moveTo(2.6, -83.4); g.lineTo(6.6, -83.4); } g.stroke(); } else { g.strokeStyle = pose === 'cheer' ? '#fff' : '#2a1510'; g.lineWidth = pose === 'cheer' ? 2 : 1.1; g.beginPath(); g.arc(4.4, -86, 2.8, .25, Math.PI * .8); g.stroke(); }
   g.restore();
 }
+let oldGreen = false; const flagYear = y => { oldGreen = y < 1996; }; // in 1996 the green was made lighter and brighter: https://en.wikipedia.org/wiki/Flag_of_Zambia
 function flag(g, x, y, w, t = 0) { // Zambia's flag, with a little wind in it
-  const h = w * .66; g.save(); g.translate(x, y); g.transform(1, Math.sin(t * 3) * .06, 0, 1, 0, 0); box(g, '#198a00', 0, 0, w, h); ['#de2010', '#000', '#ef7d00'].forEach((c, i) => box(g, c, w * (.64 + i * .12), h * .4, w * .121, h * .6));
+  const h = w * .66; g.save(); g.translate(x, y); g.transform(1, Math.sin(t * 3) * .06, 0, 1, 0, 0); box(g, oldGreen ? '#1c7a35' : '#198a00', 0, 0, w, h); ['#de2010', '#000', '#ef7d00'].forEach((c, i) => box(g, c, w * (.64 + i * .12), h * .4, w * .121, h * .6));
   g.strokeStyle = '#ef7d00'; g.lineWidth = Math.max(.8, w * .05); g.beginPath(); g.moveTo(w * .65, h * .2); g.quadraticCurveTo(w * .75, h * .08, w * .81, h * .24); g.quadraticCurveTo(w * .88, h * .08, w * .97, h * .2); g.stroke(); g.restore();
 }
 
@@ -170,7 +171,7 @@ function around(g, o, { night, hy, U, old }) {
 // ---------- the whole picture ----------
 // o: { w, h (canvas), vw, vh (the free part above or beside the words), place, year, hour, out (power cut), t, age (seconds in this scene),
 //      people: [{ look, x, d, pose, face, elder, holds, talk }], flag: null or 0..1, stage, drums: 0..1, radio, fireworks, cheer }
-function picture(g, o) {
+function picture(g, o) {flagYear(o.year || 2026); 
   const { w, h, vw, vh, t } = o, hr = o.hour, day = clamp((hr < 12 ? hr - 5.3 : 19 - hr) / 1.6), night = day < .35, hy = vh * .6, U = Math.min(vh * .3, vw * .27), c = vw / 2, old = o.year < OLD;
   if (o.layer === 2) { /* the street behind was drawn a moment ago (see paintFlat) */ }
   else if (o.place === 'homeroom') room(g, w, h, hy, U * 1.15, o.year, t);
@@ -205,6 +206,6 @@ function fireworks(g, w, hy, U, t) { const C = ['#ffd54a', '#ff6a3c', '#5ee06a',
 const tiles = {};
 function tile(id) { if (tiles[id]) return tiles[id]; const c = document.createElement('canvas'); c.width = 150; c.height = 190; const g = c.getContext('2d'), b = g.createLinearGradient(0, 0, 0, 190); b.addColorStop(0, '#f2c46a'); b.addColorStop(1, '#c9683a'); g.fillStyle = b; g.fillRect(0, 0, 150, 190); person(g, id, 72, 272, 250, { t: .4 }); return (tiles[id] = c.toDataURL('image/png')); }
 
-LIZ.Pictures = { artOf: name => (ART[name] && ART[name].ok ? ART[name].im : null), person, picture, tile, art, LOOKS, PLACE_ART, PLACES: Object.keys(PLACE_ART), kit: { lerp, clamp, rr, box, disc, poly, limb, person, flag, sign, windows, house, hut, tree, bus, countryBus, bicycle, stall, shade, train, block, canoe, barge, fireworks, TAU } };
+LIZ.Pictures = { artOf: name => (ART[name] && ART[name].ok ? ART[name].im : null), person, picture, tile, art, LOOKS, PLACE_ART, PLACES: Object.keys(PLACE_ART), kit: { lerp, clamp, rr, box, disc, poly, limb, person, flag, flagYear, sign, windows, house, hut, tree, bus, countryBus, bicycle, stall, shade, train, block, canoe, barge, fireworks, TAU } };
 if (typeof module === 'object' && module.exports) module.exports = LIZ;
 })(typeof self !== 'undefined' ? self : globalThis);

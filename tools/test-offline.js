@@ -12,7 +12,7 @@ async function arrive(stores) {
   const ready = await Promise.race([work.then(() => true), new Promise(ok => setTimeout(() => ok(false), 1500))]); return { ready, gone, opened };
 }
 (async () => {
-  const a = await arrive([now, 'liz2-old', 'liz-voice-1']); assert(a.ready, 'the helper stands still'); assert.deepStrictEqual(a.gone, ['liz2-old'], 'only the old game files go, never the voice'); assert.strictEqual(a.opened.length, 0, 'nobody is thrown out of the story by a new version');
-  const b = await arrive(['liz-launch', 'liz-voice-1']); assert(b.ready, 'the helper waits for the page, and the page waits for the helper'); assert.deepStrictEqual(b.gone, ['liz-launch']); assert.strictEqual(b.opened.length, 1, 'launch-night copies are opened again, once'); assert(/again=1/.test(b.opened[0]));
+  const a = await arrive([now, 'liz2-old', 'liz-voice-2']); assert(a.ready, 'the helper stands still'); assert.deepStrictEqual(a.gone, ['liz2-old'], 'only the old game files go, never the voice'); assert.strictEqual(a.opened.length, 0, 'nobody is thrown out of the story by a new version');
+  const b = await arrive(['liz-launch', 'liz-voice-2']); assert(b.ready, 'the helper waits for the page, and the page waits for the helper'); assert.deepStrictEqual(b.gone, ['liz-launch']); assert.strictEqual(b.opened.length, 1, 'launch-night copies are opened again, once'); assert(/again=1/.test(b.opened[0]));
   console.log('All good: a new version keeps the voice, never stands still, and leaves the player where they are.'); process.exit(0);
 })().catch(e => { console.error(e.message); process.exit(1); });
