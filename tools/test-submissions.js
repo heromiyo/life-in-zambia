@@ -49,7 +49,7 @@ const scene = (lines, h = {}) => [
   `time: ${h.time || '23:45'}`, `crowd: ${h.crowd || '30 celebrating'}`, `cast: ${h.cast || 'elder, neighbour, you'}`, '# a made-up family', '', ...lines, ''].join('\n');
 const SRC = (lines, url = 'https://www.legislation.gov.uk/ukpga/1964/65') => [{ url, publisher: 'legislation.gov.uk', lines }];
 const GOOD = scene([
-  'elder (wave): Come closer, mwana. Hold the paper flag high.',
+  'elder (wave): Come closer. Hold the paper flag high.',
   'neighbour: It is 24 October 1964. After tonight this country is called Zambia.',
   'elder: A message from the Queen is read, then the papers are handed over. [fact 4]',
   '> crowd cheers',

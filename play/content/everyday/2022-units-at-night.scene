@@ -6,7 +6,7 @@ time: 20:15
 crowd: 1 quiet
 cast: student, nurse, you
 
-student (shrug): The units are finished, the nshima is half cooked, and the match is starting.
+student (shrug): The units are finished, supper is half cooked, and the match is starting.
 nurse (laugh): Three emergencies in one house.
 choose: 💡 Buy units with the lunch money -> units22 | 🔥 Finish cooking on the brazier -> brazier22
 @units22 student (cheer): Light! Tomorrow we eat bread, and tonight we watch football.

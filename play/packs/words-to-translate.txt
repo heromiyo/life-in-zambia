@@ -29,13 +29,13 @@ Birth lottery =
 Every Zambian is born into something. =
 Roll again =
 Starting money =
-ZedMoney =
+pretend money =
 Home =
 Your strength =
 You =
 're in, and anything can =
 happen! =
-Ba Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight. =
+Mr Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight. =
 Start playing =
 Back =
 Goals =
@@ -71,34 +71,35 @@ Your current life on this phone is replaced =
 # People
 Auntie Mwila =
 Musonda =
-Ba Chomba =
-Mutale =
-Ba Mulenga =
-Ba Phiri =
-Mama Chanda =
+Mr Chomba =
+Cousin Mutale =
+Mr Mulenga =
+Our friend Mr Phiri =
+Grandma Nosiku =
+Mrs Chanda =
 Chileshe =
 Mwaka =
 Uncle Bwalya =
 
 # 2026: Lusaka, 31 December 2026
 Lusaka, 31 December 2026 =
-Eh! Muli shani, mwana? Ka December, the whole of Lusaka is out tonight. =
-Ba Mulenga, leave the child. Come and buy tomatoes before the year ends! =
-Ndifye bwino, ba Mulenga. But this year was too hard. Fuel, prices, everything. =
-Too hard? Kaili you are still young. Before midnight, let me show you where this street came from. =
-Follow Ba Mulenga =
+Hello, young one! How are you? It is December, and the whole of Lusaka is out tonight. =
+Teacher, leave the child. Come and buy tomatoes before the year ends! =
+I am fine, thank you. But this year was too hard. Fuel, prices, everything. =
+Too hard? You are still young. Before midnight, let me show you where this street came from. =
+Follow the old teacher =
 Buy tomatoes first =
-Natotela! Now go, or he will keep talking until 2028. =
+Thank you! Now go, or he will keep talking until 2028. =
 Go, go. He has been telling that story since 1964. =
 Come. Let me take you back to your family, long before you were born. =
 
 # 1961: Cha-cha-cha
 Cha-cha-cha =
 1961. You are sixteen, and in this house the grown-ups only talk politics after dark. =
-Close the door, mwana. Do you know why they call it cha-cha-cha? =
+Close the door, young one. Do you know why they call it cha-cha-cha? =
 The dance, uncle? =
 The dance! People turned it into a chant for freedom. =
-Bwalya, tell the child the rest. The clashes are with the security forces, not with European civilians. =
+Tell the child the rest. The clashes are with the security forces, not with European civilians. =
 There is a small house in Old Chilenje, number 394. Kaunda's family lives there, and people say the meetings happen inside. =
 Tomorrow your uncle wants to walk you past it. I say you are too young. =
 Walk with Uncle to Chilenje =
@@ -122,24 +123,25 @@ A small house like your auntie's. People lower their voices as they pass. =
 See the first African-majority government =
 December 1962. Your uncle reads the names of the new ministers twice. =
 
-# 1964: Kwacha! Independence night
-Kwacha! Independence night =
-Tonight, at midnight, it becomes the twenty-fourth of October, 1964. Look around you, mwana. The stadium is full. =
+# 1964: Independence night
+Independence night =
+Tonight, at midnight, it becomes the twenty-fourth of October, 1964. Look around you. The stadium is full. =
 Three years ago you walked with me to Chilenje in the dark. Now look where we are standing. =
 Three years ago you stayed home frying groundnuts with me. Tonight nobody stays home. =
-In January Kaunda became Prime Minister at thirty-nine. Thirty-nine, iwe! =
+In January Kaunda became Prime Minister at thirty-nine. Thirty-nine, imagine! =
 Who is the woman at the front? =
 Princess Mary. She reads a message from the Queen and hands over the papers that make Zambia free. =
-Look, the Nyau dancers in their masks! Drums from everywhere. =
+Look, the dancers in their masks! Drums from everywhere. =
 Our flag. Green for the land, red for the struggle, black for the people, orange for our minerals, and the eagle rising above our problems. =
-Your little cousin Chileshe is on my back, crying for your paper flag. =
+Your little cousin is on my back, crying for your paper flag. =
 Keep the flag for yourself =
-Give it to little Chileshe =
-Sorry, Chileshe! This one I am keeping forever. =
+Give it to your little cousin =
+Sorry, little cousin! This one I am keeping forever. =
 Look at that smile. She will remember this her whole life. =
-Zambia! Kwacha! =
+Zambia is free! =
 
 # 1964, things to do
+Kwacha! Independence night =
 You squeeze into the stadium in Lusaka in your best shirt, a paper flag in your fist. At midnight the old flag comes down and the new one goes up. =
 Read the January election results =
 The man at the news stand reads the numbers out loud twice. =
@@ -152,18 +154,18 @@ The crowd goes quiet for the message from the Queen, then roars. =
 Ask what the new flag means =
 Green, red, black, orange and an eagle. A teacher explains each colour. =
 Dance with the crowd =
-Drums from every province, and the Nyau dancers in their masks. =
+Drums from every province, and the dancers in their masks. =
 
 # 1966: A university, new town names
 A university, new town names =
 Seventeenth of March, 1966. Today the first lectures begin, here at the Ridgeway Campus. =
-Iwe! You carried that tin trunk all the way from Broken Hill? What is inside, bricks? =
+Hey! You carried that tin trunk all the way from Broken Hill? What is inside, bricks? =
 Books. And Auntie's groundnuts. =
-Then the groundnuts are mine. I am your cousin, kaili. Family first. =
+Then the groundnuts are mine. I am your cousin, and family comes first. =
 Soon your town gets a new name. Broken Hill becomes Kabwe, Fort Jameson becomes Chipata. =
 In July, Kaunda is installed as the first Chancellor before over two thousand guests, with Nyerere as guest of honour. =
 The next day a foundation stone goes down on the Great East Road, for the permanent campus. =
-And you, mwana, what will you study? =
+And you, what will you study? =
 Study engineering =
 Study to be a teacher =
 Engineering! Then one day you build something this country needs. =
@@ -192,7 +194,7 @@ Here. Your first pay in kwacha. Victoria Falls on the back of the ten. =
 Keep your first kwacha note =
 Buy Fanta for everyone =
 Put it in your Bible. One day it will tell a story. =
-Eh! A true Zambian. Money comes, money goes, but friends remember. =
+Now that is a true Zambian. Money comes, money goes, but friends remember. =
 
 # 1968, things to do
 You work as a clerk in a shop on Cairo Road. Everyone is talking about what the President said at Mulungushi, and whether the shop will change hands. =
@@ -217,12 +219,12 @@ Your cousin on the mine says Zambians are taking over jobs the expatriates held.
 One party, one radio voice =
 December 1972. Listen to these two. They will still be arguing when you are old. =
 One party holds together a nation of seventy-two tribes. That is how the President puts it. =
-And the critics say it bans the opposition, against his own old view that one party should come only through elections. =
+But he once said one party would come through the ballot box, not by law. And in February he banned Kapwepwe's new party. =
 Mainza Chona's commission went round the country and gave its report in October. Now Parliament has made it law. =
 TIME reports Kapwepwe is detained without trial, and Nkumbula lost his court case against the plan. =
-You read foreign magazines too much, Mutale. =
-Agree with Ba Phiri =
-Agree with Mutale =
+You read too many foreign magazines. =
+Agree with our friend =
+Agree with your cousin =
 Say nothing, turn up the radio =
 You see? The young one understands. =
 Thank you! Somebody in this office reads. =
@@ -236,14 +238,16 @@ Hear about Kapwepwe's new party =
 Some on the Copperbelt wear the new party's colours, quietly. =
 Ask what the Chona Commission is for =
 Your teacher explains it on the blackboard: one party, one ballot. =
-Listen to both sides =
-Two old friends at the bar never agree on this one. =
+Listen to the case for one party =
+Two old friends at the bar never agree on this one. The first one goes first. =
 Hear Zamrock at a dance =
 Electric guitars on the Copperbelt, and everybody is dancing. =
 Ask what Humanism means =
 The President talks about it on the radio every week. =
 Hear about the handshake at Choma =
 June 1973. The old ANC leader signs, and his party folds into UNIP. =
+Hear the case against it =
+Then the second friend puts down his glass and answers. =
 
 # 1976: The freedom railway
 The freedom railway =
@@ -254,13 +258,13 @@ This July. Some say the fourteenth, some are not sure of the day. Even the dates
 You studied engineering at UNZA. Come, I will show you the signal box. =
 A teacher? Then teach your pupils this number: 1,860 kilometres. =
 Forget trains. Two years ago Zambia drew two-all with Zaire after extra time in the Cairo final! =
-And lost the replay two-nil. Tell the whole story, Bwalya. =
+And lost the replay two-nil. Tell the whole story. =
 Fine. But in 1972 Chitalu scored 107 goals in one year. I counted them! =
-You counted? With which fingers, Bwalya? =
+You counted? With which fingers? FIFA never officially recognised it. =
 Believe Uncle: 107 goals =
 Ask Uncle for proof =
 Finally, somebody in this family with faith! =
-Proof, proof. You sound like Ba Phiri. One day you will see. =
+Proof, proof. You sound like our friend here. One day you will see. =
 
 # 1976, things to do
 You work at the Kapiri Mposhi yard and learnt your trade beside Chinese engineers. Copper can now roll east to the sea without passing through Rhodesia. Today there are speeches and new paint on the station. =
@@ -282,7 +286,7 @@ Argue about Godfrey Chitalu =
 # 1986: Mealie meal riots
 Mealie meal riots =
 December 1986. Last month the price controls on breakfast meal came off, and the price doubled. =
-Doubled! Awe, what will people eat? Tomatoes alone? =
+Doubled! What will people eat now? Tomatoes alone? =
 Since last year they auction foreign currency every week. The kwacha fell from about K2.20 to the dollar to K5, K6, K7. =
 Uncle, they say riots began in Kitwe and are spreading. Should we pack up? =
 Pack, pack! Tomatoes can wait. Children cannot. =
@@ -308,11 +312,11 @@ May 1986. South African forces struck targets near Lusaka. People talk quietly a
 
 # 1990: Food riots and a strange radio morning
 Food riots and a strange radio morning =
-Ba driver! The fare money buys nothing now. Mealie meal has more than doubled. =
+Driver! The fare money buys nothing now. Mealie meal has more than doubled. =
 Last year I queued just to register for meal coupons. Now this. =
 Turn it up! A Lieutenant Luchembe has taken ZNBC radio. He says Kaunda is overthrown! =
-Eh! Is it true? =
-Wait, mwana. Before this day ends, the army puts it down. =
+What? Is it true? =
+Wait. Before this day ends, the army puts it down. =
 Keep driving, people need work =
 Park the bus and listen =
 This driver! Coup or no coup, Matero must get to town. =
@@ -335,7 +339,7 @@ The hour has come to vote =
 Thirty-first of October, 1991. The first multiparty election since 1968. =
 I danced at independence in 1964. Some things you do not forget when you hold the ballot. =
 And I have waited since 1968 to see more than one party on the paper. =
-In 1972 you agreed with Ba Phiri. Today nobody tells you what to think. Vote how you like. =
+In 1972 you agreed with our friend, not with me. Today nobody tells you what to think. Vote how you like. =
 In 1972 you took my side. Today we both get a ballot. =
 In 1972 you turned up the radio to avoid the argument. Today the argument is on paper. =
 Stay in the queue and vote =
@@ -343,8 +347,8 @@ Go home, it is too long =
 Your ballot is in the box. Nobody can take that from you. =
 Go then. But when the car horns start, you will wish you had stayed. =
 Chiluba of the MMD beats Kaunda by about three to one. =
-Everybody is chanting the MMD slogan: "The hour has come!" =
 On Saturday at noon he is sworn in outside the High Court, before about forty thousand people. =
+The crowd is chanting the MMD slogan: "The hour has come!" =
 
 # 1991, things to do
 You stand in line before dawn outside the school that is your polling station. For the first time since 1968 there is more than one party on the ballot. =
@@ -371,16 +375,16 @@ Chipolopolo. Copper bullets, for our copper. =
 Light a candle at the ground =
 Sing for the team with the street =
 One candle for each of them. Thirty. =
-Sing, mwana. Let them hear it across the sea. =
+Sing. Let them hear it across the sea. =
 A year later a rebuilt team, captained by Kalusha Bwalya, loses the Cup of Nations final 2-1 to Nigeria in Tunis. =
-Bwalya! No relation, sadly. But I will take the credit. =
+He has my name! No relation, sadly. But I will take the credit. =
 
 # 1993, things to do
 You were going to listen to the match on the radio with your brothers. Instead the morning news is about a plane off the coast of Gabon. The football ground near your house is silent all day. =
 Hear the news on the radio =
 The whole street stops. Nobody believes it at first. =
 Visit the graves at the stadium =
-Ba Mulenga takes off his hat. Nobody says much. =
+The old teacher takes off his hat. Nobody says much. =
 Ask where the name Chipolopolo comes from =
 A boy explains it to you like you should know: copper bullets. =
 Watch the rebuilt team in the 1994 final =
@@ -392,14 +396,15 @@ Not the cup, but the street celebrates anyway. =
 Will he stay? =
 February 2001. Today the Oasis Declaration is read in churches. =
 Churches, the Law Association and civic groups, all asking the President not to seek a third term. =
-Some in the party want to change its rules so he can stand again. Let the members decide, they say. =
-The Constitution says two terms. A party rule cannot change that by itself. =
-You queued to vote in 1991. Ten years later, one question: how long is enough? =
+The Constitution says two terms. To change it, two thirds of Parliament must agree. =
+Michael Sata, the MMD's national secretary, says the President needs another term to complete the development plans he has started. =
+And the declaration says the people of Zambia have asked for a limit of two terms, again and again, since 1972. =
+You queued to vote in 1991. Ten years later, one question: two terms, or more? =
 You, who stayed home in 1991, now you have opinions! =
 Sign the declaration =
 Let the party process run =
 Wait and see =
-Your name next to the bishops'. Natotela. =
+Your name goes next to the bishops'. =
 A party has its rules. Let them run their course. =
 Waiting is also a Zambian sport. =
 By the end of April the MMD changes its rules so he can stand. Days later it expels Vice President Christon Tembo and at least eight other ministers. =
@@ -420,18 +425,24 @@ Read the Oasis Declaration =
 Churches, lawyers and students sign it together. =
 Count the MPs who said no =
 More than a third signed. The radio reads the number again and again. =
+Hear one side after church =
+A man from the party speaks first. =
+Hear the other side =
+A woman from the choir answers him. =
+Listen as it is read in church =
+The paper is read slowly, from the front, before the last hymn. =
 
 # 2005: The debt is lifted
 The debt is lifted =
 Listen to this. Debt relief from all creditors of more than 3.9 billion US dollars! =
 Billion? With a B? =
 With a B. We are the seventeenth country to reach this point. =
-Almost forty years since UNZA, and you still chose chalk over money. Natotela, colleague. =
-You studied engineering and ended up teaching beside me. Life, eh? =
-Muli shani, teacher! Tell the parents: this year HIV treatment became free for every citizen. =
+Almost forty years since UNZA, and you still chose chalk over money. Thank you, colleague. =
+You studied engineering and ended up teaching beside me. That is life. =
+Good morning, teacher! Tell the parents: this year HIV treatment became free for every citizen. =
 You know I still have the paper flag you gave me in 1964? It is framed in my kitchen. =
 Do you still have the flag you would not give me in 1964? I am still cross. =
-Debt and medicine in one year. Some years take, mwana. Some years give back. =
+Debt and medicine in one year. Some years take. Some years give back. =
 
 # 2005, things to do
 You teach at a rural school. In the staff room someone reads out a newspaper story about billions in debt being cancelled. =
@@ -446,20 +457,22 @@ A new fund for Zambian businesses. Your cousin wants a loan for her salon. =
 
 # 2011: The Cobra wins
 The Cobra wins =
-Ba Chomba, you took the green T-shirt and the other side's chitenge. Which side are you? =
-Don't Kubeba, boi! Take the gift, keep your real vote to yourself. =
+You took the green T-shirt and the other side's printed cloth. Which side are you? =
+Don't tell! Take the gift, keep your real vote to yourself. =
 Quiet, the numbers. Michael Sata of the Patriotic Front: 1,150,045 votes, about forty-two percent. =
 And President Rupiah Banda: 961,796. =
 Listen to the man who lost. He says, "the people of Zambia have spoken and we must all listen." =
 You voted in 1991 too. Twenty years later, the ballot speaks again tonight. =
-You stayed home in 1991? Don't Kubeba, but I hope you voted this time. =
+You stayed home in 1991? I won't ask why, but I hope you voted this time. =
+In 1990 you drove all morning with the radio shouting. Tonight, sit and listen. =
+In 1990 you parked the bus to hear the news. Tonight the whole street has parked. =
 Dance with the winners =
 Shake hands with the losing side =
-Eh! Dance, dance. Tomorrow we sell airtime with no voice. =
+Dance, everybody, dance! Tomorrow we sell airtime with no voice. =
 Good. Tomorrow we all ride the same bus. =
 
 # 2011, things to do
-You sell airtime at the minibus rank. All week the rallies hand out chitenge cloth and T-shirts, and everybody takes them with a smile. =
+You sell airtime at the minibus rank. All week the rallies hand out printed cloth and T-shirts, and everybody takes them with a smile. =
 Stay up for the results on the radio =
 Before dawn the whole rank goes quiet to hear the numbers. =
 Listen to the president who lost =
@@ -467,25 +480,25 @@ Nobody expected him to speak so calmly. The conductors stop shouting to listen. 
 Hear who won =
 September 2011. Green regalia everywhere on your street. =
 Laugh at the slogan =
-"Don't Kubeba": take the gift, keep your vote to yourself. =
+"Don't tell": take the gift, keep your vote to yourself. =
 
 # 2012: Chipolopolo in Libreville
 Chipolopolo in Libreville =
-Eighty-two years old and standing on a crate to see a TV. Musonda, hold me. =
-Ba Bwalya, sit down! It is only penalties. =
+Eighty-two years old and standing on a crate to see a TV. Somebody hold me. =
+Grandpa, sit down! It is only penalties. =
 Nought-nought after extra time, in Libreville. Near where the 1993 team died. =
 You lit a candle for them in 1993. Tonight, they are watching with us. =
-You sang for them in 1993. Sing again now, mwana. =
+You sang for them in 1993. Sing again now. =
 You believed me about Chitalu. Believe me now: we win this. =
 You always want proof. Proof is coming, watch! =
-Look, Chileshe is waving your 1964 paper flag at the TV! =
-Fetch that 1964 flag you never gave Chileshe. Tonight it flies! =
+Look, my daughter is waving your 1964 paper flag at the TV! =
+Fetch that 1964 flag you never gave your little cousin. Tonight it flies! =
 The last kick goes in! Zambia wins the Cup of Nations on penalties! =
 Everyone outside! The whole street! =
 Run outside and dance =
-Hug Uncle Bwalya first =
+Hug Uncle first =
 Tomorrow the airport. I don't care how long we wait. =
-Natotela, mwana. I waited nineteen years for this. =
+Thank you, young one. I waited nineteen years for this. =
 Tomorrow thousands will wait more than nine hours at the airport, and about 200,000 will gather at the showgrounds. =
 
 # 2012, things to do
@@ -497,17 +510,19 @@ Nine hours in the sun, and nobody leaves. =
 
 # 2013: Three zeros disappear
 Three zeros disappear =
-Iwe! Yesterday this bread had three zeros. Today it has none. Where did my zeros go? =
-A thousand old kwacha is one new kwacha now, Mama Chanda. =
+Hey! Yesterday this bread had three zeros. Today it has none. Where did my zeros go? =
+A thousand old kwacha is one new kwacha now. =
 So I am poorer? =
-Same money, fewer zeros, Mama. Your purse just got lighter to carry. =
+Same money, fewer zeros. Your purse just got lighter to carry. =
 Then I will pay with my old notes. Let them suffer. =
 That is fine. Old and new notes are both good for six months. =
 Your first kwacha from 1968 is still in your Bible? Now it has a little brother. =
 In 1968 you spent your first kwacha on Fanta. At least the Fanta was worth it. =
+In 1986 you sold me tomatoes at half price. I have not forgotten. =
+In 1986 you closed your stall and got home safe. I still tell that story. =
 Count her change slowly =
 Let her count it herself =
-Natotela. The only honest till in this whole mall. =
+Thank you. The only honest till in this whole mall. =
 Good. Trust nobody with zeros. =
 
 # 2013, things to do
@@ -517,6 +532,38 @@ Every price loses three zeros. =
 Give change in old and new notes =
 Both are legal for now. =
 
+# 2017: Out of the water
+Out of the water =
+Look. No street, no minibus. This is the Zambezi plain at Mongu, April 2017. =
+For about six months of the year, the water covers all of this. Children paddle to school. =
+So our king, the Litunga, moves to the high ground. We call it Kuomboka: getting out of the water. =
+Does it happen every year? =
+Not every year. This is the first one since 2013. =
+There! The king's barge, with the elephant on top! One hundred and eighty paddlers! =
+Last year a new road opened across the plain to Kalabo. Before it, people spent long hours in a canoe. =
+Follow the barge in a canoe =
+Watch from the new road =
+Sit low and hold your hat. The river likes hats. =
+Good. My knees have done enough paddling. We can see everything from here. =
+Today, in 2026, they will tell you Shang'ombo is 984 kilometres from Lusaka by road. Zambia does not stop at the last bus stop. =
+
+# 2017, things to do
+You visit a grandmother on the Zambezi plain in Western Province. The river has covered the grass, and the drums have started. Today the king moves to high ground, and everybody who has a canoe is in it. =
+Hear the royal drums =
+The king's barge is leaving Lealui, and the water does the rest. =
+Count the paddlers =
+Black and white stripes, red berets, and one big elephant on the roof. =
+Follow the children to school =
+Six in one canoe, and every book dry. =
+Walk on the new road to Kalabo =
+Trucks above, canoes below. =
+Ask how far Shang'ombo is =
+Far, says the old teacher, and worth it. He tells it the way it is today. =
+Cross on the singer's ferry =
+An opera singer paid for it, and it has his father's name. =
+Ask when the last one was =
+Grandma counts on her fingers. =
+
 # 2018: Who counts a term?
 Who counts a term? =
 Civic Centre, December 2018. Forty-six years, and these two still share one draughts board. =
@@ -525,11 +572,11 @@ Unanimous today. Courts can look at a question again, you know. =
 You agreed with me in 1972, young one. Agree again. =
 In 1972 you took my side. Still with me? =
 In 1972 you turned up the radio to escape these two. There is no radio here. =
-Side with Ba Phiri =
-Side with Mutale =
+Side with our friend =
+Side with your cousin =
 Just watch the game =
 The court has spoken. King me. =
-Wait and see. Your move, Phiri. =
+Wait and see. Your move, old friend. =
 Good. Watch the board and the court. Both take time. =
 2020. A bill to change the constitution gets 105 votes. It needs 111. UPND MPs boycott the vote, and it falls. =
 2024. The court rules again: his 2015 to 2016 tenure counts as a term, and he is ineligible to stand for president again. =
@@ -542,12 +589,12 @@ The paper is long. One line gets read out loud again and again. =
 Two years later, hear the hooting on Cairo Road =
 A bill to change the constitution falls short in Parliament. =
 Hear the court speak again in 2024 =
-The same question, a different answer. The draughts players argue all afternoon. =
+In 2018 the court said it was not a full term. Now it says that it was. Both rulings are here, each with its source. =
 
 # 2021: A third handover
 A third handover =
 June 2021. Kenneth Kaunda died in Lusaka, aged ninety-seven. Twenty-one days of mourning. =
-My father Bwalya never missed him on the radio. He would have cried today. =
+My father never missed him on the radio. He would have cried today. =
 I brought your 1964 paper flag in my bag today. It felt right. =
 Did you bring your 1964 paper flag? Today is the day for it. =
 August. Hichilema 2,810,757 votes, Lungu 1,814,201. Turnout about seventy-one percent. =
@@ -555,19 +602,21 @@ And Lungu said, "I will comply with the constitutional provisions for a peaceful
 Today at Heroes Stadium, Hakainde Hichilema takes the oath as Zambia's seventh president. =
 You voted in 1991. Thirty years later, you watch another handover. =
 You stayed home in 1991. I hope you were in the queue this August. =
+In 2011 you danced until the morning. Are your knees still strong? =
+In 2011 you shook hands with the losing side. Will you look for a hand to shake today? =
 Cheer the peaceful handover =
 Stand quietly, thinking of June =
 Peaceful! Say it loud so the whole stadium hears. =
-Both at once, mwana. Sad in June, hopeful in August. =
+Both at once. Sad in June, hopeful in August. =
 
 # 2021, things to do
 It is a hard year. In June the radio plays slow music for the first president. In August you queue to vote with the whole street. =
 Stand still for the first president =
-Ba Mulenga takes off his hat. He was a young man when Kaunda spoke on this street. =
+The old teacher takes off his hat. He was a young man when Kaunda spoke on this street. =
 Count the results with your neighbours =
 On his sixth try, the man from the opposition wins big. =
 Watch the handover on TV at the ground =
-Ba Mulenga counts on his fingers: 1991, 2011, now 2021. =
+The old teacher counts on his fingers: 1991, 2011, now 2021. =
 Watch the swearing-in =
 Heroes Stadium is full. Your neighbour took the first bus at dawn. =
 
@@ -577,10 +626,10 @@ No power again since six in the morning. I am doing homework by phone torch. =
 Use mine. My battery is at eighty. Yours is at what, nine? =
 Bring your phones! My solar panel kept the barbershop running all day. Haircut and charging, one price. =
 This year the drought was declared a national disaster. Eighty-four of 116 districts were hit. =
-About one million of the 2.2 million hectares planted were lost. Auntie Mwila's old field too. =
+About one million of the 2.2 million hectares planted were lost. Grandma's old field too. =
 At least the debt talks are done. A deal with the holders of about three billion dollars of Eurobonds. =
-Deals do not charge phones, Musonda. =
-Charge at Musonda's barbershop =
+Deals do not charge phones, big brother. =
+Charge at the barbershop =
 Finish homework by torch =
 Customer number one! Sit, I will cut your hair while we wait. =
 Good. Your great-grandparents studied by paraffin lamp. You will manage tonight. =
@@ -616,7 +665,8 @@ Ask why some want to keep it =
 Hear both sides =
 They say voters should be free to choose anyone, any number of times. Now ask the other side too. =
 They say it stops power staying too long in one pair of hands. Now ask the other side too. =
-Good. The law can only change through Parliament. What you think is yours. =
+One side says voters should be free to choose anyone. The other says a limit stops power staying too long in one pair of hands. =
+Good. What you think is yours. =
 Come. Midnight is close, and I have one question for you. =
 
 # 2026, things to do
@@ -627,7 +677,6 @@ Ask if the law has changed =
 A law student at the news stand explains it slowly. =
 Hear one side at the rank =
 "Let the people choose," says one conductor. =
-Hear the other side =
 "Two terms is the rule," says the other. =
 Check the price of mealie meal =
 The market board is chalked fresh every week. =
@@ -635,6 +684,8 @@ Hear the plan called Grow Zambia =
 A trader reads the targets off his phone and laughs: ten million tonnes of maize? =
 Ask what the government says =
 The student scrolls to the government's own words. =
+Listen to the Justice Minister =
+The radio at the rank plays his words from Parliament. =
 
 # Everyday 1961: The puncture
 The puncture =
@@ -673,6 +724,15 @@ A new exercise book =
 Now all the neighbours will sit at our window on Saturday! =
 A book lasts longer than a football match. Write small. =
 
+# Everyday 1970: A hole in the net
+A hole in the net =
+One fish. One! The rest went home through the hole. =
+A net is like a family. You mend it before you need it. =
+Sit and mend it with her =
+Take a line and try again =
+Look at those knots! Tomorrow you fish and I sleep. =
+You caught a small one and a big story. We will eat both. =
+
 # Everyday 1973: Visitors from the village
 Visitors from the village =
 Look who is here! Four relatives, two bags of groundnuts and one live chicken. =
@@ -681,6 +741,15 @@ Give them your bed =
 Share the floor and tell stories =
 They will speak of you in the village until you are old. =
 Nobody slept. But I have never laughed like that. =
+
+# Everyday 1975: The village radio
+The village radio =
+Quiet, everybody! Move that goat. The batteries are nearly finished. =
+One radio, one tree, and the whole village under it. =
+Warm the batteries in the sun =
+Listen close, all of you =
+Tomorrow they will sing again! Who taught you that? =
+Good. When the voice is small, people sit closer. I like it small. =
 
 # Everyday 1978: At the funeral house
 At the funeral house =
@@ -700,6 +769,15 @@ Cook less and keep it =
 Then we all eat a little. That is how this street survives. =
 I understand. But take her children a plate each. Just that. =
 
+# Everyday 1985: The first mangoes
+The first mangoes =
+That one, at the top! It is yellow already! =
+My tree, my rules. You pick for the small ones first. =
+Climb up and pick =
+Hold the cloth and catch =
+Come down before your mother sees you. And bring the ripe one. =
+You caught five and dropped one. The goat says thank you. =
+
 # Everyday 1988: No soap today
 No soap today =
 I left home before sunrise, and the man says the soap is finished. =
@@ -711,7 +789,7 @@ My tomatoes, her soap. Who needs a shop? =
 
 # Everyday 1992: The coat in the bale
 The coat in the bale =
-New bale of salaula! Come early, dig deep, and do not fight. =
+New bale of second-hand clothes! Come early, dig deep, and do not fight. =
 I found a winter coat made for snow. In Lusaka! =
 Buy the coat and sew it smaller =
 Buy school shirts for the children =
@@ -736,9 +814,18 @@ Beep her and wait =
 Two minutes, and she talked for one and a half about whether you are eating. =
 She beeped back! That means she loves you, and she also has no units. =
 
+# Everyday 2007: Looking for network
+Looking for network =
+One bar! Here, on the anthill! Nobody move! =
+Tell your mother the rain came. Tell her we are well. Tell her everything! =
+Hold the phone up for Grandma =
+Write it in one message =
+I heard her! She laughed. That is enough for a month. =
+"Rain came. All well. Grandma says everything." Sent. That is a good message. =
+
 # Everyday 2009: The kitchen party
 The kitchen party =
-The bride is under the chitenge and the drums are ready. What did you bring? =
+The bride is under the cloth and the drums are ready. What did you bring? =
 In my day we brought one pot and plenty of advice. =
 A big cooking pot =
 An envelope and a dance =
@@ -749,9 +836,9 @@ Look at you go! Even the grandmothers stood up. =
 The last seat =
 One seat, one seat! Matero, town, we are going! =
 I have a long shift behind me and my feet are finished. =
-Give Chileshe the seat =
+Give the nurse the seat =
 Squeeze in together =
-Natotela. You will be late, and I will remember it. =
+Thank you. You will be late, and I will remember it. =
 Four people on three seats. That is not a crime, that is love. =
 
 # Everyday 2016: A relative calls
@@ -765,7 +852,7 @@ You came back with one roof fixed and two thumbs bruised. =
 
 # Everyday 2022: The units are finished
 The units are finished =
-The units are finished, the nshima is half cooked, and the match is starting. =
+The units are finished, supper is half cooked, and the match is starting. =
 Three emergencies in one house. =
 Buy units with the lunch money =
 Finish cooking on the brazier =

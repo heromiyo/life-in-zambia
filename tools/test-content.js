@@ -41,7 +41,7 @@ t('file names follow the rules', () => {
   assert.strictEqual(e.length, 4, e.join('\n'));
 });
 t('characters and places read', () => {
-  assert.strictEqual(LIZ.parseCharacter('name: Ba Mulenga\nlook: m3\nmade-up: yes', 'content/characters/elder.character').character.role, 'elder');
+  assert.strictEqual(LIZ.parseCharacter('name: Mr Mulenga\nlook: m3\nmade-up: yes', 'content/characters/elder.character').character.role, 'elder');
   assert.strictEqual(LIZ.parsePlaces('market: Soweto Market | spot 1\nkapiri: Kapiri | station').places.kapiri.spot, -1);
 });
 t('crowd never stands between the camera and the cast', () => {

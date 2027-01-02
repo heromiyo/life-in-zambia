@@ -7,19 +7,19 @@ time: 22:30
 crowd: 40 watching
 cast: elder, uncle, barber, you
 
-uncle (cheer): Eighty-two years old and standing on a crate to see a TV. Musonda, hold me.
-barber (laugh): Ba Bwalya, sit down! It is only penalties.
+uncle (cheer): Eighty-two years old and standing on a crate to see a TV. Somebody hold me.
+barber (laugh): Grandpa, sit down! It is only penalties.
 elder (point): Nought-nought after extra time, in Libreville. Near where the 1993 team died. [fact 1]
 @candle1993 uncle: You lit a candle for them in 1993. Tonight, they are watching with us.
-@sang1993 uncle: You sang for them in 1993. Sing again now, mwana.
+@sang1993 uncle: You sang for them in 1993. Sing again now.
 @believe107 uncle (point): You believed me about Chitalu. Believe me now: we win this.
 @proof107 uncle (laugh): You always want proof. Proof is coming, watch!
-@gaveflag1964 uncle (cheer): Look, Chileshe is waving your 1964 paper flag at the TV!
-@keptflag1964 uncle (cheer): Fetch that 1964 flag you never gave Chileshe. Tonight it flies!
+@gaveflag1964 uncle (cheer): Look, my daughter is waving your 1964 paper flag at the TV!
+@keptflag1964 uncle (cheer): Fetch that 1964 flag you never gave your little cousin. Tonight it flies!
 > crowd cheers
 elder (cheer): The last kick goes in! Zambia wins the Cup of Nations on penalties! [fact 1] [see penalty2012]
 barber (cheer): Everyone outside! The whole street!
-choose: 💃 Run outside and dance -> dance2012 | 🤗 Hug Uncle Bwalya first -> hug2012
+choose: 💃 Run outside and dance -> dance2012 | 🤗 Hug Uncle first -> hug2012
 @dance2012 barber (cheer): Tomorrow the airport. I don't care how long we wait.
-@hug2012 uncle: Natotela, mwana. I waited nineteen years for this.
+@hug2012 uncle: Thank you, young one. I waited nineteen years for this.
 elder: Tomorrow thousands will wait more than nine hours at the airport, and about 200,000 will gather at the showgrounds. [fact 2] [see home2012]

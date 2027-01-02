@@ -1,4 +1,4 @@
-# The opening. Ba Mulenga meets you at Soweto Market, eight minutes before 2027.
+# The opening. Mr Mulenga meets you at Soweto Market, eight minutes before 2027.
 chapter: opening
 title: Lusaka, 31 December 2026
 place: market
@@ -8,12 +8,12 @@ crowd: 26 celebrating
 cast: elder, neighbour, you
 
 > elder walks to you
-elder (wave): Eh! Muli shani, mwana? Ka December, the whole of Lusaka is out tonight.
-neighbour (laugh): Ba Mulenga, leave the child. Come and buy tomatoes before the year ends!
-you (shrug): Ndifye bwino, ba Mulenga. But this year was too hard. Fuel, prices, everything.
+elder (wave): Hello, young one! How are you? It is December, and the whole of Lusaka is out tonight.
+neighbour (laugh): Teacher, leave the child. Come and buy tomatoes before the year ends!
+you (shrug): I am fine, thank you. But this year was too hard. Fuel, prices, everything.
 > everyone looks at elder
-elder (point): Too hard? Kaili you are still young. Before midnight, let me show you where this street came from.
-choose: 🚶 Follow Ba Mulenga -> followed | 🍅 Buy tomatoes first -> tomatoes
-@tomatoes neighbour (cheer): Natotela! Now go, or he will keep talking until 2028.
+elder (point): Too hard? You are still young. Before midnight, let me show you where this street came from.
+choose: 🚶 Follow the old teacher -> followed | 🍅 Buy tomatoes first -> tomatoes
+@tomatoes neighbour (cheer): Thank you! Now go, or he will keep talking until 2028.
 @followed neighbour (laugh): Go, go. He has been telling that story since 1964.
 elder (wave): Come. Let me take you back to your family, long before you were born.

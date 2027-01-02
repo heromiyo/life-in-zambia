@@ -6,7 +6,7 @@
 
 [![Independence night in the game: the new flag goes up over a full stadium while people cheer and drums wait](play/history/pictures/1964-independence.jpg)](https://lifeinzambia.com)
 
-You pick who you are and which family you're born into. Then Ba Mulenga, a retired teacher on your street, walks you through the days that made the country: independence night, the first kwacha, the mealie meal queues, the vote of 1991, the national team in 2012. In each one you are an ordinary Zambian living through it. In between, everyday life goes on: rent, work, school fees and the minibus.
+You pick who you are and which family you're born into. Then Mr Mulenga, a retired teacher on your street, walks you through the days that made the country: independence night, the first kwacha, the mealie meal queues, the vote of 1991, the national team in 2012. In each one you are an ordinary Zambian living through it. In between, everyday life goes on: rent, work, school fees and the minibus.
 
 We make it for a child in Shangombo with a small phone and slow data, and for the 22 million people of Zambia.
 

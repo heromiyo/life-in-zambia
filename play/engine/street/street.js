@@ -46,7 +46,7 @@ const { OP, WHY } = ZedLife;
 // 3D: the full street. Only when the player turns it on, and only if this device can really draw it.
 const can3D = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; } };
 let FLAT = true;
-const PIC = LIZ.Pictures, LOOK_IDS = { m1: 'Denim jacket', m2: 'Hoodie', m3: 'Suit', m4: 'Football kit', m5: 'Overalls', m6: 'Grey hood', f1: 'Office wear', f2: 'Pilot', f3: 'Chitenge dress', f4: 'Nurse', v1: 'Purple top', v2: 'Brown suit' };
+const PIC = LIZ.Pictures, LOOK_IDS = { m1: 'Denim jacket', m2: 'Hoodie', m3: 'Suit', m4: 'Football kit', m5: 'Overalls', m6: 'Grey hood', f1: 'Office wear', f2: 'Pilot', f3: 'Printed dress', f4: 'Nurse', v1: 'Purple top', v2: 'Brown suit' };
 // A person in the pictures: the same shape as a 3D person, with no model to download.
 const flatPerson = id => { const o = { mesh: new THREE.Group(), id, mix: { update() {} }, now: 'idle', until: 0,
   play(n, fade, once) { o.now = { Walking_A: 'walk', Running_A: 'walk', Talk: 'talk', Working_A: 'talk', Interact: 'talk', Waving: 'wave', Cheering: 'cheer', Sit_Chair_Idle: 'sit', Sit_Floor_Idle: 'sit' }[n] || 'idle'; o.until = once ? performance.now() + 2600 : 0; } }; return o; };
@@ -84,19 +84,19 @@ const LOTS = [
 ];
 const EVENTS = [null,
   ['Rain! The sky has opened on your way.', 'Pay a taxi K30 to the door', 'Wait under a shop veranda and chat'],
-  ['Eh, the minibus is stuck in a fuel queue.', 'Sit and wait, kaili', 'Walk the rest of the way'],
-  ['Your cousin needs K200 for school fees.', 'Send K200 on mobile money', 'Say "Pepani, not this month"'],
+  ['Oh no, the minibus is stuck in a fuel queue.', 'Sit and wait', 'Walk the rest of the way'],
+  ['Your cousin needs K200 for school fees.', 'Send K200 on mobile money', 'Say "Sorry, not this month"'],
   ['A neighbour is roasting chicken with nshima.', 'Buy a plate for K40', 'Keep walking, you are on a budget'],
   ['Kitchen party invite! Bring a gift.', 'Go with a K150 gift', 'Make an excuse'],
-  ['Chipolopolo are playing tonight!', 'Watch with your boi at the spot', 'Take an extra shift (+K60)'],
+  ['Chipolopolo are playing tonight!', 'Watch with a friend at the music spot', 'Take an extra shift (+K60)'],
   ['No water in the taps today.', 'Wait for the water bowser', 'Carry buckets from the borehole'],
-  ['Awe! Your phone screen cracked.', 'Fix it at the market for K120', 'Ask your friend who repairs phones'],
+  ['Oh no! Your phone screen cracked.', 'Fix it at the market for K120', 'Ask your friend who repairs phones'],
   ['A neighbour invites you to a wedding visit.', 'Go and dance', 'Stay home'],
-  ['Mealie meal went up at the corner kantemba.', 'Buy a small bag for K60', 'Skip a meal, sorry sorry'],
+  ['Mealie meal went up at the corner shop.', 'Buy a small bag for K60', 'Skip a meal'],
   ['ZESCO cut the power tonight. Neighbours are outside by a fire.', 'Join them and tell stories', 'Try to sleep in the heat'],
   ['A friend says a scheme will double your money. Sounds too good.', 'Go to a free study session instead', 'Put K220 into the scheme'],
   ['Church needs help moving chairs.', 'Help out', 'Give K40 instead'],
-  ['Sunday braai at a friend\u2019s place.', 'Bring drinks for K30', 'Help cook and dance'],
+  ['Sunday barbecue at a friend\u2019s place.', 'Bring drinks for K30', 'Help cook and dance'],
   ['A neighbour needs help at their stall.', 'Help for K180', 'Help for free, as a friend'],
   ['Traffic jam on Cairo Road. Nothing is moving.', 'Sit it out in the minibus', 'Pay K90 for a taxi through back roads'],
   ['A relative is visiting from the village.', 'Buy them lunch for K100', 'Show them around town'],
@@ -659,7 +659,7 @@ const FIRST_GO = [() => goTo(0), () => openJobs(), () => (L.get('job') ? goTo(JO
 const firstRows = g => g.map((x, i) => x.ok ? `<div class="act job"><span>✓ ${esc(x.t)}<small>${esc(x.s)}</small></span></div>` : `<button class="act" data-f="${i}"><span>${esc(x.t)}<small>${esc(x.s)}</small></span><em>›</em></button>`).join('');
 $('s-in').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) FIRST_GO[+b.dataset.f](); });
 function firstDay() { return FIRST.map(([t, s, ok]) => ({ t, s, ok: !!ok() })); }
-function openFirstDay() { const g = firstDay(); sheet('Your first day', `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + firstRows(g)); }
+function openFirstDay() { const g = firstDay(); sheet('Your first day', `<p class="note">Mr Mulenga says: start small. One step at a time.</p>` + firstRows(g)); }
 // ---------- Today's Hustle: three missions a day and a check-in. The rules decide and pay. ----------
 const MISSIONS = [
   { i: '💼', t: 'Work one shift', s: 'At your job. No job yet? The Jobs app has some.', go: () => L.get('job') ? openTrip(JOBAT[L.get('job')] ?? 1) : openJobs() },
@@ -688,7 +688,7 @@ function openHustle(tab) {
     body = `<div class="lt-cash"><span>Respect on your street</span><b>${rs} ⭐</b><small>Fulfil wishes to earn it. Spend it on perks that last for good.</small></div><h4 class="ph-h">Today's wishes</h4>` +
       [0, 1, 2].map(k => { const w = Z.wish(d, k), x = WISHES[w], ok = wd & (1 << k); return `<div class="act hu ${ok ? 'job' : ''}"><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><em>${ok ? '✓' : '+' + Z.wishWorth(w) + ' ⭐'}</em></div>`; }).join('') +
       `<h4 class="ph-h">Perks</h4>` + PERKS.map(([i, t, d2], p) => { const own = pk & (1 << p), cost = cfg[39 + p] ?? [6, 10, 25][p]; return `<div class="act hu"><span>${i} ${esc(t)}<small>${esc(d2)}</small></span>${own ? '<em>Yours</em>' : `<button class="sm ${rs >= cost ? 'go' : ''}" data-p="${p}" ${rs >= cost ? '' : 'disabled'}>${cost} ⭐</button>`}</div>`; }).join('');
-  } else if (tab === 'first') body = `<p class="note">Ba Mulenga says: start small, mwana. One step at a time.</p>` + firstRows(g);
+  } else if (tab === 'first') body = `<p class="note">Mr Mulenga says: start small. One step at a time.</p>` + firstRows(g);
   else body = `<div class="act hu"><span>📅 Check in today<small>${h.ci ? `Day ${h.streak} in a row pays ${K(h.ciPay)}. Seven days in a row pays the most.` : 'Done. Come back tomorrow to keep your streak.'}</small></span>${h.ci ? '<button class="go sm" id="hu-ci">Claim</button>' : '<em>✓</em>'}</div>
     <p class="note">Three missions for today. Each pays ${K(h.pay)}, and all three pay ${K(h.bonus)} more. They change at midnight.</p>` +
     h.ms.map(x => `<div class="act hu"><span>${x.i} ${esc(x.t)}<small>${esc(x.s)}</small></span>${x.got ? '<em>✓</em>' : x.done ? `<button class="go sm" data-c="${x.k}">Claim ${K(h.pay)}</button>` : `<button class="sm" data-g="${x.m}">Go</button>`}</div>`).join('');
@@ -735,7 +735,7 @@ function refresh() {
   renderHere(); lightForTime();
 }
 function line(t, sub, cost, on, cls = '') { return { t, sub, cost, on, cls }; }
-// Ba Mulenga's story of the day: after midnight the story goes on, one chapter a day at Soweto Market.
+// Mr Mulenga's story of the day: after midnight the story goes on, one chapter a day at Soweto Market.
 function storyOfDay() {
   const heard = L.get('chapters') || 0, seen = store.get('liz.storyday') || {}, d = today();
   const n = STORY.chapters.findIndex((c, i) => !(heard & (1 << i)) && !(store.get(LIVED) || []).includes(c.id)); if (n < 0) return null;
@@ -745,8 +745,8 @@ function openStoryOfDay() {
   const s = storyOfDay(); if (!s) return; const c = s.c;
   const moments = c.moments.map(m => `<div class="card"><p class="evc">${esc(m.story)}</p>${src(m.fact)}</div>`).join('');
   const extras = (c.president ? presCard(c.president) : '') + (c.extra || []).map(cardHTML).join('');
-  sheet(`Ba Mulenga: ${c.year}`, `${CH_PHOTO[c.id] ? photoHTML(...CH_PHOTO[c.id]) : ''}<h3 style="margin:0">${esc(c.title)}</h3><p class="note">${esc(c.date)}</p><div class="say"><b>Ba Mulenga</b>Sit down, mwana. Let me tell you about ${esc(c.title.toLowerCase())}.</div><p class="you">${esc(c.you)}</p>${moments}${extras}`,
-    `<button class="go" id="sd-ok">Natotela, Ba Mulenga (+${K(150)})</button>`);
+  sheet(`Mr Mulenga: ${c.year}`, `${CH_PHOTO[c.id] ? photoHTML(...CH_PHOTO[c.id]) : ''}<h3 style="margin:0">${esc(c.title)}</h3><p class="note">${esc(c.date)}</p><div class="say"><b>Mr Mulenga</b>Sit down. Let me tell you about ${esc(c.title.toLowerCase())}.</div><p class="you">${esc(c.you)}</p>${moments}${extras}`,
+    `<button class="go" id="sd-ok">Thank you (+${K(150)})</button>`);
   $('sd-ok').onclick = () => { const r = act(OP.chapter, ruleNo(s.n), 0, true); store.set('liz.storyday', { d: today() }); closeSheet(); if (r > 0) toast(`+${K(r)}. Come back tomorrow for another story.`); refresh(); };
 }
 function placeActions(p) {
@@ -764,14 +764,14 @@ function placeActions(p) {
     for (let lv = 0; lv < 4; lv++) if (lv !== L.get('home')) A.push(line(`Move: ${HOMES[lv]}`, '2 weeks rent up front', K(L.rent(lv) * 2), () => act(OP.move, lv)));
   }
   if (p === 1) {
-    const sd = storyOfDay(); if (sd) A.push(line(sd.ready ? `Ba Mulenga has a story: ${sd.c.year}` : 'Ba Mulenga is resting', sd.ready ? sd.c.title : 'Come back tomorrow for the next story', sd.ready ? '+' + K(150) : '', () => sd.ready ? openStoryOfDay() : toast('Ba Mulenga says: tomorrow, mwana.'), sd.ready ? 'job' : ''));
+    const sd = storyOfDay(); if (sd) A.push(line(sd.ready ? `Mr Mulenga has a story: ${sd.c.year}` : 'Mr Mulenga is resting', sd.ready ? sd.c.title : 'Come back tomorrow for the next story', sd.ready ? '+' + K(150) : '', () => sd.ready ? openStoryOfDay() : toast('Mr Mulenga says: tomorrow, mwana.'), sd.ready ? 'job' : ''));
     A.push(line('Buy 25 kg mealie meal', '14 meals at home', K(L.price(1)), () => act(OP.buy, 1)));
     A.push(line('Plate of nshima and relish', 'Eat here', K(L.price(2)), () => act(OP.eat, 1)));
     if (!L.get('stall')) A.push(line('Rent a market stall', 'Sell and haggle with buyers', K(L.price(8)), () => act(OP.buy, 8)));
     else { A.push(line('Restock your stall (5)', `${L.get('stock')} items left`, K(L.price(7) * 5), () => act(OP.buy, 7))); A.push(line('Call a buyer', 'Haggle for a good price', '', () => { if (act(OP.buyer) >= 0) showHaggle(); })); }
     A.push(line('Buy a bicycle', 'Cheaper trips', K(L.price(4)), () => act(OP.buy, 4)));
     A.push(line('Buy a solar kit', 'Lights stay on in load shedding', K(L.price(6)), () => act(OP.buy, 6)));
-    if (!L.get('debt')) A.push(line('Kaloba loan K500', `Pay back ${K(500 + 500 * SETTINGS.values[29] / 100)}, grows daily`, '', () => act(OP.borrow, 500)));
+    if (!L.get('debt')) A.push(line('Street loan K500', `Pay back ${K(500 + 500 * SETTINGS.values[29] / 100)}, grows daily`, '', () => act(OP.borrow, 500)));
   }
   if (p === 2) A.push(line('Coach to Kitwe or Livingstone', 'Opens with the next cities', '', () => toast('Kitwe and Livingstone come in the next update')));
   if (p === 3) { const keep = Math.max(0, cash - 200); A.push(line('Save in ZedMoney', 'Keep K200 cash', K(keep), () => keep > 0 ? act(OP.deposit, keep) : toast('Nothing to save'))); }
@@ -863,21 +863,21 @@ function phoneList(title, items, note = '') {
 function openWallet() { phoneList('ZedMoney', [
     ['Withdraw K200', 'Game money only', () => act(OP.withdraw, Math.min(200, L.get('bank')))],
     ['Pay rent with ZedMoney', K(L.rent(L.get('home'))), () => { if (L.get('cash') < L.rent(L.get('home')) && L.get('bank') > 0) act(OP.withdraw, Math.min(L.get('bank'), L.rent(L.get('home')) - L.get('cash')), 0, true); act(OP.rent); }],
-    ...(L.get('debt') ? [['Repay kaloba', K(L.get('debt')), () => act(OP.repay, L.get('debt'))]] : []),
+    ...(L.get('debt') ? [['Repay the street loan', K(L.get('debt')), () => act(OP.repay, L.get('debt'))]] : []),
   ], `<div class="ph-bal"><small>ZedMoney balance</small><b>${K(L.get('bank'))}</b><small>Cash on you ${K(L.get('cash'))}${L.get('debt') ? ' · you owe ' + K(L.get('debt')) : ''}. Save at the bank and mobile money agent.</small></div>`); }
-function openFood() { phoneList('Food', [['Snack: vitumbuwa and tea', K(L.price(3)), () => act(OP.eat, 2)]], '<p class="note">For a full meal, eat nshima at home or at the music spot.</p>'); }
+function openFood() { phoneList('Food', [['Snack: fritters and tea', K(L.price(3)), () => act(OP.eat, 2)]], '<p class="note">For a full meal, eat nshima at home or at the music spot.</p>'); }
 function openFriends() { phoneList('Friends', [['Call a friend', '25 minutes', () => act(OP.chat, 0)], ['Call someone special', '25 minutes', () => act(OP.chat, 1)]], `<p class="note">Friends: ${L.get('people')}. Some jobs need friends who vouch for you.</p>`); }
 function openPhone() { phoneHome(); }
 function openPhoneOld() {
   const items = [
     ['Jobs', JOBS[L.get('job')] ? 'You work as ' + JOBS[L.get('job')].toLowerCase() : 'Find work', openJobs],
     ['Your first day', `${firstDay().filter(g => g.ok).length} of ${firstDay().length} done`, openFirstDay],
-    ['Snack: vitumbuwa and tea', K(L.price(3)), () => act(OP.eat, 2)],
+    ['Snack: fritters and tea', K(L.price(3)), () => act(OP.eat, 2)],
     ['Call a friend', '25 min', () => act(OP.chat, 0)],
     ['Call someone special', '25 min', () => act(OP.chat, 1)],
     ['Withdraw K200 from ZedMoney', 'Agent fee free in game', () => act(OP.withdraw, Math.min(200, L.get('bank')))],
     ['Pay rent with ZedMoney', K(L.rent(L.get('home'))), () => { if (L.get('cash') < L.rent(L.get('home')) && L.get('bank') > 0) act(OP.withdraw, Math.min(L.get('bank'), L.rent(L.get('home')) - L.get('cash')), 0, true); act(OP.rent); }],
-    ...(L.get('debt') ? [['Repay kaloba', K(L.get('debt')), () => act(OP.repay, L.get('debt'))]] : []),
+    ...(L.get('debt') ? [['Repay the street loan', K(L.get('debt')), () => act(OP.repay, L.get('debt'))]] : []),
     ['Wait 30 minutes', '', () => act(OP.wait, 30)],
   ];
   sheet('Phone', `<p class="note">Job: <b>${esc(JOBS[L.get('job')] || 'none yet')}</b>${L.get('job') ? ` · ${L.get('shifts')} shifts` : ''} · Home: ${HOMES[L.get('home')]} · Friends: ${L.get('people')} · Study level ${L.get('book')}</p>` + items.map((x, i) => `<button class="act" data-i="${i}"><span>${esc(x[0])}</span><em>${esc(x[1])}</em></button>`).join(''));
@@ -915,7 +915,7 @@ function openNews() {
    <p class="note">Checked ${esc(FACTS.checked || '')}.</p>`);
 }
 function openMenu() {
-  sheet('More', `<button class="act" id="m-story"><span>🕰️ Ba Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
+  sheet('More', `<button class="act" id="m-story"><span>🕰️ Mr Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
    <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${is3D() ? '3D' : 'Pictures'}</em></button>
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
    ${LIZ.Packs.menu()}
@@ -1477,7 +1477,7 @@ function unblockCam() {
   if (me) me.mesh.rotation.y = W.yaw - .55; if (elder && elder.mesh.visible) elder.mesh.rotation.y = W.yaw + .7;
 }
 function isPerson(o) { for (let p = o; p; p = p.parent) if (crowd.some(c => c.mesh === p)) return true; return false; }
-// Keep Ba Mulenga and you in the open part of the screen: above the story panel on phones, left of it on wide screens.
+// Keep Mr Mulenga and you in the open part of the screen: above the story panel on phones, left of it on wide screens.
 function storyView(on) {
   if (photoMode) return; cam.clearViewOffset(); if (!on) return;
   const w = innerWidth, h = innerHeight, st = getComputedStyle($('story'));
@@ -1572,14 +1572,14 @@ async function walkYears(route) {
 function againStory() { store.del(LIVED); store.del(EVERYDAY); walkYears(QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0)); }
 function openStory() {
   const left = yearsLeft(); if (!left.length) return againStory();
-  sheet("Ba Mulenga's story", `<button class="act" id="os-more"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'}<small>Only the ones you have not lived yet. Each one pays you K150</small></span><em>›</em></button><button class="act" id="os-again"><span>Play the story again<small>From 1961 to midnight. You come back to the same day in Lusaka</small></span><em>›</em></button>`);
+  sheet("Mr Mulenga's story", `<button class="act" id="os-more"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'}<small>Only the ones you have not lived yet. Each one pays you K150</small></span><em>›</em></button><button class="act" id="os-again"><span>Play the story again<small>From 1961 to midnight. You come back to the same day in Lusaka</small></span><em>›</em></button>`);
   $('os-more').onclick = () => { closeSheet(); walkYears(left); }; $('os-again').onclick = () => { closeSheet(); againStory(); };
 }
 function askWish() {
   store.del(ONB); // the story is complete: Continue now opens daily life, never the story again
   const left = yearsLeft(), road = lifePath();
   setUI({ storyPanel: true }); $('st-title').textContent = 'Happy New Year 2027!'; $('st-when').textContent = '00:00';
-  $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>That is the whole story, mwana. You made it to 2027! Now live your own life in Lusaka.</div><div id="st-share" hidden></div>
+  $('st-in').innerHTML = `<div class="say"><b>Mr Mulenga</b>That is the whole story. You made it to 2027! Now live your own life in Lusaka.</div><div id="st-share" hidden></div>
    <label class="lbl" for="wish">What do you want for Zambia in 2027? (It stays on this phone and goes only on your picture)</label><input id="wish" maxlength="60" placeholder="Jobs for the youth">
    <button class="act" id="st-pic"><span>📷 Make my picture<small>Your street in 1964 and 2027, to share</small></span><em>›</em></button>${road.length ? `<div class="src road"><p><b>What you chose on the way</b></p>${road.map(([y, t]) => `<p><b>${y}</b> ${esc(t)}</p>`).join('')}</div>` : ''}`
    + (left.length ? `<button class="act" id="st-all"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'} of the story<small>Only the ones you have not lived yet</small></span><em>›</em></button>` : '')

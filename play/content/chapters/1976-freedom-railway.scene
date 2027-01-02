@@ -16,9 +16,9 @@ friend (shrug): This July. Some say the fourteenth, some are not sure of the day
 @teacher1966 friend (point): A teacher? Then teach your pupils this number: 1,860 kilometres. [fact 1]
 > uncle walks to friend
 uncle (cheer): Forget trains. Two years ago Zambia drew two-all with Zaire after extra time in the Cairo final! [fact 6]
-friend: And lost the replay two-nil. Tell the whole story, Bwalya. [fact 6]
+friend: And lost the replay two-nil. Tell the whole story. [fact 6]
 uncle (point): Fine. But in 1972 Chitalu scored 107 goals in one year. I counted them! [fact 7]
-friend (laugh): You counted? With which fingers, Bwalya? FIFA never officially recognised it. [fact 7]
+friend (laugh): You counted? With which fingers? FIFA never officially recognised it. [fact 7]
 choose: ⚽ Believe Uncle: 107 goals -> believe107 | 🔎 Ask Uncle for proof -> proof107
 @believe107 uncle (cheer): Finally, somebody in this family with faith!
-@proof107 uncle (shrug): Proof, proof. You sound like Ba Phiri. One day you will see.
+@proof107 uncle (shrug): Proof, proof. You sound like our friend here. One day you will see.

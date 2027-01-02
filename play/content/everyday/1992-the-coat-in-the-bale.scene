@@ -6,7 +6,7 @@ time: 07:40
 crowd: 14 gathering
 cast: neighbour, cousin, you
 
-neighbour (wave): New bale of salaula! Come early, dig deep, and do not fight.
+neighbour (wave): New bale of second-hand clothes! Come early, dig deep, and do not fight.
 cousin (laugh): I found a winter coat made for snow. In Lusaka!
 choose: 🧥 Buy the coat and sew it smaller -> coat92 | 👕 Buy school shirts for the children -> shirts92
 @coat92 cousin (cheer): Now you look like a visiting professor.

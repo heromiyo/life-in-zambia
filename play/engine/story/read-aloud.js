@@ -7,11 +7,11 @@
 // and the story goes on. Nothing is ever sent.
 (function () {
 'use strict';
-const LIZ = window.LIZ = window.LIZ || {}, KEY = 'liz.read.v1', VOICE = 'assets/voice/2/', KEPT = 'liz-voice-2'; // recorded again? raise both numbers, so phones fetch the new ones
+const LIZ = window.LIZ = window.LIZ || {}, KEY = 'liz.read.v1', VOICE = 'assets/voice/3/', KEPT = 'liz-voice-3'; // recorded again? raise both numbers, so phones fetch the new ones
 
-// The name of a line's recording, from who says it and the words. Change a word and the old recording is never used.
-function key(who, text) {
-  let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of `${who}|${String(text).replace(/\s+/g, ' ').trim()}`) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+// The name of a line's recording, from its words. Change a word and the old recording is never used.
+function key(text) {
+  let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of String(text).replace(/\s+/g, ' ').trim()) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0');
 }
@@ -91,20 +91,19 @@ let queue = [], running = -1;
 async function go() {
   const mine = running = turn, have = await recordings(); let last = null;
   while (queue.length && mine === turn) {
-    const x = queue.shift(), k = key(x.who, x.text), recorded = have.has(k); if (x.button && !recorded) continue;
+    const x = queue.shift(), k = key(x.text), recorded = have.has(k); if (x.button && !recorded) continue;
     if (last) await rest(last.who === x.who ? 220 : 380); if (mine !== turn) return;
-    const next = queue[0] && key(queue[0].who, queue[0].text);
-    // one calm voice reads everybody, so the name comes first when somebody else speaks
-    const mineFile = recorded ? file(k) : null; if (mineFile) mineFile.catch(() => {}); // on its way while the name is read
-    const name = x.who && x.who !== 'You' && (!last || last.who !== x.who) ? key('', x.who + '.') : ''; if (recorded && have.has(name)) { try { await play(await file(name), mine); await rest(160); } catch (e) { /* the words still come */ } if (mine !== turn) return; }
+    const next = queue[0] && key(queue[0].text);
+    // one calm voice tells the whole story; the name of who speaks is on the screen and is never read aloud
+    const mineFile = recorded ? file(k) : null; if (mineFile) mineFile.catch(() => {});
     if (recorded) { try { const f = await mineFile; if (next && have.has(next)) file(next).catch(() => {}); await play(f, mine); } catch (e) { /* no connection: the words are on the screen, and the story goes on */ } }
-    else if (answer() === '1') { if (x.who && x.who !== 'You' && (!last || last.who !== x.who)) await speak(x.who, mine); await speak(x.text, mine); }
+    else if (answer() === '1') await speak(x.text, mine);
     last = x;
   }
   if (running === mine) running = -1;
 }
 // The story tells which lines come next, so they are on the phone before the player taps Next.
-LIZ.ReadAloud.ahead = async next => { if (!on || !unlocked) return; const have = await recordings(); for (const x of next) for (const k of [key('', x.who + '.'), key(x.who, x.text)]) { if (!on) return; if (have.has(k)) await file(k).catch(() => {}); } };
+LIZ.ReadAloud.ahead = async next => { if (!on || !unlocked) return; const have = await recordings(); for (const x of next) { const k = key(x.text); if (!on) return; if (have.has(k)) await file(k).catch(() => {}); } };
 
 const soon = () => { clearTimeout(timer); timer = setTimeout(read, 180); }; // the page is drawn in a few steps; read it once, when it is whole
 const turnTo = v => { on = v; put(v); asked = true; if (ask) { ask.remove(); ask = null; } face(); said = ''; if (!on) return hush(); unlocked = true; wake(); read(true); };
@@ -124,7 +123,7 @@ document.addEventListener('click', e => { if (unlocked) return; unlocked = true;
 const look = new MutationObserver(() => { question(); if (!on) return; if (panel.hidden) { said = ''; return hush(); } soon(); });
 look.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); for (const id of ['st-in', 'st-foot']) look.observe(document.getElementById(id), { childList: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else { said = ''; soon(); } });
-if (self.caches) caches.delete('liz-voice-1').catch(() => {}); // the first recordings, no longer used
+if (self.caches) for (const old of ['liz-voice-1', 'liz-voice-2']) caches.delete(old).catch(() => {}); // earlier recordings, no longer used
 addEventListener('pagehide', hush);
 LIZ.ReadAloud.leave = v => { LIZ.ReadAloud.away = v; said = ''; if (v) hush(); else soon(); }; // while the player walks in a place, the page behind is quiet
 })();

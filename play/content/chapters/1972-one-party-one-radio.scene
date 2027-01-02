@@ -13,9 +13,9 @@ friend (talk): One party holds together a nation of seventy-two tribes. That is 
 cousin (shrug): But he once said one party would come through the ballot box, not by law. And in February he banned Kapwepwe's new party. [fact 8]
 friend (point): Mainza Chona's commission went round the country and gave its report in October. Now Parliament has made it law. [fact 3] [see commission1972]
 cousin: TIME reports Kapwepwe is detained without trial, and Nkumbula lost his court case against the plan. [fact 1]
-friend (laugh): You read foreign magazines too much, Mutale.
+friend (laugh): You read too many foreign magazines.
 > everyone looks at you
-choose: 👈 Agree with Ba Phiri -> phiri1972 | 👉 Agree with Mutale -> mutale1972 | 📻 Say nothing, turn up the radio -> radio1972
+choose: 👈 Agree with our friend -> phiri1972 | 👉 Agree with your cousin -> mutale1972 | 📻 Say nothing, turn up the radio -> radio1972
 @phiri1972 friend (cheer): You see? The young one understands.
 @mutale1972 cousin (cheer): Thank you! Somebody in this office reads.
 @radio1972 elder (laugh): Wise. Dozens of rock bands are playing in Lusaka and on the Copperbelt. Talk about guitars instead. [fact 5] [see rock1972]

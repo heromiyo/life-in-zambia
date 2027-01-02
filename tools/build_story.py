@@ -88,7 +88,7 @@ SPEC = {
    extra=[{'kind': 'Everyday life', 'title': 'The 1990s open up', 'facts': [fact(E4, 'The Post'), fact(E4, 'The Privatisation Act'), fact(E4, 'Shoprite opens on Cairo Road'), fact(E4, 'Salaula')]}]),
  'gabon1993': dict(moments=[
    {'do': 'Hear the news on the radio', 'story': 'The whole street stops. Nobody believes it at first.', 'fact': CRASH},
-   M('Visit the graves at the stadium', 'Ba Mulenga takes off his hat. Nobody says much.', PL, '1993 team graves'),
+   M('Visit the graves at the stadium', 'Mr Mulenga takes off his hat. Nobody says much.', PL, '1993 team graves'),
    M('Ask where the name Chipolopolo comes from', 'A boy explains it to you like you should know: copper bullets.', CH, 'Chipolopolo, the copper bullets'),
    M('Watch the rebuilt team in the 1994 final', 'Nobody expected them to get this far.', CH, 'The 1994 final'),
    M('Cheer third place in 1996', 'Not the cup, but the street celebrates anyway.', CH, 'Third place in 1996')],
@@ -100,7 +100,7 @@ SPEC = {
    extra=[{'kind': 'Everyday life', 'title': 'Phones, money and loss', 'facts': [fact(E4, 'Celtel becomes Zain, then Airtel'), fact(E4, 'The K50,000 note'), fact(E4, 'HIV prevalence'), fact(E4, "Mwanawasa's stroke and death"), fact(E4, 'The 2008 election')]}]),
  'pf2011': dict(keep=True, add=[
    M('Hear who won', 'September 2011. Green regalia everywhere on your street.', E5, 'Sata wins the 2011 election'),
-   M('Laugh at the slogan', '"Don\'t Kubeba": take the gift, keep your vote to yourself.', E5, '"Don\'t Kubeba"')],
+   M('Laugh at the slogan', '"Don\'t tell": take the gift, keep your vote to yourself.', E5, '"Don\'t Kubeba"')],
    extra=[{'kind': 'Everyday life', 'title': 'Roads, phones and money', 'facts': [fact(E5, 'Link Zambia 8000'), fact(E5, 'SIM card registration'), fact(E5, 'Mobile money and Zoona'), fact(E5, 'Eurobonds')]}]),
  'eligible2018': dict(moments=[
    M('Read the court\'s ruling on the notice board', 'The paper is long. One line gets read out loud again and again.', E5, 'Court rules Lungu eligible'),

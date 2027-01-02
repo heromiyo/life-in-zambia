@@ -30,6 +30,8 @@ Life in Zambia is a free history game for children and adults. Anyone can add a 
 
 12. **Made-up characters say so.** Every character a contributor adds is marked `made-up: yes`.
 
+13. **Plain English.** The story is in simple English, because a voice reads it aloud and most players read English. Leave out greetings and words from Zambian languages. Names that are the history itself stay, such as kwacha, Kuomboka, places and real people. Zambian languages are welcome as language packs, written by people who speak them.
+
 ## How a story is checked
 
 1. **Automatic checks**, before any person sees it: the story format (the same checker the game uses), a source for every line about history, each source link opened, a filter for hate, incitement, defamation red flags and personal data, a duplicate check against the game and the queue, and the both-sides rule for politics. A story that fails is sent back to the writer and nothing is stored. A story the checks are unsure about is held for the panel before the public sees it.

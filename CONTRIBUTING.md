@@ -59,7 +59,7 @@ A scene is a short play script in `play/content/chapters/`. Copy one that exists
 
 ```
 chapter: independence          the chapter id from play/content/history/history-chapters.json
-title: Kwacha! Independence night
+title: Independence night
 place: ground                  a place id from play/content/places/places.txt
 year: 1964
 time: 23:40
@@ -70,10 +70,11 @@ cast: elder, uncle, you        characters from play/content/characters/, and "yo
 elder (point): Look at this crowd. The stadium is full.
 elder: Princess Mary reads a message from the Queen. [fact 4]
 choose: Cheer -> cheered1964 | Keep quiet -> quiet1964
-@cheered1964 uncle (laugh): Eh, your voice is gone already!
+@cheered1964 uncle (laugh): Your voice is gone already!
 ```
 
 - **Lines:** `who (gesture): words`. Gestures: talk, wave, point, cheer, laugh, sit, idle, shrug.
+- **Plain English:** write the words in simple English, with no greetings or words from Zambian languages, and let people say "uncle" or "my friend", not a made-up name: a voice reads every line aloud. Names that are the history itself (kwacha, Kuomboka, Chipolopolo, places, real people) stay. A Zambian language comes in as a language pack.
 - **Stage directions:** `> who walks to someone`, `> who turns to someone`, `> everyone looks at someone`, `> crowd cheers`, `> who waves`, `> who sits`.
 - **Facts:** every line that states history ends with `[fact N]`, the moment number in that chapter. Say nothing the fact doesn't support. To show the event itself on the picture, add `[see name]` after it; the events are drawn in `play/engine/pictures/moments.js`.
 - **Choices:** `choose: option -> tag | option -> tag` (2 or 3). A line starting with `@tag` plays only if the player chose it, in this scene or any earlier one. Choices change the player's own life, never history.

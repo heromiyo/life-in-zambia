@@ -7,7 +7,7 @@ crowd: 4 quiet
 cast: grandmother, cousin, you
 
 cousin (shrug): One fish. One! The rest went home through the hole.
-grandmother (sit): A net is like a family, mwana. You mend it before you need it.
+grandmother (sit): A net is like a family. You mend it before you need it.
 choose: 🧵 Sit and mend it with her -> mended | 🎣 Take a line and try again -> lined
 @mended grandmother (cheer): Look at those knots! Tomorrow you fish and I sleep.
 @lined cousin (laugh): You caught a small one and a big story. We will eat both.

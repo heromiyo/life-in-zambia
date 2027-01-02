@@ -7,16 +7,16 @@ time: 23:10
 crowd: 22 gathering
 cast: elder, conductor, barber, you
 
-barber (laugh): Ba Chomba, you took the green T-shirt and the other side's chitenge. Which side are you?
-conductor (laugh): Don't Kubeba, boi! Take the gift, keep your real vote to yourself. [fact 4]
+barber (laugh): You took the green T-shirt and the other side's printed cloth. Which side are you?
+conductor (laugh): Don't tell! Take the gift, keep your real vote to yourself. [fact 4]
 > everyone looks at elder
 elder (point): Quiet, the numbers. Michael Sata of the Patriotic Front: 1,150,045 votes, about forty-two percent. [fact 1]
 barber: And President Rupiah Banda: 961,796. [fact 1] [see count2011]
 conductor (idle): Listen to the man who lost. He says, "the people of Zambia have spoken and we must all listen." [fact 2] [see oath2011]
 @voted1991 elder: You voted in 1991 too. Twenty years later, the ballot speaks again tonight.
-@home1991 barber (laugh): You stayed home in 1991? Don't Kubeba, but I hope you voted this time.
+@home1991 barber (laugh): You stayed home in 1991? I won't ask why, but I hope you voted this time.
 @drove1990 conductor (laugh): In 1990 you drove all morning with the radio shouting. Tonight, sit and listen.
 @parked1990 conductor: In 1990 you parked the bus to hear the news. Tonight the whole street has parked.
 choose: 💃 Dance with the winners -> dance2011 | 🤝 Shake hands with the losing side -> shake2011
-@dance2011 barber (cheer): Eh! Dance, dance. Tomorrow we sell airtime with no voice.
+@dance2011 barber (cheer): Dance, everybody, dance! Tomorrow we sell airtime with no voice.
 @shake2011 conductor: Good. Tomorrow we all ride the same bus.

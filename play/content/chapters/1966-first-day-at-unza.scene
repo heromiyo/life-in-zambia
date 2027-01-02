@@ -9,13 +9,13 @@ cast: elder, cousin, you
 
 elder (wave): Seventeenth of March, 1966. Today the first lectures begin, here at the Ridgeway Campus. [fact 1] [see unza1966]
 > cousin walks to you
-cousin (laugh): Iwe! You carried that tin trunk all the way from Broken Hill? What is inside, bricks?
+cousin (laugh): Hey! You carried that tin trunk all the way from Broken Hill? What is inside, bricks?
 you (shrug): Books. And Auntie's groundnuts.
-cousin: Then the groundnuts are mine. I am your cousin, kaili. Family first.
+cousin: Then the groundnuts are mine. I am your cousin, and family comes first.
 cousin (point): Soon your town gets a new name. Broken Hill becomes Kabwe, Fort Jameson becomes Chipata. [fact 3] [see towns1966]
 elder: In July, Kaunda is installed as the first Chancellor before over two thousand guests, with Nyerere as guest of honour. [fact 2]
 elder: The next day a foundation stone goes down on the Great East Road, for the permanent campus. [fact 4] [see stone1966]
-elder (point): And you, mwana, what will you study?
+elder (point): And you, what will you study?
 choose: ⚙️ Study engineering -> engineer1966 | 📚 Study to be a teacher -> teacher1966
 @engineer1966 cousin (cheer): Engineering! Then one day you build something this country needs.
 @teacher1966 cousin (laugh): A teacher, like me. We will be poor together, but respected.

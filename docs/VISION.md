@@ -11,13 +11,14 @@ A child in Shangombo, and the 22 million people of Zambia. Most of them have a s
 - **Pictures first.** Every moment is drawn on a light 2D canvas that works on any phone. 3D is for phones that can carry it.
 - **A picture on every choice**, so a child can choose before reading the words.
 - **One line at a time**, in big letters, with the source one tap away.
-- **Languages:** nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language is published until a speaker has checked it.
+- **Plain English:** the story and the choices use no greetings or words from Zambian languages, because a voice reads them aloud. What belongs to history keeps its name, like kwacha, Kuomboka and Chipolopolo. `node tools/test-read-aloud.js` checks it.
+- **Languages** come as language packs. Nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language is published until a speaker has checked it.
 - **Free.** No sign-up, nothing about the player leaves their phone, and game money only. The game counts how many phones have played and nothing else.
 
 ## The story
 
-- **Zambia's history is the spine:** the title, then Ba Mulenga, then the chapters in order, then midnight.
-- **The frame:** Soweto Market, Lusaka, 23:52 on 31 December 2026. Ba Mulenga, a made-up retired teacher, hears you say the year was hard and walks you back through the street's history. It ends at midnight with "What do you want for Zambia in 2027?" and a picture to share.
+- **Zambia's history is the spine:** the title, then Mr Mulenga, then the chapters in order, then midnight.
+- **The frame:** Soweto Market, Lusaka, 23:52 on 31 December 2026. Mr Mulenga, a made-up retired teacher, hears you say the year was hard and walks you back through the street's history. It ends at midnight with "What do you want for Zambia in 2027?" and a picture to share.
 - **The journey:** chapters from 1961 to 2026, on real dates and in real places. In each one the player is an ordinary Zambian living through it.
 - **Sources:** every historical or political claim has a link the player can tap. Only cleared facts go on screen.
 - **People:** made-up characters carry the emotion and the dialogue. Real people appear only through sourced facts, quotes and public events. They never get invented words, and they are shown only at a distance or as unnamed figures, with the text naming them.
@@ -56,7 +57,8 @@ For a child who reads slowly, or not yet, a calm computer voice reads the words 
 - **On by default, and asked once:** "Read to me" or "I'd rather read". It starts with the player's first tap and never before. Phones with Data Saver on start with reading.
 - **Small data:** a first play of ten chapters is about 1.4 MB of voice, and all 21 chapters are 3.2 MB. A phone that needs MP3 uses about 2 MB and 4.4 MB. There is one small file for each line. Only the line being read and the next three are fetched, and nothing twice. The story never waits for the voice.
 - **Words and voice always match.** A recording's name comes from its words, so a changed line is never read wrongly. Until it is recorded again, the phone's own voice reads it. Record it with `tools/voice/make-voice.py`; `node tools/voice/list-lines.js` says what is missing.
-- **Zambian names** are said the way `tools/voice/say.txt` writes them. No speaker has checked that list yet, so corrections are very welcome.
+- **It only tells the story.** It never says who speaks, because the name stands on the screen above the words. Lines call a made-up person "uncle" or "our friend", not by name.
+- **Names that are the history itself** are said the way `tools/voice/say.txt` writes them. No speaker has checked that list yet, so corrections are very welcome.
 - A machine voice never reads a Zambian language: those wait for people who speak them.
 
 ## Everything moves, and history is seen happening

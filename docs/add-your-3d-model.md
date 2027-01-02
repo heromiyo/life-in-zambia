@@ -26,17 +26,17 @@ You don't need to make any. If your person has a standard skeleton, the game tea
 
 ## 3. Drop it in
 
-**As a pack (best for sending it to us).** `node tools/new-pack.js character "Mama Chanda"` makes the folder `play/packs/mama-chanda/`. Save your file in it as `model.glb`, fill in `pack.txt`, and skip to step 4. A thing works the same way with `prop`, and is seen at `?prop=`. [The pack guide](../play/packs/README.md) has the rest.
+**As a pack (best for sending it to us).** `node tools/new-pack.js character "Mrs Chanda"` makes the folder `play/packs/mrs-chanda/`. Save your file in it as `model.glb`, fill in `pack.txt`, and skip to step 4. A thing works the same way with `prop`, and is seen at `?prop=`. [The pack guide](../play/packs/README.md) has the rest.
 
 **As part of the game itself:**
 
-1. Put the file in `play/assets/characters/contrib/`, named in lowercase words joined by hyphens: `mama-chanda.glb`.
-2. Make `play/content/characters/mama-chanda.character`:
+1. Put the file in `play/assets/characters/contrib/`, named in lowercase words joined by hyphens: `mrs-chanda.glb`.
+2. Make `play/content/characters/mrs-chanda.character`:
 
 ```
-name: Mama Chanda
-model: assets/characters/contrib/mama-chanda.glb
-picture: assets/characters/contrib/mama-chanda.webp
+name: Mrs Chanda
+model: assets/characters/contrib/mrs-chanda.glb
+picture: assets/characters/contrib/mrs-chanda.webp
 body: woman
 made-up: yes
 era: 1980-2026
@@ -51,14 +51,14 @@ The licence must let everyone use it and pass the file on: CC0, CC BY 4.0, CC BY
 
 Run a local server in `play/` (`python3 -m http.server 8000`) and open:
 
-http://localhost:8000/?character=mama-chanda
+http://localhost:8000/?character=mrs-chanda
 
 Your person appears on the street by the market and goes through standing, walking, talking, cheering and sitting. Press **Save its picture** and put the file next to your model: that is the `picture:` line. Most phones play in pictures, not 3D, so the picture is how most people will meet your person. Put the role in a scene's `cast:` line to use them in a story.
 
 ## 5. Check it
 
 ```
-node tools/check-model.js play/assets/characters/contrib/mama-chanda.glb
+node tools/check-model.js play/assets/characters/contrib/mrs-chanda.glb
 node tools/check-content.js
 ```
 

@@ -8,7 +8,7 @@ crowd: 40 gathering
 cast: elder, nurse, barber, student, you
 
 elder (idle): June 2021. Kenneth Kaunda died in Lusaka, aged ninety-seven. Twenty-one days of mourning. [fact 1] [see mourning2021]
-nurse (sit): My father Bwalya never missed him on the radio. He would have cried today.
+nurse (sit): My father never missed him on the radio. He would have cried today.
 @gaveflag1964 nurse: I brought your 1964 paper flag in my bag today. It felt right.
 @keptflag1964 nurse: Did you bring your 1964 paper flag? Today is the day for it.
 barber (talk): August. Hichilema 2,810,757 votes, Lungu 1,814,201. Turnout about seventy-one percent. [fact 2]
@@ -21,4 +21,4 @@ elder (point): Today at Heroes Stadium, Hakainde Hichilema takes the oath as Zam
 @shake2011 barber: In 2011 you shook hands with the losing side. Will you look for a hand to shake today?
 choose: 🙌 Cheer the peaceful handover -> cheer2021 | 🕊️ Stand quietly, thinking of June -> quiet2021
 @cheer2021 barber (cheer): Peaceful! Say it loud so the whole stadium hears.
-@quiet2021 nurse: Both at once, mwana. Sad in June, hopeful in August.
+@quiet2021 nurse: Both at once. Sad in June, hopeful in August.

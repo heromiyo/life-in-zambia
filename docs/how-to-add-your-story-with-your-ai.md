@@ -32,7 +32,7 @@ Start a new chat and say something like:
 
 > Use Life in Zambia. I want to add my family's story. My grandmother was at the stadium in Lusaka on independence night in 1964. Help me write it as a scene.
 
-The assistant reads the game's guide first. Then it asks you about the moment: who was there, what they saw, what they said, how it felt. Answer in your own words. You can write in English and mix in Bemba, Nyanja, Tonga, Lozi or any language your family speaks.
+The assistant reads the game's guide first. Then it asks you about the moment: who was there, what they saw, what they said, how it felt. Answer in your own words. Tell it in any language your family speaks. The scene itself is written in plain English, because a voice reads it aloud.
 
 Good to know:
 

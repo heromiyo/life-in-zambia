@@ -11,7 +11,7 @@
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = 'f16f0c09b055';
+const VERSION = '552f46e120d9';
 const CACHE = 'liz2-' + VERSION;
 const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|prop|world|webmanifest|css|mp3|webm)$/i;
 const CODE = /\.(html|js|css|webmanifest)$/i;
@@ -22,7 +22,7 @@ const SCOPE = new URL(self.registration.scope).pathname;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   let first = false; // the launch-night copies ('liz-') showed old code for one more visit: open the page again, once, on the new one
-  for (const k of await caches.keys()) if (/^liz2?-(?!voice)/.test(k) && k !== CACHE) { /* the recordings, 'liz-voice-2', stay */ if (k.startsWith('liz-')) first = true; await caches.delete(k); }
+  for (const k of await caches.keys()) if (/^liz2?-(?!voice)/.test(k) && k !== CACHE) { /* the recordings, 'liz-voice-3', stay */ if (k.startsWith('liz-')) first = true; await caches.delete(k); }
   await self.clients.claim();
   if (first) for (const c of await self.clients.matchAll({ type: 'window' })) { try { const u = new URL(c.url); if (u.hash) u.searchParams.set('again', '1'); /* with a # the same address would not load again */ c.navigate(u.href).catch(() => {}); /* never wait for it here: the page waits for this worker, and both would wait for ever */ } catch (e) {} }
 })()));

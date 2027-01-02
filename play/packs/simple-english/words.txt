@@ -10,7 +10,7 @@ Every Zambian is born into something. = Nobody picks their family.
 Roll again = Try again
 Starting money = Your money
 Your strength = What you are good at
-Ba Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight. = Ba Mulenga is at the market. The new year starts in eight minutes.
+Mr Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight. = Mr Mulenga is at the market. The new year starts in eight minutes.
 Start playing = Start
 Skip to today = Go to today
 Live it = Do it
@@ -26,17 +26,17 @@ Play it again = Again
 Start a new life = Start again
 
 # 2026, the opening
-Ba Mulenga, leave the child. Come and buy tomatoes before the year ends! = Ba Mulenga! Come and buy tomatoes!
-Ndifye bwino, ba Mulenga. But this year was too hard. Fuel, prices, everything. = I am fine, ba Mulenga. But this year was hard. Everything costs too much.
-Too hard? Kaili you are still young. Before midnight, let me show you where this street came from. = Hard? You are young. Let me show you how this street began.
-Follow Ba Mulenga = Go with Ba Mulenga
+Teacher, leave the child. Come and buy tomatoes before the year ends! = Teacher! Come and buy tomatoes!
+I am fine, thank you. But this year was too hard. Fuel, prices, everything. = I am fine. But this year was hard. Everything costs too much.
+Too hard? You are still young. Before midnight, let me show you where this street came from. = Hard? You are young. Let me show you how this street began.
+Follow the old teacher = Go with the old teacher
 Buy tomatoes first = Buy tomatoes
 Go, go. He has been telling that story since 1964. = Go. He tells that story every year.
 Come. Let me take you back to your family, long before you were born. = Come. Let us go back, before you were born.
 
 # 1961
 1961. You are sixteen, and in this house the grown-ups only talk politics after dark. = It is 1961. You are sixteen. At night, the grown-ups talk quietly.
-Close the door, mwana. Do you know why they call it cha-cha-cha? = Close the door. Do you know what cha-cha-cha is?
+Close the door, young one. Do you know why they call it cha-cha-cha? = Close the door. Do you know what cha-cha-cha is?
 The dance, uncle? = A dance, uncle?
 Tomorrow your uncle wants to walk you past it. I say you are too young. = Uncle wants to show you the house tomorrow. I say you are too young.
 Walk with Uncle to Chilenje = Go with Uncle

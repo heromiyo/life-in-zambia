@@ -12,7 +12,7 @@
 //   tone: mourning         <- only for a loss: nobody cheers or dances in this scene
 //
 //   > elder walks to you                        <- a stage direction: someone moves
-//   elder (wave): Muli shani, mwana?             <- a line: who, (gesture), words
+//   elder (wave): Good morning! How are you?     <- a line: who, (gesture), words
 //   elder: Princess Mary read the message. [fact 4]   <- [fact N] links moment N of the chapter in history-chapters.json
 //   choose: Go with uncle -> went | Stay home -> stayed   <- the player picks; the game remembers the choice for later scenes
 //   @went uncle: You came!                      <- a line that only plays if the player chose "went" (here or in an earlier scene)
@@ -74,7 +74,7 @@ function parseScene(text, file = 'scene') {
       sc.lines.push({ choose: opts, before: pending, only, at }); pending = []; return;
     }
     const m = /^([a-z][a-z0-9-]*)\s*(?:\(([a-z ]+)\))?\s*:\s*(.+)$/i.exec(t);
-    if (!m) return errors.push(`${at}: I can't read this line. Write a line as "name: words", for example "elder: Muli shani?", or a stage direction starting with ">".`);
+    if (!m) return errors.push(`${at}: I can't read this line. Write a line as "name: words", for example "elder: How are you?", or a stage direction starting with ">".`);
     const key = m[1].toLowerCase(), val = m[3].trim();
     if (!script && !m[2] && HEADER.includes(key)) {
       if (key === 'cast') sc.cast = val.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -109,13 +109,13 @@ function parseCharacter(text, file = 'character') {
   lines(text).forEach((raw, i) => {
     const t = raw.trim(); if (!t || t.startsWith('#')) return;
     const m = /^([a-z-]+)\s*:\s*(.+)$/i.exec(t);
-    if (!m) return errors.push(`${file}, line ${i + 1}: write each detail as "key: value", for example "name: Ba Mulenga".`);
+    if (!m) return errors.push(`${file}, line ${i + 1}: write each detail as "key: value", for example "name: Mr Mulenga".`);
     const k = m[1].toLowerCase(), v = m[2].trim();
     if (k === 'name') c.name = v; else if (k === 'look') c.look = v; else if (k === 'made-up') c.madeUp = /^(yes|true)$/i.test(v); else if (k === 'about') c.about = v;
     else if (['model', 'picture', 'body', 'licence', 'credit', 'era'].includes(k)) c[k] = v;
     else errors.push(`${file}, line ${i + 1}: I don't know "${k}". A character has name, look (or model), made-up, about, and for a new 3D model: picture, body, licence, credit, era.`);
   });
-  if (!c.name) errors.push(`${file}: add a name, for example "name: Ba Mulenga".`);
+  if (!c.name) errors.push(`${file}: add a name, for example "name: Mr Mulenga".`);
   if (!c.look && !c.model) errors.push(`${file}: add a look, for example "look: m3" (the looks are listed in assets/characters/looks.json), or your own 3D model with "model: assets/characters/contrib/your-file.glb".`);
   if (c.model) {
     if (!/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/.test(c.model)) errors.push(`${file}: put your model in assets/characters/contrib/ with a lowercase name joined by hyphens, for example "model: assets/characters/contrib/mama-chanda.glb".`);
@@ -227,7 +227,7 @@ function checkScene(sc, ctx = {}) {
   const tags = new Set([...(ctx.tags || []), ...sc.lines.filter(l => l.choose).flatMap(l => l.choose.map(o => o.tag))]);
   for (const l of [...sc.lines, ...sc.lines.flatMap(x => x.before), ...sc.after]) if (l.only && !tags.has(l.only)) e.push(`${l.at}: "@${l.only}" is not a choice the player can make in this scene or an earlier one. Add it to a "choose:" line.`);
   for (const l of sc.lines.filter(x => x.choose)) { if (l.choose.some(o => o.text.length > 60)) e.push(`${l.at}: keep each choice under 60 letters so it fits on a button.`); if (l.choose.length > 3) e.push(`${l.at}: give at most 3 choices, so they fit on a phone.`); }
-  if (!sc.lines.length) e.push(`${f}: the scene has no lines yet. Add at least one, for example "elder: Muli shani, mwana?"`);
+  if (!sc.lines.length) e.push(`${f}: the scene has no lines yet. Add at least one, for example "elder: Good morning! How are you?"`);
   for (const pr of sc.props) {
     const own = (ctx.props || {})[pr];
     if (!PROPS[pr] && !own) e.push(`${f}: "${pr}" is not a prop I know. Use one of: ${[...Object.keys(PROPS), ...Object.keys(ctx.props || {})].join(', ')}. To bring your own, make content/props/${pr}.prop.`);

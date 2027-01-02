@@ -8,10 +8,10 @@ crowd: 10 busy
 cast: elder, neighbour, barber, you
 
 > neighbour walks to you
-neighbour (talk): Iwe! Yesterday this bread had three zeros. Today it has none. Where did my zeros go?
-you (laugh): A thousand old kwacha is one new kwacha now, Mama Chanda. [fact 1] [see zeros2013]
+neighbour (talk): Hey! Yesterday this bread had three zeros. Today it has none. Where did my zeros go?
+you (laugh): A thousand old kwacha is one new kwacha now. [fact 1] [see zeros2013]
 neighbour (shrug): So I am poorer?
-barber (laugh): Same money, fewer zeros, Mama. Your purse just got lighter to carry.
+barber (laugh): Same money, fewer zeros. Your purse just got lighter to carry.
 neighbour: Then I will pay with my old notes. Let them suffer.
 you: That is fine. Old and new notes are both good for six months. [fact 2]
 @keptnote1968 elder: Your first kwacha from 1968 is still in your Bible? Now it has a little brother.
@@ -19,5 +19,5 @@ you: That is fine. Old and new notes are both good for six months. [fact 2]
 @cheap1986 neighbour (laugh): In 1986 you sold me tomatoes at half price. I have not forgotten.
 @packed1986 neighbour: In 1986 you closed your stall and got home safe. I still tell that story.
 choose: 💵 Count her change slowly -> slow2013 | 👛 Let her count it herself -> herself2013
-@slow2013 neighbour (cheer): Natotela. The only honest till in this whole mall.
+@slow2013 neighbour (cheer): Thank you. The only honest till in this whole mall.
 @herself2013 neighbour (laugh): Good. Trust nobody with zeros.

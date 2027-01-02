@@ -70,8 +70,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('gift dot', $('d-gift').classList.contains('dot')); click('d-gift'); await wait(50); click('s-in'); const tb = $('s-in').querySelector('[data-t="today"]'); tb.click(); await wait(50);
   console.log('hustle:', $('s-in').textContent.replace(/\s+/g, ' ').slice(0, 300)); const c0 = $('w-cash').textContent; $('hu-ci').click(); await wait(50); $('s-in').querySelector('[data-t="wish"]').click(); await wait(50); console.log('wishes:', $('s-in').textContent.replace(/\s+/g, ' ').slice(0, 260)); console.log('check-in', c0, '->', $('w-cash').textContent, '| ci again button', !!$('hu-ci'));
   if (!$('sheet').hidden) click('s-x');
-  const sd = [...$('acts').querySelectorAll('.act')].find(b => /Ba Mulenga/.test(b.textContent)); console.log('story of day action:', sd ? sd.textContent.trim().slice(0, 80) : 'not here (not at the market)');
-  if (sd) { sd.click(); await wait(50); console.log('story sheet:', $('s-title').textContent, '| sources', $('s-in').querySelectorAll('.src a').length); const c1 = $('w-cash').textContent; click('sd-ok'); await wait(50); const sd2 = [...$('acts').querySelectorAll('.act')].find(b => /Ba Mulenga/.test(b.textContent)); console.log('after story', c1, '->', $('w-cash').textContent, '|', sd2 && sd2.textContent.trim().slice(0, 60)); }
+  const sd = [...$('acts').querySelectorAll('.act')].find(b => /Mr Mulenga/.test(b.textContent)); console.log('story of day action:', sd ? sd.textContent.trim().slice(0, 80) : 'not here (not at the market)');
+  if (sd) { sd.click(); await wait(50); console.log('story sheet:', $('s-title').textContent, '| sources', $('s-in').querySelectorAll('.src a').length); const c1 = $('w-cash').textContent; click('sd-ok'); await wait(50); const sd2 = [...$('acts').querySelectorAll('.act')].find(b => /Mr Mulenga/.test(b.textContent)); console.log('after story', c1, '->', $('w-cash').textContent, '|', sd2 && sd2.textContent.trim().slice(0, 60)); }
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no errors');
   process.exit(errors.length ? 1 : 0);
 })();

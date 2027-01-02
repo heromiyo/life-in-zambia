@@ -149,22 +149,22 @@
   },
   {
    "role": "conductor",
-   "name": "Ba Chomba",
+   "name": "Mr Chomba",
    "look": "m4"
   },
   {
    "role": "cousin",
-   "name": "Mutale",
+   "name": "Cousin Mutale",
    "look": "m1"
   },
   {
    "role": "elder",
-   "name": "Ba Mulenga",
+   "name": "Mr Mulenga",
    "look": "m3"
   },
   {
    "role": "friend",
-   "name": "Ba Phiri",
+   "name": "Our friend Mr Phiri",
    "look": "v2"
   },
   {
@@ -174,7 +174,7 @@
   },
   {
    "role": "neighbour",
-   "name": "Mama Chanda",
+   "name": "Mrs Chanda",
    "look": "f3"
   },
   {

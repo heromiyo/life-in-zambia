@@ -3,7 +3,7 @@
  "facts": {
   "chachacha 1": "9ccdbb4f6955",
   "chachacha 3": "b6d1a56808a6",
-  "chachacha 2": "ae3d73f55c0c",
+  "chachacha 2": "296a38c5484e",
   "chachacha 6": "fb7975f52488",
   "independence 3": "675a819dae3f",
   "independence 2": "e58e3ba95a29",
@@ -147,8 +147,8 @@
    "2027-01-01"
   ],
   "history/2011-election/": [
-   "e7eb0a25eb6e",
-   "2027-01-01",
+   "5aa065ffbccf",
+   "2027-01-02",
    "2027-01-01"
   ],
   "history/2012-africa-cup-of-nations/": [
@@ -162,7 +162,7 @@
    "2027-01-01"
   ],
   "history/2017-kuomboka/": [
-   "df86e7bf7408",
+   "76a21fe1a658",
    "2027-01-02",
    "2027-01-02"
   ],

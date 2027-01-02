@@ -9,10 +9,10 @@ cast: elder, uncle, auntie, you
 
 elder (sit): 1961. You are sixteen, and in this house the grown-ups only talk politics after dark.
 > uncle walks to you
-uncle (talk): Close the door, mwana. Do you know why they call it cha-cha-cha?
+uncle (talk): Close the door, young one. Do you know why they call it cha-cha-cha?
 you (shrug): The dance, uncle?
 uncle (laugh): The dance! People turned it into a chant for freedom. [fact 1] [see chant1961]
-auntie (point): Bwalya, tell the child the rest. The clashes are with the security forces, not with European civilians. [fact 2]
+auntie (point): Tell the child the rest. The clashes are with the security forces, not with European civilians. [fact 2]
 uncle: There is a small house in Old Chilenje, number 394. Kaunda's family lives there, and people say the meetings happen inside. [fact 5] [see house1961]
 auntie: Tomorrow your uncle wants to walk you past it. I say you are too young.
 choose: 🚶 Walk with Uncle to Chilenje -> chilenje1961 | 🏠 Stay home with Auntie -> home1961
