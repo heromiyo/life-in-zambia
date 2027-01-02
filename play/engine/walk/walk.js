@@ -8,9 +8,11 @@ const turnTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -
 // How much a phone has to do, from the most to the least. It steps down by itself when pictures come too slowly.
 const LEVELS = [{ px: 1.5, stand: 1, near: 13, people: 190 }, { px: 1.2, stand: .85, near: 10, people: 150 }, { px: 1, stand: .7, near: 8, people: 120 }, { px: .8, stand: .5, near: 6.5, people: 90 }, { px: .65, stand: .35, near: 5, people: 64 }];
 
-function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], look = {}, ui, sound = null, sparks = null, level = 1, quality = 2, dpr = 1, seed = 1964 }) {
+function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], look = {}, ui, sound = null, sparks = null, level = 1, quality = 2, dpr = 1, seed = 1964, fine = null }) {
   const K = LIZ.WalkKit, U = K.Light(THREE), rnd = K.dice(seed), place = LIZ.WalkPlaces[world.place](THREE, K, U, { map, rnd, quality }), people = LIZ.WalkPeople(THREE, U, place.kinds), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, width / height, .12, 700);
   sc.add(place.scene); sc.add(people.group); const fire = sparks && K.Sparks(THREE, sparks); if (fire) sc.add(fire.mesh);
+  // On a strong device those near you are the detailed people (engine/three-d/fine.js); further off, and until the models are here, the simple ones.
+  Object.assign(U, { uShade: { value: .3 } }); let detail = fine ? LIZ.FinePeople(THREE, U, fine) : null, close = [], sorted = 0; if (detail) sc.add(detail.group);
   const warmAt = (x, z) => { let w = 0; for (const l of place.lamps) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 60) w += l.i * 1.15 / (1 + d * .3); } return Math.min(1.3, w); };
   const crowd = place.people.map(p => { const o = people.add(p); if (!p.warm) o.warm = warmAt(p.x, p.z); o.home = { act: o.act, yaw: o.yaw }; return o; });
 
@@ -122,6 +124,10 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
 
   // ---------- one picture ----------
   let lv = clamp(level, 0, LEVELS.length - 1), slow = 0, count = 0, quick = 0, flash = 0;
+  const NEED = ['m3', 'm1', 'v2', 'f3', 'f1', 'm5']; let n = 0; const who = p => { if (p.asKind !== p.kind) { p.asKind = p.kind; p.as = LIZ.fineWalker(p, look.id, p.nth ?? (p.nth = n++)); } return p.as; };
+  function inDetail(dt) { for (const p of close) p.fine = false; if (lv > 1) { detail.group.visible = false; detail = null; return; } const all = [...NEED, who(me).id]; for (const id of all) detail.want(id, ['idle', 'walk', 'talk', 'cheer']); if (!detail.has(all)) return;
+    if ((sorted -= dt) < 0) { sorted = .2; const [fx, , fz] = cam.dir, cx = cam.position.x, cz = cam.position.z; for (const p of people.list) p.d2 = (p.x - cx) ** 2 + (p.z - cz) ** 2 - (p.always ? 300 : 0); close = people.list.filter(p => p.show && who(p) && p.d2 < 480 && (p.always || (p.x - cx) * fx + (p.z - cz) * fz > -1.2)).sort((a, b) => a.d2 - b.d2).slice(0, lv ? 12 : 20); }
+    detail.draw(dt, t, cam, close, 40); }
   function fit() { const q = LEVELS[lv]; renderer.setPixelRatio(Math.min(dpr, q.px)); renderer.setSize(width, height, false); place.stand.show(q.stand); place.sky.px.value = Math.min(dpr, q.px); if (fire) fire.mesh.material.uniforms.px.value = Math.min(dpr, q.px); } fit();
   function tune(ms) { if (document_hidden()) return; slow += ms; if (++count < 40) return; const avg = slow / count; slow = count = 0; if (avg > 36 && lv < LEVELS.length - 1) { lv++; quick = -8; fit(); } else if (avg < 19 && lv > 0) { if (++quick > 5) { lv--; quick = -20; fit(); } } else quick = Math.min(quick, 0); }
   const document_hidden = () => typeof document !== 'undefined' && document.hidden;
@@ -133,7 +139,7 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
     const cheerGoal = mood === 'joy' ? Math.max(.55, 1 - (t - moodT - 9) * .05) : mood === 'cheer' ? .85 : mood === 'party' ? .22 : 0; U.uCheer.value += (cheerGoal - U.uCheer.value) * (1 - Math.exp(-dt * 2.4));
     if (festive && fire) { const far = Math.hypot(aim.x - at.x, aim.z - at.z) || 1, c = fire.step(dt, { big: t - moodT < 14, frameMs: 12, spread: place.spark.spread, lift: place.spark.lift, x: at.x + (aim.x - at.x) / far * 62, z: at.z + (aim.z - at.z) / far * 62 }), g = .3 + .16 * Math.sin(t * 7.3) * Math.sin(t * 3.1); U.uFlash.value.set(c[0] * g, c[1] * g, c[2] * g); if (sound && (flash -= dt) < 0) { flash = .35 + rnd() * .9; sound.cue('pop'); } }
     camera(dt); if (state === S.walk && step) { const r = route(me.x, me.z, spot().x, spot().z); mark.path(me, r, t); const p = cast[first()]; mark.over(p.x, 2.2 * p.tall + (p.kind === 'elder' ? .1 : 0), p.z, t); ui.arrow(project(p.x, 2.1, p.z), Math.hypot(p.x - me.x, p.z - me.z)); } else ui.arrow(null);
-    const q = LEVELS[lv]; people.draw(dt, t, cam, q.people); if (sound) sound.at(me, view.yaw, { drums: [15.2, 30], cheer: U.uCheer.value });
+    const q = LEVELS[lv]; if (detail) inDetail(dt); people.draw(dt, t, cam, q.people); if (sound) sound.at(me, view.yaw, { drums: [15.2, 30], cheer: U.uCheer.value });
   }
   return {
     begin, next, choose, input, view, cam, me, cast, U, place, people, trip, get state() { return state; }, get step() { return step; }, get t() { return t; }, get level() { return lv; }, get show() { return show; }, project, fit,

@@ -9,6 +9,8 @@ let game = null; try { if (parent !== self && parent.LIZ_WALK) game = parent.LIZ
 const ask = new URLSearchParams(location.search + location.hash.replace('#', '&').replace(/-/g, '&')), WORLD = { independence: '1964-independence-night' }[ask.get('m')] || '1964-independence-night';
 const PARTS = ['engine/story/story.js', 'engine/walk/people.js', 'engine/walk/kit.js', 'engine/walk/journey.js', 'engine/walk/sound.js', 'engine/walk/walk.js'];
 const leave = done => { if (W) W.stop(); if (sound) sound.stop(); if (game) return done ? game.done() : game.leave(); location.href = done ? 'index.html' : './'; };
+// The detailed people only on a device that may fetch them, and not where the game has already found them too slow (?people=detailed|simple to try).
+const DEVICE = (() => { try { return (parent !== self && parent.LIZ_DEVICE) || self.LIZ_DEVICE || {}; } catch (e) { return {}; } })(), FINE = (() => { if (ask.has('people')) return ask.get('people') === 'detailed'; if (!DEVICE.detailed || ask.has('level')) return false; try { const k = JSON.parse(localStorage.getItem('liz.fit.v1')); return !(k && (k.plain || k.level < 3)); } catch (e) { return true; } })();
 let W = null, sound = null, got = 0; const ALL = 14, tick = say => { got++; $('load-bar').style.width = Math.min(100, 6 + got / ALL * 94) + '%'; if (say) $('load-say').textContent = say; };
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { tick(); ok(); }; s.onerror = () => no(new Error('could not load ' + src)); document.head.appendChild(s); });
 const text = async f => { const r = await fetch(f); if (!r.ok) throw new Error('could not load ' + f); const t = await r.text(); tick(); return t; };
@@ -16,13 +18,13 @@ const sorry = (say, again) => { $('load').classList.remove('gone'); $('load-say'
 $('load-back').onclick = () => leave(false);
 
 // A phone that cannot draw this never downloads the rest.
-function context() { const o = { antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !ask.has('anyway') }; try { return $('view').getContext('webgl2', o) || $('view').getContext('webgl', o); } catch (e) { return null; } }
+function context() { const o = { antialias: false, alpha: false, stencil: FINE, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !ask.has('anyway') }; try { return $('view').getContext('webgl2', o) || $('view').getContext('webgl', o); } catch (e) { return null; } }
 
 async function load() {
   const gl = context(); if (!gl) return sorry('This phone plays the story in pictures, and the story is the same.');
   $('load-say').textContent = 'Lighting the lamps';
   const first = Promise.all([script('engine/three-d/mini.js').then(() => script('engine/walk/mini-walk.js')).then(() => { self.THREE = LIZ.Mini; }), script(PARTS[0]), script(PARTS[1])]); const worldText = await text(`content/worlds/${WORLD}.world`); await first; await script(PARTS[2]); tick('People are coming in');
-  const { world } = LIZ.parseWorld ? LIZ.parseWorld(worldText) : (await script(PARTS[3]), LIZ.parseWorld(worldText)); const rest = PARTS.slice(4).map(script); rest.push(script(`engine/walk/places/${world.place}.js`));
+  const { world } = LIZ.parseWorld ? LIZ.parseWorld(worldText) : (await script(PARTS[3]), LIZ.parseWorld(worldText)); const rest = PARTS.slice(4).map(script); rest.push(script(`engine/walk/places/${world.place}.js`)); if (FINE) rest.push(script('vendor/meshoptimizer/meshopt-decoder.js'), script('engine/three-d/fine.js'));
   const [sceneText, people, history, sparks, map] = await Promise.all([text(world.scene), names(), facts(), blood(), picture('assets/walk/signs.webp')]); await Promise.all(rest); tick('The drums begin');
   const scene = LIZ.parseScene(sceneText).scene, chapter = history && (history.chapters || []).find(c => c.id === scene.chapter); start(gl, world, scene, people, (chapter && chapter.moments) || [], sparks, map);
 }
@@ -34,7 +36,7 @@ const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload
 
 function start(gl, world, scene, people, moments, sparks, image) {
   const map = new THREE.Texture(image); map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.needsUpdate = true;
-  const renderer = new THREE.WebGLRenderer({ canvas: $('view'), context: gl, antialias: false }); const dev = self.LIZ_DEVICE || {}, phone = matchMedia('(pointer:coarse)').matches, level = ask.has('level') ? +ask.get('level') : dev.lowEnd ? 3 : phone ? 1 : 0;
+  const renderer = new THREE.WebGLRenderer({ canvas: $('view'), context: gl, antialias: false, stencil: FINE }); const dev = DEVICE, phone = matchMedia('(pointer:coarse)').matches, level = ask.has('level') ? +ask.get('level') : dev.lowEnd ? 3 : phone ? 1 : 0;
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, picks = game ? game.picks : read('liz.choices.v1', []), look = (game && game.look) || (read('liz.onboard.v1', {}) || {}).look || { id: 'm1' };
   const name = r => (r === 'you' ? 'You' : (people[r] || {}).name || r); let near = null, moved = false, talk = null, doneYet = false; sound = LIZ.WalkSound(read('liz.walk.sound', true));
   const pic = t => { const m = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*(.+)$/u.exec(t); return m ? `<i aria-hidden="true">${m[1]}</i><span>${esc(m[2])}</span>` : `<span>${esc(t)}</span>`; };
@@ -52,7 +54,7 @@ function start(gl, world, scene, people, moments, sparks, image) {
     finish() { doneYet = true; $('goto').hidden = true; $('words').innerHTML = '<b>Zambia, 24 October 1964</b>You were there. Stay with the dancers as long as you like, or go on with your life.'; $('foot').innerHTML = `<button id="on">${game ? 'Go on with the story' : 'Play the whole story'}</button><button id="stay" class="soft">Stay and walk around</button>`; $('on').onclick = () => leave(true); $('stay').onclick = () => { $('say').hidden = true; $('goto').innerHTML = `<span>${game ? 'Go on with the story' : 'Play the whole story'}</span>`; $('goto').hidden = false; }; $('say').hidden = false; },
     cover() { if ($('say').hidden) return { x: 0, y: 0 }; const r = $('say').getBoundingClientRect(); return wide() ? { x: innerWidth - r.left, y: 0 } : { x: 0, y: innerHeight - r.top }; },
   };
-  W = LIZ.Walk({ THREE, renderer, width: innerWidth, height: innerHeight, map, world, scene, picks, look, ui, sound, sparks, level, quality: dev.lowEnd ? 1 : 2, dpr: Math.min(2, devicePixelRatio || 1) }); self.LIZ_WALKING = W;
+  W = LIZ.Walk({ THREE, renderer, width: innerWidth, height: innerHeight, map, world, scene, picks, look, ui, sound, sparks, level, quality: dev.lowEnd ? 1 : 2, dpr: Math.min(2, devicePixelRatio || 1), fine: FINE && renderer.two && LIZ.FinePeople ? LIZ.fineFiles() : null }); self.LIZ_WALKING = W;
   $('goto').onclick = () => { if (doneYet) return leave(true); ui.moved(); W.take(); }; $('arrow').onclick = () => W.take(); $('leave').onclick = () => leave(false);
   const mute = () => { $('sound').textContent = sound.on ? '🔊' : '🔇'; $('sound').setAttribute('aria-pressed', sound.on); }; mute(); $('sound').onclick = () => { sound.set(!sound.on); mute(); try { localStorage.setItem('liz.walk.sound', sound.on); } catch (e) { /* no storage */ } };
   $('know').onclick = () => { $('sheet-in').innerHTML = `<h3>What we know</h3><ul>${world.sources.map(s => `<li>${esc(s.text)}<small>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.from)}</a>` : esc(s.from)}</small></li>`).join('')}</ul><h3>What we guessed</h3><ul>${world.guesses.map(g => `<li>${esc(g[0].toUpperCase() + g.slice(1))}</li>`).join('')}</ul><p>The people you talk to are made up. The history in their words has a source you can tap.</p>`; $('sheet').hidden = false; $('sheet-x').focus(); }; $('sheet-x').onclick = () => ($('sheet').hidden = true); $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };

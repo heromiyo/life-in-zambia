@@ -72,6 +72,7 @@ For a child who reads slowly, or not yet, a calm computer voice reads the words 
 
 - The game's own 3D (`play/engine/three-d/`) draws the same scene as the flat pictures, so a new chapter needs nothing extra. It is about 50 KB.
 - **On by default for everybody.** The flat picture shows while 3D loads. Where a device can't keep up, `fit.js` steps down to a softer picture and then to the flat one, at the same line of the story, and remembers it. Data Saver, a very slow connection and "reduce motion" start flat. The player's own choice always wins.
+- **Detailed people on strong devices.** A laptop, a desktop, a big tablet or a strong phone gets the twelve detailed characters in `play/assets/characters` (`play/engine/three-d/fine.js`, about 200 KB each). Weak phones, slow lines and Data Saver keep the simple people and never download a model. If a device turns out too slow, the detailed people go first. Before 1985 nobody wears a hood or a pilot's cap. Add `?people=detailed` or `?people=simple` to try each.
 - Add `?fit=1` to `?fit=4` to the address to hold one level. `?fit=light` is flat.
 
 ## Walk in yourself

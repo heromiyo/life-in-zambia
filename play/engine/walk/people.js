@@ -208,7 +208,7 @@ function People(THREE, uniforms, kinds, { nearAt = 13, far = 90 } = {}) {
     for (const k in meshes) meshes[k].n = 0; let shown = 0; blobs.n = 0;
     cam.getWorldDirection(view); const cx = cam.position.x, cz = cam.position.z, ease = 1 - Math.exp(-dt * 9), hl = Math.hypot(view.x, view.z) || 1, vx = view.x / hl, vz = view.z / hl, wide = Math.atan(Math.tan(cam.fov * .00873) * Math.max(1, cam.aspect)) + .12, cw = Math.cos(Math.min(1.5, wide));
     for (const p of list) {
-      if (!p.show) continue; const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+      if (!p.show) continue; if (p.fine) { blobs.put(p.x, p.y, p.z, .27 * p.tall); continue; } /* drawn in detail by engine/three-d/fine.js */ const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
       const seen = d < 2.5 || (d < far && (dx * vx + dz * vz) / d > cw); if (!seen && !p.always) continue;
       if (shown >= limit && !p.always) continue;
       // the movement: old pose melts into the new one, so nobody ever snaps

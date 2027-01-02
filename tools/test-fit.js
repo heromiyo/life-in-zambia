@@ -36,4 +36,10 @@ f = play('phone that gets hot after a minute', { cost: (l, s) => [0, 9, 13, 20, 
 f = play('a 120 Hz phone', { cost: [0, 5, 7, 10, 14], hz: 8.33 }); ok(f.level === 4, '120 Hz phone ends at full');
 f = play('the player insists on 3D on a very slow phone', { cost: [0, 120, 190, 300, 500], choice: '3d' }); ok(f.level === 1, 'stays in 3D, at the lightest');
 { const g = Fit({ env: { webgl: true }, now: 0 }); let t = 0; for (let i = 0; i < 600; i++) { t += 400; g.frame(t, 400, 400, true); } ok(g.level === 3, 'a hidden tab is never measured'); g.frame(t += 60000, 60000, 60000, false); ok(g.level === 3, 'nor the jump when it comes back'); }
+// the detailed people: only where the device says it is strong, and the first thing to go
+const strong = { webgl: true, fine: true };
+f = play('desktop with the detailed people', { cost: [0, 2, 3, 6, 12], env: strong }); ok(f.level === 4 && f.fine, 'a desktop keeps the detailed people, at full');
+f = play('a laptop that is too slow for them', { cost: [0, 9, 13, 60, 90], env: strong, secs: 20 }); ok(!f.fine && f.log.some(l => l[1] === 3 && /detailed people/.test(l[2])), 'they go first, at the same level'); ok(f.save && f.save.plain, 'and that is remembered');
+{ const k = f.save; let g = Fit({ env: strong, kept: k, now: k.at + DAY }); ok(!g.fine, 'the next day it starts without them'); g = Fit({ env: strong, kept: k, now: k.plain + 8 * DAY }); ok(g.fine, 'after a week it may try again'); g = Fit({ env: strong, kept: k, version: 9, now: k.at + 1000 }); ok(g.fine, 'and with a new version at once'); }
+f = Fit({ env: { webgl: true } }); ok(!f.fine, 'a phone that is not strong never asks for them');
 console.log(bad ? `${bad} WRONG` : 'The 3D switch ends every device where it should.'); process.exit(bad ? 1 : 0);

@@ -10,7 +10,7 @@ You pick who you are and which family you're born into. Then Mr Mulenga, a retir
 
 We make it for a child in Shangombo with a small phone and slow data, and for the 22 million people of Zambia.
 
-- **3D is on by default.** A phone that can't keep up gets the same story in flat pictures, and you can switch 3D off yourself.
+- **3D is on by default.** Laptops and strong phones get detailed people, and cheaper phones get simple ones that use little data. A phone that can't keep up gets the same story in flat pictures, and you can switch 3D off yourself.
 - **A calm voice can read it to you.** It asks once if you'd rather read. A first play of ten chapters uses about 1.4 MB for the voice, and all 21 chapters use 3.2 MB.
 
 ## What we promise
