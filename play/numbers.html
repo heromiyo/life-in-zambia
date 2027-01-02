@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Where players stop · Life in Zambia</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ink:#f3f6ef;--dim:#a9b8ad;--line:#2b3b31;--orange:#ef7d00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#0d1410;color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:18px 16px 48px}
+main{max-width:640px;margin:0 auto;display:grid;gap:18px}h1{font-size:26px;line-height:1.15;margin:0}h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:14px 0 4px}p{margin:0}
+[hidden],#say:empty{display:none!important}form{display:grid;gap:10px}input,button{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#151f19;padding:8px 14px}button{font-weight:700;cursor:pointer}form button{background:var(--orange);color:#1c0f00;border:0}
+:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}.span{display:flex;gap:8px;flex-wrap:wrap}.span button{flex:1 1 auto;min-height:44px}.span [aria-pressed=true]{border-color:var(--orange);background:#2a2113}
+#out{display:grid;gap:18px;margin-top:18px}section{background:#151f19;border:1px solid var(--line);border-radius:16px;padding:14px}.drop{border-color:var(--orange)}.drop p+ul{margin-top:8px}.drop ul+*,.drop p+p{margin-top:8px}
+.big{font-size:20px;line-height:1.35}.note{color:var(--dim);font-size:14px}.test{background:#3a2a12;border-radius:12px;padding:10px 14px;font-weight:700}
+ol,ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.bars li,summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}li b{font-variant-numeric:tabular-nums}small{color:var(--dim);font-weight:600}
+i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}u{display:block;height:100%;background:var(--orange);border-radius:4px}em{grid-column:1/-1;font-style:normal;color:#f6c36a;font-size:14px}
+summary{cursor:pointer;min-height:44px}summary::-webkit-details-marker{display:none}details[open]{background:#0d1410;border-radius:10px;padding:8px 10px}details p{font-size:14px;color:var(--dim);margin-top:8px}.row{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body><main>
+<h1>Where players stop</h1><p id="say" role="status"></p>
+<form id="ask"><label for="word">Password</label><input id="word" type="password" autocomplete="current-password" required><button>Show the numbers</button></form>
+<div id="box" hidden><div class="span" role="group" aria-label="Which days"><button data-span="1">Today</button><button data-span="7">Last 7 days</button><button data-span="0">All</button></div><div id="out"></div><div class="row"><button id="again">Fetch again</button><button id="shut">Lock on this phone</button></div></div>
+</main><script src="engine/counts/numbers.js"></script></body></html>

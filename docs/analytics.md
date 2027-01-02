@@ -1,145 +1,89 @@
-# Counting players without tracking them
+# Counting players without following them
 
-Life in Zambia promises players that nothing about them leaves the phone. This page explains the two ways the game's owner can still see roughly how many people play, and exactly what each one sends. The public count of players below is on since 2 January 2027; the two ways after it are off today. Turn them on only at launch, and update the game's privacy wording on the same day.
+The game keeps totals, and nothing that is about one person. This page lists everything that is counted, every word that is sent, and who can see it.
 
-## 0. The public count of players (on)
+| What | Who can see it | Where |
+| --- | --- | --- |
+| How many phones have played | Everybody: on the end page, and at https://lifeinzambia.com/api/players | `play/engine/counts/players.js`, `worker/index.js` |
+| Where players stall, and signs of why | Only the owner, with a password: https://lifeinzambia.com/numbers | `play/engine/counts/steps.js`, `worker/steps.js`, `play/numbers.html` |
+| Page views and page speed | Only the owner, in Cloudflare | Cloudflare Web Analytics, switched on in the owner's Cloudflare |
 
-The bottom of the end page shows how many phones have played, and since which day. Anyone can read it at https://lifeinzambia.com/api/players.
+## 1. The public count of players
+
+The bottom of the end page shows how many phones have played, and since which day.
 
 - **When:** once per phone, when somebody starts a life or goes on with one. Opening the page counts nothing.
-- **Sent:** one word, `play`, or `friend` when the player came through a shared link (`play/engine/analytics/players.js`).
-- **Kept on the server:** two totals and the day the counting began (`worker/index.js`, one Durable Object in this project). No address, no cookie, no device, no times.
+- **Sent:** one word, `play`, or `friend` when the player came through a shared link.
+- **Kept on the server:** two totals and the day the counting began (one Durable Object in this project). No address, no cookie, no device, no times.
 - **Kept on the phone:** `liz.counted.v1`, so the phone is not counted twice. A phone that cannot save is not counted.
 - **Never counted:** the workers.dev address, previews, crawlers, and browsers that a program drives.
 - **Against pushing it up:** at most 12 new players a minute from one place and 600 in all. For that minute the server remembers a scrambled form of the address in working memory, and writes it nowhere.
 - **Trouble:** no number shows, and the game goes on. The number is never estimated.
-- Cost: inside Cloudflare's free plan. Files never pass through this code.
 
-## 1. The game's own counts (play/engine/analytics/analytics.js)
+## 2. Where players stall, and why
 
-### What it counts
+### What is counted
 
-Three totals, nothing else:
+- **Steps reached**, once per phone: opened the game, finished loading, pressed Play, chose a person, got a family, chose a home, pressed Start playing, saw the first scene, each chapter begun and ended, midnight, the end, daily life, sharing, the picture, the 1964 walk, a friend's moment.
+- **Where a visit ended**, with the signs of trouble on it: still loading, loading took over 8 seconds, something broke, the picture was made lighter because the phone was slow, no tap for 30 seconds, voice turned off to read, had just pressed Back or Home, left within 10 seconds, connection lost, opened a link. If the player comes back to the page, that ending is taken back.
+- **A few kinds**, each as a total of its own: how they came (friend's link, social site, search, another site, direct), screen size in four classes, connection in five, graphics in three, voice or reading.
+- **Taps on links to real services**, by name of the link.
+- **Errors in our own files:** the file and the line, never the words of the error.
 
-| Event name | When the game should call it |
-| --- | --- |
-| `start` | A player starts a life (after the character maker) |
-| `story-finish` | A player reaches midnight at the end of the story |
-| `share` | A player shares the picture or the 2027 wish card |
+### What is never sent or kept
 
-The game calls `window.LIZ_COUNT('start')` and so on. Any other name is ignored. Each name is counted at most once per page load; the memory of that is a variable that disappears when the page closes.
+- What somebody chose in the story. A chapter is counted as begun and ended, and that is all.
+- Names, anything typed, ids, cookies, IP addresses, places, hours, the address of the page they came from.
+- Anything that joins two facts about one phone. "3 on a slow line" and "5 from Facebook" are separate totals, so nobody can tell whether they are the same people.
 
-### Wiring it (for the game's owner)
-
-1. Add `<script src="engine/analytics/analytics.js"></script>` to `play/index.html`, before the game's own scripts.
-2. Call `window.LIZ_COUNT && window.LIZ_COUNT('start')` at the three moments above. The `&&` check keeps the game working if the script is removed.
-
-### Switching it on
-
-Counts stay off until `play/settings/game-settings.json` has this key (it does not today, so nothing is sent):
+### One message, whole
 
 ```json
-"analytics": {
-  "enabled": true,
-  "endpoint": "/api/count"
-}
+{"v":1,"k":{"from":"social","size":"phone","net":"3g","look":"simple","sound":"voice"},"s":["home","ready","play"]}
 ```
 
-| Key | Type | Meaning |
-| --- | --- | --- |
-| `analytics.enabled` | true or false | Must be exactly `true` to send anything. Anything else (missing, `false`, `"true"`, `1`) means off. |
-| `analytics.endpoint` | text | Where counts go. Either a path on the game's own site, starting with a single `/` (recommended: `/api/count`), or a plain `https://` address. An address with a query (`?`), fragment (`#`), user name or password, or an `http://` address, is refused and counts stay off. |
+`s` are steps, `x` where the visit ended and its signs, `u` takes such an ending back, `p` taps, `e` errors. The server keeps only words on its own list and throws the rest of a message away. Steps close together go in one message, in the background.
 
-If the settings file cannot be read, or the key is wrong, counts stay off.
+### Who is not counted
 
-Use a path on the game's own site. The Worker's Content Security Policy allows `connect-src 'self'` only, so an address on another site would be blocked by the browser anyway, and a second site would be one more company that sees players' IP addresses.
+- Browsers that ask not to be tracked (Do Not Track or Global Privacy Control): nothing is sent at all.
+- Crawlers, and browsers that a program drives.
+- The owner's own phone, from the moment it opens the page of numbers.
+- Data Saver: one short message when the visit ends, instead of a few on the way.
+- The test addresses on workers.dev are counted apart. See them at `/numbers?test`.
 
-### Exactly what is sent when it is on
+### On the phone
 
-One POST request per event, at most three per page load, to the endpoint. The body is the event name and nothing else, for example:
+`liz.steps.v1` holds the list of steps this phone has been counted for, so that each counts once. It is not sent. A phone that cannot save is counted once per visit.
 
-```
-start
-```
+### On the server
 
-sent with `navigator.sendBeacon(endpoint, "start")`, which the browser marks `Content-Type: text/plain;charset=UTF-8`. If the browser has no `sendBeacon`, the script uses `fetch` with `credentials: 'omit'`, `referrerPolicy: 'no-referrer'` and `keepalive`.
+One line of totals a day, in a Durable Object of this project ("steps", and "steps-test" for tests). A day is deleted after 120 days. To stop made-up numbers: at most 240 messages a minute from one place, 3,000 in all, and 60,000 a day. Cost: inside Cloudflare's free plan at today's size. A whole game is about 25 messages, and the free plan takes 100,000 requests a day, so it holds for about 4,000 whole games a day. Above that counting stops for the day, and the game goes on.
 
-The script adds no id, no time, no screen size, no language, no page address and no device details to the body. It does not read or write cookies, localStorage, sessionStorage or IndexedDB, and it does not look at the clock. `node tools/test-analytics.js` proves each of these by running the real file in a pretend browser that records any attempt.
+### The page of numbers, and its password
 
-What the browser adds by itself, which the script cannot remove:
+The page is plain. The numbers behind it come only with the password in the Cloudflare secret `NUMBERS_KEY`, at least 12 characters. While it is not set, nobody can read the numbers, and the game counts all the same. To set or change it: Cloudflare, Workers & Pages, lifeinzambia, Settings, Variables and secrets, Add variable, key `NUMBERS_KEY`, the password as the value, and tick Secret. Without that tick it can be read in Cloudflare, and the next release wipes it. Never write the password into a file of this project.
 
-- The phone's IP address, because every request on the internet has one. The server must not store it (section 3).
-- Normal request headers such as the browser's User-Agent and, for `sendBeacon`, the page address in the Referer header unless the page sets a referrer policy. Recommendation: have the Worker send `Referrer-Policy: no-referrer` for game pages (it sends `strict-origin-when-cross-origin` today, which still sends the full page address to the same site), and have the count route ignore every header.
-- Cookies for the game's site, if any existed. The game sets none, so there are none to send.
+### How to read it
 
-## 2. Cloudflare Web Analytics (page counts)
+These are good for seeing where people stop, and not for exact figures: some phones are not counted, somebody can clear their browser and be counted again, and a phone that is switched off in the middle says no goodbye. Counting began when this was published; nothing from before is known.
 
-Cloudflare Web Analytics counts page views and page speed. Cloudflare describes it as "privacy-first" and says it "does not collect or use your visitors' personal data" and does not log query strings ([About](https://developers.cloudflare.com/web-analytics/about/), [FAQ](https://developers.cloudflare.com/web-analytics/faq/), read 1 January 2027). The pages read for this document do not mention cookies either way, so confirm with Cloudflare's current privacy statement before the game says "no cookies" while it is on.
+### Adding something to count
 
-### Turning it on at launch
+1. A step: add the word to `ROAD` in `steps.js` and in `worker/steps.js`, and plain words for it in `SAY` in `numbers.js`. Then call `count('reach', 'word')` in `street.js`, or `count('mark', 'word')` if the player stays where they are.
+2. A link to a real service: add the word to `TAPS` in both files and to `SAY`, and call `self.LIZ_COUNT && LIZ_COUNT('word')` on the tap.
+3. Run `node tools/test-steps.js`. It fails if the lists differ. Never add anything a player typed or chose.
 
-lifeinzambia.com is served through Cloudflare (see `server/wrangler.toml`), so the automatic setup applies ([Get started](https://developers.cloudflare.com/web-analytics/get-started/)):
+## 3. Cloudflare Web Analytics
 
-1. In the Cloudflare dashboard, open **Web Analytics**.
-2. Select **Add a site**, pick `lifeinzambia.com` from the list, and select **Done**.
-3. Automatic setup is on by default: Cloudflare adds its small script to each page as it is served. Under **Manage Site** you can instead choose **Enable, excluding visitor data in the EU**, **Enable with JS Snippet installation** (add the script yourself) or **Disable**.
-4. Update the Content Security Policy in `server/worker.js` (owned by the server maintainer), or Cloudflare's script will be blocked. Per the [FAQ](https://developers.cloudflare.com/web-analytics/faq/): add `https://static.cloudflareinsights.com` to `script-src`; with automatic setup the beacon reports to the site's own `/cdn-cgi/rum`, which `connect-src 'self'` already covers. If the script is added by hand instead, also add `cloudflareinsights.com` to `connect-src`.
-5. `play/teachers.html` carries its own stricter policy in a meta tag (`script-src 'self'`). If teachers' page views should be counted too, add the same host there.
-6. If the Worker ever sends `Cache-Control: public, no-transform` for pages, automatic setup stops working (Cloudflare's warning); it does not send that today.
-
-### Wording for players
-
-Both the title screen and the teachers' page say nothing is sent. On the day either count is switched on, change that to something true, for example: "No sign-up, no cookies. We count how many games are started and shared, as plain totals, and keep nothing about you."
-
-## 3. Receiving the counts: a Worker route (described, not built)
-
-`server/` belongs to another maintainer. This is the design for them; nothing here has been built.
-
-### Route
-
-`POST /api/count` on the existing Worker in `server/worker.js`.
-
-1. Accept only `POST`. Anything else: `405`.
-2. Read the body as text, at most 32 bytes. Trim it. It must be exactly one of `start`, `story-finish`, `share`. Otherwise answer `204` and do nothing (no error detail, so the route teaches nothing to anyone probing it).
-3. Work out today's date in UTC as `YYYY-MM-DD` on the server. The phone sends no time.
-4. Add one to that day's counter for that event (below).
-5. Answer `204 No Content` with `cache-control: no-store` and no body, and set no cookie.
-6. Do not log the request. Do not read `CF-Connecting-IP`, `X-Forwarded-For`, `User-Agent`, `Referer`, `cf.country` or any other header or `request.cf` field. Do not pass the request to Workers AI, analytics engines or any other service.
-
-### Storage (D1, the database the Worker already uses)
-
-```sql
-CREATE TABLE IF NOT EXISTS counts (
-  day TEXT NOT NULL,      -- 'YYYY-MM-DD', UTC, set by the server
-  event TEXT NOT NULL,    -- start | story-finish | share
-  n INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (day, event)
-);
-```
-
-```sql
-INSERT INTO counts (day, event, n) VALUES (?1, ?2, 1)
-ON CONFLICT (day, event) DO UPDATE SET n = n + 1;
-```
-
-The table holds one row per day per event: at most three rows a day. No IP address, no id, no time of day.
-
-### Abuse without tracking people
-
-Someone could send fake counts. Keep the defence as blunt as the data:
-
-- Cap each day's counter (for example, stop adding after a number the admin sets in the portal's settings table, such as `count_daily_cap`), so a flood cannot grow the table or the bill.
-- If rate limiting is needed, Cloudflare's rate limiting rules or the Worker's `ratelimits` binding can count per IP in memory at the edge without the Worker storing it. Do not write IPs to D1 or logs to do this.
-- Treat the numbers as rough totals, never as exact figures for sponsors or press.
-
-### Reading the counts
-
-Show them in the admin portal behind Cloudflare Access (the Worker already protects `/admin`): a table of days with the three totals, and a weekly sum. No export of anything finer, because there is nothing finer.
+Cloudflare counts page views and page speed for the site, and adds its small script to the pages by itself. Cloudflare says that it "does not collect or use your visitors' personal data" ([About](https://developers.cloudflare.com/web-analytics/about/), read 1 January 2027). The owner can switch it off in Cloudflare under Web Analytics.
 
 ## 4. Tests
 
 ```
-node tools/test-analytics.js
+node tools/test-players.js
+node tools/test-steps.js
+node tools/playtest.cjs <folder with jsdom>
 ```
 
-It checks that counts are off with the settings file as it ships, off with no file, off for every wrong `enabled` value and every unsafe endpoint; that when on, only the three allowed names are sent, as the whole body, once each, to the exact endpoint; and that the script reads no cookie, no browser storage, no clock and no browser details.
+The last one plays whole games and checks that every step is counted, once and in order, and that no message holds anything but the listed words.

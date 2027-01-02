@@ -31,6 +31,7 @@
 @font-face{font-family:'Rowdies';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/rowdies-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Rowdies';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/rowdies-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 </style>
+<link rel="stylesheet" href="engine/services/services.css">
 <style>
 :root{color-scheme:dark;--bg:#0d1410;--panel:#151f19;--panel2:#1d2a22;--ink:#f3f6ef;--dim:#a9b8ad;--line:#2b3b31;--green:#2fa34a;--orange:#ef7d00;--red:#de2010;--lilac:#f6c36a}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
@@ -136,15 +137,15 @@ body[data-screen=title] #veil p{visibility:hidden}#veil p{margin:0 0 18vh;font-w
 .vid{display:flex;gap:8px;align-items:center;font-weight:700}
 #wipe{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle,#0000 0,#000c 80%);opacity:0;transition:opacity .5s}
 
-#title{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;background:linear-gradient(0deg,#050906f2 0,#05090699 30%,#05090600 62%),linear-gradient(180deg,#050906cc 0,#05090600 22%);animation:fadein 1.2s ease-out both}
+#title{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;background:linear-gradient(0deg,#050906f2 0,#05090699 30%,#05090600 62%),linear-gradient(180deg,#050906cc 0,#05090600 22%);animation:fadein .35s ease-out both}
 .tbar{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,4vw,40px);flex-wrap:wrap}.tbar .flag{margin:0;width:70px}.brand{font:700 20px Rowdies,sans-serif;letter-spacing:1px}.tbar .tr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tbar .tr button{min-height:38px;font-size:13px;background:#ffffff14;backdrop-filter:blur(6px)}
 .cd{font-weight:800;font-size:13px;padding:9px 14px;border-radius:99px;background:#de2010;color:#fff;white-space:nowrap;box-shadow:0 0 0 0 #de201088;animation:pulse 2s infinite}
 .hero{align-self:end;display:grid;justify-items:start;gap:12px;padding:0 clamp(18px,6vw,80px) clamp(8px,2vh,20px);max-width:900px}
-.when{margin:0;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:#ffd45e;display:flex;gap:8px;align-items:center;animation:rise .9s .2s ease-out both}.when .dot{width:8px;height:8px;border-radius:50%;background:#de2010;animation:pulse 1.4s infinite}
-.tease{max-width:32em;font-weight:700;font-size:clamp(16px,2.2vw,20px);line-height:1.4;text-shadow:0 2px 8px #000;margin:0;animation:rise .9s .45s ease-out both}.tease q{color:#fff;font-style:italic}
-.big{font:400 clamp(64px,13vw,168px)/.9 Anton,Rowdies,sans-serif;text-transform:uppercase;display:flex;gap:.18em;align-items:center;margin:0;background:linear-gradient(180deg,#ffe28a,#ef7d00 65%,#c64a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px #000c);animation:rise 1s .7s ease-out both;font-variant-numeric:tabular-nums}.big .arr{font-size:.55em;-webkit-text-fill-color:#fff;color:#fff;animation:nudge 1.6s ease-in-out infinite}
-.tag{font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:13px;display:flex;gap:8px;align-items:center;animation:rise .9s .95s ease-out both}.tag i{width:9px;height:9px;border-radius:50%;background:#2fd35a}
-.play{background:#ef7d00;color:#1c0f00;border:0;border-radius:4px;padding:0 40px;min-height:58px;letter-spacing:3px;text-transform:uppercase;font-size:17px;margin-top:6px;box-shadow:0 6px 30px #ef7d0066;animation:rise .9s 1.15s ease-out both,glow 2.4s 2s ease-in-out infinite}.play:hover{background:#fff}
+.when{margin:0;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:#ffd45e;display:flex;gap:8px;align-items:center;animation:rise .45s ease-out both}.when .dot{width:8px;height:8px;border-radius:50%;background:#de2010;animation:pulse 1.4s infinite}
+.tease{max-width:32em;font-weight:700;font-size:clamp(16px,2.2vw,20px);line-height:1.4;text-shadow:0 2px 8px #000;margin:0;animation:rise .45s ease-out both}.tease q{color:#fff;font-style:italic}
+.big{font:400 clamp(64px,13vw,168px)/.9 Anton,Rowdies,sans-serif;text-transform:uppercase;display:flex;gap:.18em;align-items:center;margin:0;background:linear-gradient(180deg,#ffe28a,#ef7d00 65%,#c64a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px #000c);animation:rise .45s .05s ease-out both;font-variant-numeric:tabular-nums}.big .arr{font-size:.55em;-webkit-text-fill-color:#fff;color:#fff;animation:nudge 1.6s ease-in-out infinite}
+.what{margin:0;max-width:30em;font-weight:800;font-size:17px;line-height:1.35;text-shadow:0 2px 8px #000}
+.play{background:#ef7d00;color:#1c0f00;border:0;border-radius:4px;padding:0 40px;min-height:58px;letter-spacing:3px;text-transform:uppercase;font-size:17px;margin-top:6px;box-shadow:0 6px 30px #ef7d0066;animation:rise .45s .1s ease-out both,glow 2.4s 2s ease-in-out infinite}.play:hover{background:#fff}
 .pages{display:inline-flex;flex-wrap:wrap;gap:0 16px;margin-right:12px}.pages a{padding:8px 0;font-weight:700}
 .fine{color:var(--dim);font-size:12px;padding:10px clamp(18px,6vw,80px) calc(12px + env(safe-area-inset-bottom));text-align:left}
 #t-photo{position:absolute;right:clamp(16px,4vw,48px);bottom:84px;width:min(300px,26vw);aspect-ratio:4/3;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px #000c;border:3px solid #f3ead2;background:#0006;transform:rotate(2deg)}#t-photo img{width:100%;height:100%;object-fit:cover;display:block}#t-photo.on img{animation:kb 7s ease-out both}#t-photo span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;padding:4px 8px;background:#000a;color:#f3ead2}@keyframes kb{from{opacity:0;transform:scale(1.12)}12%{opacity:1}to{opacity:1;transform:scale(1)}}
@@ -170,7 +171,7 @@ body[data-screen=title] #veil p{visibility:hidden}#veil p{margin:0 0 18vh;font-w
 #wipe.rw{opacity:1!important;background:radial-gradient(circle,#0000 30%,#000b 85%),repeating-linear-gradient(0deg,#ffffff07 0 2px,#0000 2px 4px);animation:flick .12s steps(2) infinite}@keyframes flick{50%{filter:brightness(1.3)}}
 #story.in{animation:slide .45s ease-out both}@keyframes slide{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
 .starts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.starts button{min-height:58px;padding:0 28px;font-size:16px;font-weight:800;border-radius:4px}.starts button:not(.play){background:#ffffff14;border:1.5px solid #ffffff44;color:#fff}.savenote{color:#ffffffa8;font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.linkbtn{background:none;border:0;color:#ffd45e;text-decoration:underline;min-height:40px;padding:0 4px;font-size:12.5px;font-weight:700}
-@media(max-width:760px){.starts{width:100%}.starts button{flex:1 1 100%}.tbar .brand{display:none}.hero{gap:10px}.big{font-size:clamp(56px,18vw,96px)}.play{width:100%}}
+@media(max-width:760px){.starts{width:100%}.starts button{flex:1 1 100%}.tbar{gap:10px;flex-wrap:nowrap}.tbar .flag{width:44px;flex:0 0 auto}.tbar .brand{font-size:17px;white-space:nowrap;text-shadow:0 2px 8px #000}.hero{gap:10px}.big{font-size:clamp(56px,18vw,96px)}.play{width:100%}}
 @media(max-width:760px){#lot .wiz{grid-template-rows:minmax(0,20%) minmax(0,80%)}#lot .wiz h2{font-size:24px;margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -232,7 +233,7 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 }
 @media(min-width:1600px) and (orientation:landscape){#story{width:520px}}
 #st-in .say{font-size:19px;line-height:1.35}#st-in .say b{font-size:14px}#st-in .say .said-src{font-size:12px}#st-foot:has(.chz){flex-wrap:wrap}.starts button{animation:none!important}.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.legal summary{cursor:pointer;text-decoration:underline;padding:6px 0}.report{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted,#9aa)}.chz{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;font-size:17px}.pic{font-style:normal;font-size:34px;line-height:1;flex:0 0 auto}.picked{display:flex;align-items:center;gap:8px}.picked .pic{font-size:24px}.mo i{font-size:17px}#b-new:disabled{opacity:.75}
-@media(max-width:760px){#title .when,#title .hero .tag{display:none}#title .hero{justify-content:flex-end;padding-top:0}#title .tease{order:-1;font-size:16px;margin:0;text-shadow:0 2px 8px #000}#title #t-photo{height:31vh}#title .big{margin:0}.tbar .tr{margin-left:auto}#lot .wiz h2{text-shadow:0 2px 8px #000}}
+@media(max-width:760px){#title .when{display:none}#title .hero{justify-content:flex-end;padding-top:0}#title .tease{order:-1;font-size:16px;margin:0;text-shadow:0 2px 8px #000}#title #t-photo{height:31vh}#title .big{margin:0}.tbar .tr{margin-left:auto}#lot .wiz h2{text-shadow:0 2px 8px #000}}
 .mo i{font-style:normal}
 @keyframes slide2{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 /* title: real Lusaka photos on one half, the live street on the other; stacked top and bottom on phones */
@@ -274,8 +275,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd45e;outline-offset:2p
   <p class="when"><span class="dot"></span>Lusaka · 31 December 2026 · 23:52</p>
   <p class="tease" id="hook">An old man at the market looks at the fireworks and says: <q>You think this year was hard? Come, let me show you.</q></p>
   <h1 class="big" aria-label="Life in Zambia, 1961 to 2027"><span id="t-from">1961</span><span class="arr">→</span><span id="t-to">2027</span></h1>
-  <span class="tag"><i></i>The story of Zambia, from 1961 to today</span>
-  <div class="starts"><button id="b-cont" hidden>Continue my life</button><button class="play" id="b-new">Play now</button></div>
+  <p class="what">A free game about Zambia. Play the years, from 1961 to today.</p>
+  <div class="starts"><button id="b-cont" hidden>Continue my life</button><button class="play" id="b-new" onclick="this.dataset.early=1;this.textContent='Starting…'">Play now</button></div>
   <small class="savenote"><span id="t-save"></span> <button class="linkbtn" id="b-reset" hidden>Start fresh</button></small>
  </div>
  <aside class="join" aria-labelledby="join-h">
@@ -284,7 +285,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd45e;outline-offset:2p
   <div><a class="btn" href="add.html">Add a story or a picture</a><a class="btn code" href="https://github.com/heromiyo/life-in-zambia" target="_blank" rel="noopener noreferrer">Help with the code on GitHub</a></div>
  </aside>
  <aside id="t-photo" aria-label="Real photos of Lusaka"></aside>
- <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. We only count how many phones have played. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a></span> <span id="loadmsg">Loading the street…</span></small>
+ <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. We count totals only: how many phones play, how far they get and where the game is slow. Never your name, and never what you choose. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a></span> <span id="loadmsg">Loading the street…</span></small>
 </section>
 
 <section id="maker" class="screen" hidden>
@@ -326,6 +327,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd45e;outline-offset:2p
 <section id="story" hidden><header><nav id="st-nav" aria-label="Go back, or go somewhere else"><button id="nv-back" type="button">‹ Back</button><button id="nv-home" type="button" data-home>Home</button><button id="nv-year" type="button">Years</button></nav><b id="st-title"></b><span id="st-when"></span></header><div id="st-in"></div><footer id="st-foot"></footer></section>
 <div class="sheet" id="sheet" hidden><div><header><button id="s-back" aria-label="Back to phone" hidden>‹</button><h3 id="s-title"></h3><button id="s-x" aria-label="Close">✕</button></header><div class="in" id="s-in"></div><footer id="s-foot"></footer></div></div>
 
+<script src="engine/counts/steps.js"></script>
 <script src="engine/visual/three-lite.js"></script>
 <script>/* the big 3D library (600 KB) only for an artist looking at a model, or the older street at ?street. The game's own 3D is engine/three-d. */
 try{if(/[?&](character|prop|street)\b/.test(location.search))document.write('<script src="vendor/three/three.min.js"><\/script>')}catch(e){}</script>
@@ -340,10 +342,10 @@ try{if(/[?&](character|prop|street)\b/.test(location.search))document.write('<sc
 <script src="engine/packs/format.js"></script>
 <script src="engine/packs/loader.js"></script>
 <script src="engine/world/world.js"></script>
-<script src="engine/analytics/analytics.js"></script>
-<script src="engine/analytics/players.js"></script>
+<script src="engine/counts/players.js"></script>
 <script src="engine/graphics/graphics.js"></script>
 <script src="engine/three-d/view3d.js"></script>
+<script src="engine/services/services.js"></script>
 <script src="engine/street/street.js"></script>
 <script src="engine/pictures/moments.js" async></script>
 </body></html>

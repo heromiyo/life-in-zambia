@@ -1,6 +1,6 @@
 // Life in Zambia: the street, the screens and the controls.
 // Money and needs are decided only by the Blood rules (rules.wasm, via life.js).
-// Nothing about the player leaves the device: the save lives in this browser. The site counts how many phones have played, never whose.
+// The save lives in this browser only. The site keeps totals: how many phones play, and where they stop (engine/counts). Never whose.
 'use strict';
 {
 const $ = id => document.getElementById(id);
@@ -17,6 +17,8 @@ const store = {
   set(k, v) { mem[k] = JSON.parse(JSON.stringify(v)); try { saver.put(k, mem[k]); } catch (e) { console.warn('save failed', e); } },
   del(k) { delete mem[k]; try { saver.put(k, null); } catch (e) { console.warn('delete failed', e); } },
 };
+// Where in the game the player is, for the totals of engine/counts. Without that file (an ad blocker, say) the game plays the same.
+const count = (how, name) => { try { if (LIZ.Steps) LIZ.Steps[how](name); } catch (e) { /* counting never stops the game */ } };
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 async function openStore() {
   try {
@@ -123,12 +125,13 @@ const ui = {
   phoneOpen: false,       // the open sheet is drawn as the phone
 };
 const SCREEN_EL = { title: 'title', maker: 'maker', lot: 'lot', yin: 'yin', story: 'story', game: 'hud' };
-let shownScreen = 'title';
+let shownScreen = 'title', booted = false;
 function setUI(patch) { Object.assign(ui, patch); renderScreens(); }
 function renderScreens() {
   for (const s in SCREEN_EL) { const el = $(SCREEN_EL[s]); if (el) el.hidden = s !== ui.screen || (s === 'story' && !ui.storyPanel); }
   $('year').hidden = !ui.year;
   const sh = $('sheet'); sh.hidden = !ui.sheet; sh.classList.toggle('phone', !!ui.sheet && ui.phoneOpen); $('s-back').hidden = !ui.sheet || !ui.phoneOpen || ui.sheet === 'Phone';
+  if (booted) { const seat = { title: 'ready', maker: 'play', lot: ui.lotStep === 'family' ? 'who' : 'family', yin: 'house' }[ui.screen]; if (seat) count('at', seat); }
   document.body.dataset.screen = ui.screen; $('nv-year').hidden = !!(guest || CONTENT.trial); document.body.classList.toggle('sheet-open', !!ui.sheet);
   if (shownScreen !== ui.screen) { const was = shownScreen; shownScreen = ui.screen; if (ui.screen === 'title' && was !== 'title') { titlePhotos(); titleSpin(); } }
   syncBack();
@@ -145,7 +148,7 @@ for (const t of ['click', 'keydown']) addEventListener(t, () => { if (backing) r
 addEventListener('popstate', e => { const at = (e.state && e.state.liz) | 0, went = depth - at; depth = at; if (unwinding) { unwinding = false; return layBack(); } if (went > 0) { backing = true; touched = -1e9; /* no new entries until the player taps again: the browser would skip all of them */ try { goBack(); } finally { backing = false; } } });
 function goBack() {
   if (walkIn.on) return self.LIZ_WALK.leave();
-  if (ui.sheet) { if (L && L.get('event')) return goHome(); /* it waits there until it is answered */ if (ui.phoneOpen && ui.sheet !== 'Phone') return phoneHome(); return closeSheet(); }
+  if (ui.sheet && REAL.back()) return; if (ui.sheet) { if (L && L.get('event')) return goHome(); /* it waits there until it is answered */ if (ui.phoneOpen && ui.sheet !== 'Phone') return phoneHome(); return closeSheet(); }
   const b = { maker: 'mk-back', lot: 'lt-back', yin: 'yi-back' }[ui.screen]; if (b) return $(b).click();
   if (ui.screen === 'story') return stepBack(); if (ui.screen === 'game') return goHome(); renderScreens();
 }
@@ -181,7 +184,15 @@ let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, Math.max(2600, t.length * 60)); }
 function sheet(title, html, foot = '') { $('s-title').textContent = title; $('s-in').innerHTML = html; $('s-foot').innerHTML = foot; $('s-foot').hidden = !foot; setUI({ sheet: title }); }
 function closeSheet() { setUI({ sheet: null, phoneOpen: false }); }
-$('s-x').onclick = closeSheet; $('s-back').onclick = () => phoneHome(); $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !L?.get('event')) closeSheet(); });
+// Real homes and businesses (engine/services): the game gives them its own sheet and its own pictures, in the style this device shows.
+const REAL = LIZ.Services || { on: false, start() {}, back: () => false, near: () => 0 }; // without that file the game plays on, with no real services
+REAL.start({ sheet, body: () => $('s-in'), open: t => ui.sheet === t, count: w => { if (window.LIZ_COUNT) window.LIZ_COUNT(w); },
+  picture(c, place, sign) {
+    const w = c.width, h = c.height, g = c.getContext('2d'), o = { w, h, vw: w, vh: h, t: 2.2, place, year: 2026, hour: 15, span: 5, still: true, people: [{ look: 'f3', x: -2.4, d: .2, pose: 'talk', face: 1 }, { look: 'm1', x: -1.5, d: .5, pose: 'idle', face: -1 }] };
+    const im = VIEW && VIEW.still ? VIEW.still(o, w, h) : null; if (im) g.drawImage(im, 0, 0, w, h); else PIC.picture(g, o);
+    const x = w * .76, y = h * .2, sw = w * .3, sh = h * .34; for (const k of [-.36, .36]) PIC.kit.box(g, '#5b3a22', x + sw * k - 9, y, 18, h); PIC.kit.box(g, '#5b3a22', x - sw / 2 - 8, y - 8, sw + 16, sh + 16); PIC.kit.sign(g, sign, x, y, sw, sh, '#f3ead2', '#1c0f00'); // a painted board on two posts
+  } });
+$('s-x').onclick = closeSheet; $('s-back').onclick = () => { if (!REAL.back()) phoneHome(); }; $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !L?.get('event')) closeSheet(); });
 const hourOf = () => (L.get('min') % 1440) / 60 | 0, dayOf = () => L.get('min') / 1440 | 0;
 const timeStr = m => String((m % 1440) / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 let PHOTOS = [];
@@ -794,6 +805,7 @@ function placeActions(p) {
     const hrs = Math.max(3, Math.min(9, (30 - Math.floor(L.get('min') % 1440 / 60)) % 24)), up = (L.get('min') + hrs * 60) % 1440; A.push(line('Sleep', `${hrs} hours, until ${String(Math.floor(up / 60)).padStart(2, '0')}:${String(up % 60).padStart(2, '0')}`, '', () => { me.play('Sit_Floor_Idle'); act(OP.sleep); }));
     A.push(line('Bath and wash clothes', '25 minutes', '', () => act(OP.wash)));
     const rd = L.get('rent'); A.push(line('Pay rent for a week', rd > 6 ? `Paid for ${rd} days` : rd < 0 ? `Late by ${-rd} days` : `Due in ${rd} days`, K(L.rent(L.get('home'))), () => act(OP.rent)));
+    if (REAL.on) A.push(line('See real homes to rent', 'Real, for adults, outside the game', '↗', () => REAL.homes(), 'real'));
     for (let lv = 0; lv < 4; lv++) if (lv !== L.get('home')) A.push(line(`Move: ${HOMES[lv]}`, '2 weeks rent up front', K(L.rent(lv) * 2), () => act(OP.move, lv)));
   }
   if (p === 1) {
@@ -814,6 +826,7 @@ function placeActions(p) {
   if (p === 8) { A.push(line('Go to the service', 'Once a day', '', () => act(OP.play))); if (L.get('love') >= 100 && !L.get('married')) A.push(line('Kitchen party and wedding', 'You found the one', K(L.price(9)), () => act(OP.buy, 9))); }
   if (p === 11) A.push(line('Fly to Kitwe or Livingstone', 'Opens with the next cities', '', () => toast('Flights open in the next update')));
   if (p === 12) { A.push(line('Night out: food and music', '100 minutes', K(SETTINGS.values[31]), () => { me.play('Cheering'); act(OP.play); })); A.push(line('Plate of nshima', 'Eat here', K(L.price(2)), () => act(OP.eat, 1))); }
+  if (REAL.on) { const n = REAL.near(p, () => { if (L && ui.screen === 'game' && L.get('place') === p) renderHere(); }); if (n) A.push(line(REAL.titleAt(p), `${n} on WhatsApp, outside the game`, '↗', () => REAL.businesses(p), 'real')); } // real businesses that belong to this place (engine/services)
   return { A, open };
 }
 function renderHere() {
@@ -861,6 +874,7 @@ const APPS = [
   ['ZedMoney', '#198a00', 'M3 7h18v12H3zM3 11h18M7 15h4', () => openWallet()],
   ['Goals', '#ef7d00', 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0', () => { closeSheet(); openHustle(); }],
   ['Houses', '#8a3b2a', 'M3 11l9-7 9 7v9H3zM9 20v-6h6v6', () => openHouses()],
+  ...(!(LIZ.Services || {}).on ? [] : [['Businesses', '#c98a10', 'M4 10l1-5h14l1 5M4 10v10h16V10M4 10h16M9 20v-6h6v6', () => { setUI({ phoneOpen: true }); REAL.businesses(0); }]]),
   ['Courses', '#3a5fa0', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5', () => openCourses()],
   ['Food', '#c0571f', 'M6 3v8a3 3 0 0 0 6 0V3M9 11v10M17 3c-2 2-2 6 0 8v10', () => openFood()],
   ['Friends', '#7a3fa0', 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6M2 20c0-4 3-6 6-6s6 2 6 6M14 14c3 0 6 2 6 6', () => openFriends()],
@@ -872,6 +886,7 @@ const APPS = [
 function openHouses() {
   setUI({ phoneOpen: true }); const mine = L.get('home');
   sheet('Houses', `<p class="note">Rent is weekly. Moving means paying two weeks up front.</p>` + HOME_CARD.map((h, i) => `<div class="act hu"><span>${h.i} ${esc(h.t)}<small>${esc(h.s)} ${K(L.rent(i))} a week.</small></span>${i === mine ? '<em>Home</em>' : `<button class="sm" data-h="${i}">Move ${K(L.rent(i) * 2)}</button>`}</div>`).join(''));
+  if (REAL.on) { $('s-in').insertAdjacentHTML('beforeend', '<button class="act real" id="hs-real"><span>See real homes to rent<small>Real, for adults, outside the game</small></span><em>↗</em></button>'); $('hs-real').onclick = () => REAL.homes(); }
   $('s-in').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { if (act(OP.move, +b.dataset.h) >= 0) { toast(`You moved: ${HOME_CARD[+b.dataset.h].t}`); closeSheet(); } });
 }
 function openCourses() {
@@ -899,7 +914,9 @@ function openWallet() { phoneList('ZedMoney', [
     ...(L.get('debt') ? [['Repay the street loan', K(L.get('debt')), () => act(OP.repay, L.get('debt'))]] : []),
   ], `<div class="ph-bal"><small>ZedMoney balance</small><b>${K(L.get('bank'))}</b><small>Cash on you ${K(L.get('cash'))}${L.get('debt') ? ' · you owe ' + K(L.get('debt')) : ''}. Save at the bank and mobile money agent.</small></div>`); }
 function openFood() { phoneList('Food', [['Snack: fritters and tea', K(L.price(3)), () => act(OP.eat, 2)]], '<p class="note">For a full meal, eat nshima at home or at the music spot.</p>'); }
-function openFriends() { phoneList('Friends', [['Call a friend', '25 minutes', () => act(OP.chat, 0)], ['Call someone special', '25 minutes', () => act(OP.chat, 1)]], `<p class="note">Friends: ${L.get('people')}. Some jobs need friends who vouch for you.</p>`); }
+function openFriends() { phoneList('Friends', [['Call a friend', '25 minutes', () => act(OP.chat, 0)], ['Call someone special', '25 minutes', () => act(OP.chat, 1)]], `<p class="note">Friends: ${L.get('people')}. Some jobs need friends who vouch for you.</p>`);
+  const pick = REAL.on && LIZ.Shares.best(CONTENT.shares, chosen()); if (!pick) return; // a real friend: one moment of this life, sent by the player from their own phone
+  $('s-in').insertAdjacentHTML('beforeend', '<button class="act real" id="fr-real"><span>Write to a real friend<small>Send them a moment of your life</small></span><em>↗</em></button>'); $('fr-real').onclick = () => { setUI({ phoneOpen: true }); shareMoment(pick.m, pick.tag); }; }
 function openPhone() { phoneHome(); }
 function openPhoneOld() {
   const items = [
@@ -954,7 +971,7 @@ function openMenu() {
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
    ${LIZ.Packs.menu()}
    <a class="act" href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><span>🤝 How the game is made<small>The open source code, and how to help with facts, pictures or code</small></span><em>›</em></a>
-   <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone. The game counts how many phones have played, once each, and keeps nothing about you.</p></div>
+   <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone. The game keeps totals only: how many phones play, how far they get and where it is slow. It never sends your name or what you choose, and if your browser asks not to be tracked, it counts nothing of how you play.</p></div>
    <div class="src"><p><b>Game money.</b> Kwacha and ZedMoney here are game money. You cannot buy them or cash them out.</p></div>
    <div class="src"><p><b>Made with.</b> Game rules written in Blood. 3D by three.js (MIT). Buildings and movements: Kenney, Quaternius and KayKit models (CC0), via mintdotgg/free-low-poly-models and KayKit Character Animations.</p></div>`);
   $('m-home').onclick = goHome;
@@ -1018,7 +1035,8 @@ function openPhoto(wish) {
      <div class="chips"><a class="act" href="https://wa.me/?text=${text}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="act" href="https://twitter.com/intent/tweet?text=${text}" target="_blank" rel="noopener noreferrer">X</a><a class="act" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://lifeinzambia.com')}" target="_blank" rel="noopener noreferrer">Facebook</a></div>
      ${src(FACTS.find(f => f.id === 'independence'))}`;
     $('s-foot').innerHTML = '<button class="go" id="p-share">Share picture</button>'; $('s-foot').hidden = false;
-    $('p-share').onclick = async () => { try { const blob = await (await fetch(url)).blob(); const file = new File([blob], 'my-lusaka-street.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: 'My Lusaka street, 1964 and today', url: 'https://lifeinzambia.com' }); else toast('Press and hold the picture to save it'); } catch { toast('Press and hold the picture to save it'); } };
+    $('s-in').querySelectorAll('.chips a').forEach(a => a.addEventListener('click', () => count('mark', 'share')));
+    $('p-share').onclick = async () => { count('mark', 'share'); try { const blob = await (await fetch(url)).blob(); const file = new File([blob], 'my-lusaka-street.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: 'My Lusaka street, 1964 and today', url: 'https://lifeinzambia.com' }); else toast('Press and hold the picture to save it'); } catch { toast('Press and hold the picture to save it'); } };
   }, 60);
 }
 
@@ -1119,9 +1137,9 @@ function claim() {
   const o = store.get(ONB); if (guest || CONTENT.trial) return; if (o && o.step === 'story') return store.set(ONB, Object.assign(o, { tab: TAB, t: Date.now() }));
   if (!o && L) { away = away || { cash: L.get('cash') }; onboard('story', { chapter: ui.chapter, past: true, route: ui.route, back: true, cash: away.cash }); }
 }
-// The public count of players (engine/analytics/players.js): one word, once per phone, when somebody starts to play.
+// The public count of players (engine/counts/players.js): one word, once per phone, when somebody starts to play.
 const playersEnv = () => ({ host: location.hostname, nav: navigator, fetch: (u, o) => fetch(u, o), store: { get: store.get, set: store.set, keeps: () => saver.kind === 'this browser' } });
-const countPlayer = friend => { LIZ.Players.add(playersEnv(), friend === true).catch(() => {}); };
+const countPlayer = friend => { try { LIZ.Players.add(playersEnv(), friend === true).catch(() => {}); } catch (e) { /* the file is not there: an ad blocker, say */ } };
 // The rules and older saves know each chapter by a number. A chapter added later keeps its own "rule" number in the rules, and
 // a life that was saved before it was added is moved along once (every: how many chapters there were when it was saved).
 const ruleNo = n => { const c = STORY.chapters[n]; return c.rule ?? n - STORY.chapters.slice(0, n).filter(x => x.rule != null).length; };
@@ -1136,7 +1154,7 @@ let startLine = -1; // the line a reload brings the player back to
 function onboard(step, extra = {}) { store.set(ONB, Object.assign({ step, look, seed, homePick, startMode: ui.startMode, every: STORY ? STORY.chapters.length : undefined, t: Date.now() }, extra)); }
 function showMaker(keep) { if (!keep) { const ids = Object.keys(AVATARS()); look = { id: ids[Math.random() * ids.length | 0], name: '' }; } setUI({ screen: 'maker' }); renderMaker(); showPreview(); if (!keep) onboard('maker'); }
 $('mk-back').onclick = () => { photoMode = false; setUI({ screen: 'title' }); };
-$('mk-next').onclick = () => { showFamily(); setUI({ screen: 'lot' }); onboard('family'); };
+$('mk-next').onclick = () => { count('reach', 'who'); showFamily(); setUI({ screen: 'lot' }); onboard('family'); };
 // The birth lottery. Every line says what it does for you in play; the numbers come from the rules themselves.
 const LOTS_Z = [
   { em: '🏘️', t: 'Compound hustler', s: 'Born in Matero. One room, a big family, and everybody knows your business.', from: 'Matero, Lusaka', skill: 'Good with people', jobs: [1, 2, 4, 11], go: 'Move into your room' },
@@ -1192,12 +1210,12 @@ function showHomes() {
 }
 function showFamily() { setUI({ lotStep: 'family' }); $('lt-h').textContent = 'Birth lottery'; $('lt-tag').textContent = 'Every Zambian is born into something.'; $('lt-step').textContent = '2 of 3'; $('lt-bar').style.width = '66%'; rollLottery(); }
 $('lt-back').onclick = () => { if (ui.lotStep === 'home') return showFamily(); setUI({ screen: 'maker' }); };
-$('lt-go').onclick = () => { if (ui.lotStep === 'family') { showHomes(); return onboard('home'); } const f = lastLot; onboard('yin');
+$('lt-go').onclick = () => { if (ui.lotStep === 'family') { count('reach', 'family'); showHomes(); return onboard('home'); } count('reach', 'house'); const f = lastLot; onboard('yin');
   $('yi-cash').textContent = kw(homeCash); $('yi-home').textContent = HOME_CARD[homePick].t; $('yi-skill').textContent = f.lot.skill || 'A car and a house';
   $('yi-name').textContent = look.name ? look.name + ', you' : 'You'; yinPhoto(); setUI({ screen: 'yin' }); };
 function yinPhoto() { const p = PHOTOS.find(x => x.id === 'cairo2010') || PHOTOS[0]; if (!p) return; $('yin').style.backgroundImage = `linear-gradient(180deg,#0b0f0dcc 0%,#0b0f0d33 35%,#0b0f0dee 72%), url("${p.file}")`; $('yi-credit').textContent = `Real Lusaka, Cairo Road · ${p.artist}, ${p.licence}`; }
 $('yi-back').onclick = () => { setUI({ screen: 'lot' }); showHomes(); };
-$('yi-go').onclick = async () => { countPlayer(); setUI({ screen: 'loading' }); L = Z.Life(); L.start(seed, SETTINGS.values); saveLog = []; if (homePick !== L.get('home')) act(OP.move, homePick, 0, true); save(); onboard(ui.startMode === 'live' ? 'done' : 'story', { chapter: -1 }); await placeMe(); if (ui.startMode === 'live') { enterGame(); toast(`Welcome to Lusaka${look.name ? ', ' + look.name : ''}. Enjoy your day!`); } else startStory(-1); };
+$('yi-go').onclick = async () => { count('reach', 'start'); countPlayer(); setUI({ screen: 'loading' }); L = Z.Life(); L.start(seed, SETTINGS.values); saveLog = []; if (homePick !== L.get('home')) act(OP.move, homePick, 0, true); save(); onboard(ui.startMode === 'live' ? 'done' : 'story', { chapter: -1 }); await placeMe(); if (ui.startMode === 'live') { enterGame(); toast(`Welcome to Lusaka${look.name ? ', ' + look.name : ''}. Enjoy your day!`); } else startStory(-1); };
 
 async function placeMe() {
   photoMode = false; cam.clearViewOffset(); if (preview) { scene.remove(preview.mesh); crowd = crowd.filter(p => p !== preview); preview = null; }
@@ -1205,6 +1223,7 @@ async function placeMe() {
   W.tx = me.mesh.position.x; W.tz = me.mesh.position.z; W.follow = true;
 }
 function enterGame() {
+  count('reach', 'life');
   road++; storyPrev = null;
   showLabels(true); W.pitch = 1; W.lift = 0; newYear.big = false;
   storyClock = null; setEra(2026); setUI({ screen: 'game', storyPanel: false, year: null });
@@ -1417,7 +1436,9 @@ async function playScene(sc, when, finish, before) { // before: what Back does a
   const fits = l => !l.only || chosen().has(l.only);
   for (const l of sc.lines.slice(0, k + 1)) if (l.choose) { const o = l.choose.find(x => chosen().has(x.tag)); if (o) shown.push({ choice: o.text }); } else if (fits(l)) shown.push(l); // what was said before the words we come back to
   const nextIndex = () => { let j = k + 1; while (j < sc.lines.length && !fits(sc.lines[j])) j++; return j; };
+  const here = guest ? 'friend' : CONTENT.trial || sc.everyday ? '' : sc.chapter === 'opening' ? 'opening' : sc.chapter ? 'c:' + sc.chapter : ''; let seen = false;
   const draw = (extra = '') => {
+    if (here && !seen) { seen = true; count('reach', here); } // its first words are on the screen
     setUI({ storyPanel: true }); $('st-title').textContent = sc.title; $('st-when').textContent = when || sc.time;
     const mo = sc.everyday && !sc.facts && moneyOf(sc.year);
     $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + (shown.length < 2 ? LIZ.Packs.note(sc) + (guest ? '<p class="note">One scene from a free game about Zambian history. Your friend was here too.</p>' : '') : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
@@ -1429,7 +1450,7 @@ async function playScene(sc, when, finish, before) { // before: what Back does a
   // The event on the picture can be seen again as often as the player likes.
   $('st-in').onclick = e => { const b = e.target.closest('[data-see]'); if (b) seeStart(b.dataset.see, true);
     if (e.target.closest('#st-walk')) walkIn(sc, () => { if (mine !== playScene.n || ui.screen !== 'story') return; k = sc.lines.length; shown.length = 0; draw(madeUp()); done(); }); };
-  const done = () => { Promise.resolve(DIRECTOR.end()).catch(() => {}); finish(); };
+  const done = () => { if (here && here !== 'opening') count('reach', guest ? 'friend-end' : 'd:' + sc.chapter); Promise.resolve(DIRECTOR.end()).catch(() => {}); finish(); };
   const next = () => {
     if (mine !== playScene.n || ui.screen !== 'story') return;
     k = nextIndex(); const l = sc.lines[k];
@@ -1459,9 +1480,9 @@ const WALKS = { independence: 'independence' }; // chapter: the name walk.html k
 const walkDoor = sc => (WALKS[sc.chapter] && !guest && VIEW && VIEW.on ? '<button class="see" id="st-walk">🚶 Walk there yourself<small>About 100 KB. Same story, same choices.</small></button>' : '');
 function walkIn(sc, end) {
   if (walkIn.on) return; const f = document.createElement('iframe'); f.title = sc.title; f.allow = 'autoplay'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0b1020'; if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(true);
-  const close = after => { if (walkIn.on !== f) return; walkIn.on = null; self.LIZ_WALK = null; f.remove(); if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(false); if (after) after(); };
+  const close = after => { if (walkIn.on !== f) return; walkIn.on = null; self.LIZ_WALK = null; f.remove(); count(after ? 'mark' : 'at', after ? 'walk-end' : 'c:' + sc.chapter); if (after) count('at', 'c:' + sc.chapter); if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(false); if (after) after(); };
   self.LIZ_WALK = { graphics: VIEW.G, picks: [...chosen()], look, history: STORY, choose: (tag, all) => choose(tag, all), done: () => close(end), leave: () => close() };
-  walkIn.on = f; f.src = `walk.html?m=${WALKS[sc.chapter]}`; document.body.appendChild(f); f.focus();
+  count('reach', 'walk'); walkIn.on = f; f.src = `walk.html?m=${WALKS[sc.chapter]}`; document.body.appendChild(f); f.focus();
 }
 // ---------- a moment for a friend ----------
 // The player reads the message first and sends it themselves, from their own WhatsApp. The game sends nothing and sees no contacts.
@@ -1470,14 +1491,14 @@ function shareLine(box, pick) {
   b.onclick = e => { e.stopPropagation(); shareMoment(pick.m, pick.tag); }; box.appendChild(b);
 }
 function shareMoment(m, tag) {
-  const text = LIZ.Shares.message(m, tag), more = typeof navigator.share === 'function';
-  sheet('Send this moment to a friend', `<div class="say" id="sh-text">${esc(m.say[tag])}<br><small>${esc(LIZ.Shares.link(m, tag))}</small></div><p class="note">You choose who gets it. The game sends nothing by itself.</p>`,
-    `<a class="go" id="sh-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>${more ? '<button id="sh-more">Another app</button>' : ''}<button id="sh-copy">Copy</button>`);
-  if (more) $('sh-more').onclick = () => navigator.share({ text }).catch(() => {}); // closing the phone's own list is not a mistake
+  const text = LIZ.Shares.message(m, tag), more = typeof navigator.share === 'function', canText = REAL.on && LIZ.Shares.isPhone(navigator.userAgent); // SMS on phones; a computer has Copy
+  sheet('Send this moment to a friend', `<div class="say" id="sh-text">${esc(m.say[tag])}<br><small>${esc(LIZ.Shares.link(m, tag))}</small></div><p class="note">You choose who gets it. The game sends nothing by itself.${canText ? ' An SMS uses your own airtime.' : ''}</p>`,
+    `<a class="go" id="sh-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>${canText ? `<a class="out soft" id="sh-sms" href="${esc(LIZ.Shares.smsLink(m, tag))}">Send by SMS</a>` : ''}${more ? '<button id="sh-more">Another app</button>' : ''}<button id="sh-copy">Copy</button>`);
+  $('sh-wa').addEventListener('click', () => count('mark', 'share')); if (canText) $('sh-sms').addEventListener('click', () => count('mark', 'share')); if (more) $('sh-more').onclick = () => { count('mark', 'share'); navigator.share({ text }).catch(() => {}); }; // closing the phone's own list is not a mistake
   $('sh-copy').onclick = async () => {
     let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { // some in-app browsers have no clipboard: the old way, then by hand
       const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { /* by hand */ } t.remove(); }
-    if (ok) { $('sh-copy').textContent = 'Copied ✓'; return; } const r = document.createRange(); r.selectNodeContents($('sh-text')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Press and hold the words to copy them');
+    if (ok) { count('mark', 'share'); $('sh-copy').textContent = 'Copied ✓'; return; } const r = document.createRange(); r.selectNodeContents($('sh-text')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Press and hold the words to copy them');
   };
 }
 // A friend opened a shared moment: they play that one scene, then go on to the whole story, or back to their own life.
@@ -1513,7 +1534,7 @@ async function startStory(n) {
     if (CONTENT.trial) { $('st-foot').innerHTML = '<button class="go" id="st-next">Play it again</button>'; $('st-next').onclick = () => startStory(-1); return; }
     $('st-foot').innerHTML = '<button class="go" id="st-next">Show me</button><button id="st-skip">Skip the story</button>';
     $('st-next').onclick = () => rewind(2026, STORY.chapters[ui.route[0]].year, () => playChapter(ui.route[0]), toOpening);
-    $('st-skip').onclick = () => storyEnd();
+    $('st-skip').onclick = () => { count('mark', 'skip'); storyEnd(); };
   });
 }
 function storyCam(px, pz, bz, o = {}) {
@@ -1621,6 +1642,7 @@ function timeline() {
   $('s-in').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeSheet(); claim(); if (b.dataset.c === 'end') return newYearEnding(); const i = +b.dataset.c; rewind(eraNow, STORY.chapters[i].year, () => playChapter(i), () => toChapter(here)); });
 }
 function newYearEnding() {
+  count('reach', 'midnight');
   const last = ui.chapter; rewind(eraNow, 2026, () => {
     const g = road; storyClock = { h: 23.98, out: false }; const at = PLACES[7].b; me.mesh.position.set(at.x - 7, 0, at.z - 6); elder.mesh.position.set(at.x - 8.5, 0, at.z - 5); storyCam(at.x - 7.5, at.z - 5.5, at.z, { zoom: 2.2, pitch: .3, lift: 3.2, turn: .2 }); newYear.big = true;
     if (!fireworks) forceFireworks();
@@ -1643,6 +1665,7 @@ function openStory() {
   $('os-more').onclick = () => { closeSheet(); walkYears(left); }; $('os-again').onclick = () => { closeSheet(); againStory(); };
 }
 function askWish() {
+  count('reach', 'end');
   store.del(ONB); // the story is complete: Continue now opens daily life, never the story again
   const left = yearsLeft(), past = lifePath(); storyPrev = () => toChapter(ui.chapter);
   setUI({ storyPanel: true }); $('st-title').textContent = 'Happy New Year 2027!'; $('st-when').textContent = '00:00';
@@ -1651,7 +1674,7 @@ function askWish() {
    <button class="act" id="st-pic"><span>📷 Make my picture<small>Your street in 1964 and 2027, to share</small></span><em>›</em></button>${past.length ? `<div class="src road"><p><b>What you chose on the way</b></p>${past.map(([y, t]) => `<p><b>${y}</b> ${esc(t)}</p>`).join('')}</div>` : ''}`
    + (left.length ? `<button class="act" id="st-all"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'} of the story<small>Only the ones you have not lived yet</small></span><em>›</em></button>` : '')
    + `<button class="act" id="st-again"><span>Play the story again</span><em>›</em></button>` + (STORY.newyear || []).map(cardHTML).join('') + '<p class="note players" id="st-players" hidden></p>';
-  LIZ.Players.line(playersEnv()).then(t => { const p = $('st-players'); if (t && p) { p.textContent = '👥 ' + t; p.hidden = false; } });
+  if (LIZ.Players) LIZ.Players.line(playersEnv()).then(t => { const p = $('st-players'); if (t && p) { p.textContent = '👥 ' + t; p.hidden = false; } });
   $('st-foot').innerHTML = `<button class="go" id="st-live">Live my own life in Lusaka</button>`;
   $('st-in').scrollTop = 0;
   if (left.length) $('st-all').onclick = () => walkYears(left);
@@ -1668,14 +1691,16 @@ async function elderToMarket() {
 function forceFireworks() { newYear.force = true; newYear(); }
 
 $('d-map').onclick = openMap; if ($('firstday')) $('firstday').onclick = () => openHustle('first'); if ($('d-gift')) $('d-gift').onclick = () => openHustle(); $('needs').onclick = () => openMe('needs'); $('needs').style.cursor = 'pointer'; $('needs').style.pointerEvents = 'auto'; if ($('gowork')) $('gowork').onclick = () => openTrip(JOBAT[L.get('job')]); $('d-phone').onclick = openPhone; $('d-news').onclick = openNews; $('d-photo').onclick = () => openPhoto(''); $('d-menu').onclick = openMenu;
-$('b-new').onclick = () => askNewLife(true);
+$('b-new').onclick = () => { if (!booted) return tooSoon('b-new'); askNewLife(true); };
+// Pressed while the game is still on its way: the press is kept, and the game starts by itself as soon as it can.
+let early = null; function tooSoon(id) { early = id; if (id === 'b-new') count('reach', 'play'); $(id).textContent = 'Starting…'; }
 // A new life replaces the old one, so it always asks first.
 function askNewLife(title) {
   const has = store.get(SAVE) || (store.get(ONB) && store.get(ONB).step !== 'done'); if (!has) return newLife();
   sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
   $('nl-no').onclick = () => { closeSheet(); if (title) resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
 }
-const newLife = () => { guest = null; ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
+const newLife = () => { count('reach', 'play'); guest = null; ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(!is3D());
 function set3D(on) { // the player's own choice always wins over the automatic one (graphics-rules/graphics.blood)
@@ -1712,14 +1737,14 @@ function titleButtons() {
   if ($('b-reset')) $('b-reset').hidden = !has && !Number.isInteger(pref.lot);
   $('t-save').textContent = saver.kind === 'none' ? 'This browser can\'t save your progress here. Your life starts over when you reload.' : `Your progress saves in ${saver.kind}.`;
 }
-$('b-cont').onclick = () => { countPlayer(); resume(); };
+$('b-cont').onclick = () => { if (!booted) return tooSoon('b-cont'); count('mark', 'continue'); countPlayer(); resume(); };
 if ($('b-reset')) $('b-reset').onclick = resetPhone;
 $('b-cont').__old = async () => {
   const s = store.get(SAVE); try { L = Z.replay(s.seed, s.settings, s.log); seed = s.seed; look = s.look && s.look.id ? s.look : { id: 'm1', name: '' }; saveLog = s.log; SETTINGS.values = s.settings; await placeMe(); enterGame(); elderToMarket(); } catch (e) { console.error(e); toast('That save could not be read. Start a new life.'); }
 };
 
 // The title's photo half: real, freely licensed photos of Lusaka through the years, crossfading with a slow pan.
-const TITLE_PHOTOS = [['chilenje394', 'Chilenje House 394'], ['tazara', 'TAZARA'], ['kaunda1970', 'President Kaunda, 1970'], ['kaunda1977', 'President Kaunda, 1977'], ['lusaka2002', 'Lusaka, 2002'], ['cairo2010', 'Cairo Road, 2010'], ['downtown', 'Lusaka today']];
+const TITLE_PHOTOS = [['tazara', 'TAZARA'], ['chilenje394', 'Chilenje House 394'], ['kaunda1970', 'President Kaunda, 1970'], ['kaunda1977', 'President Kaunda, 1977'], ['lusaka2002', 'Lusaka, 2002'], ['cairo2010', 'Cairo Road, 2010'], ['downtown', 'Lusaka today']];
 function titlePhotos() {
   const box = $('t-photo'); if (!box || !PHOTOS.length) return; const gen = titlePhotos.gen = (titlePhotos.gen || 0) + 1;
   const order = TITLE_PHOTOS.map(([id, label]) => ({ p: PHOTOS.find(x => x.id === id), label })).filter(o => o.p); let i = 0;
@@ -1781,7 +1806,7 @@ function titleCount() { const a = $('t-from'); if (!a || matchMedia('(prefers-re
 // One machine, written in Blood, settles this for every screen (engine/graphics). If it cannot run, the flat pictures do, on every phone.
 const graphicsRules = async () => { try { const r = await fetch('engine/graphics/graphics-rules.wasm'); if (!r.ok) throw new Error('status ' + r.status); let keep = null; try { keep = localStorage; } catch (e) { /* a private window */ } return await LIZ.Graphics.load(await r.arrayBuffer(), { store: keep }); } catch (e) { console.warn('[graphics]', e); return LIZ.Graphics.safe(); } };
 let graphicsNow = null;
-function openView(G) { graphicsNow = G; }
+function openView(G) { graphicsNow = G; if (LIZ.Steps) LIZ.Steps.graphics = G; }
 function startView() { // as soon as there is a canvas to draw on
   const G = graphicsNow, test = LIZ.graphicsTest(location.search), d = LIZ.Graphics.device(); VIEW = LIZ.View3D({ host: $('view'), flat: ren.domElement, veil: $('veil'), G, chip: d.chip, loadScript, looks: PIC.LOOKS, art: PIC.artOf, changed: show3D }); VIEW.webgl = d.webgl;
   G.begin({ ...d, force: test.force, people: test.people, trying: test.trying, choice: test.choice || pref.view || (pref.g3 ? '3d' : null) }); VIEW.start(); VIEWED.splice(0).forEach(fn => fn()); }
@@ -1789,7 +1814,7 @@ function startView() { // as soon as there is a canvas to draw on
 renderScreens();
 (async () => {
   const storeReady = openStore(); await storeReady;
-  $('b-new').disabled = true; $('b-new').textContent = 'Loading…';
+  { const tapped = $('b-new').dataset.early; titleButtons(); if (tapped) tooSoon($('b-cont').hidden ? 'b-new' : 'b-cont'); } // the buttons work from the first moment (tooSoon)
   // pictures unless the player asked for 3D and this device can draw it
   // looking at an artist's own model (?character= or ?prop=) needs 3D too; the player's own setting stays as it was
   const PV = new URLSearchParams(location.search), looking = PV.has('character') || PV.has('prop') || PV.has('street'); // ?street: the older 3D street to walk about in
@@ -1800,7 +1825,7 @@ renderScreens();
     if (typeof DecompressionStream === 'undefined') return got('assets/street/street-buildings.bin', 'buf');
     try {
       const r = await fetch('assets/street/street-buildings.bin.gz'); if (!r.ok) throw new Error('no packed street'); const size = +r.headers.get('content-length') || 620000; let have = 0;
-      const count = new TransformStream({ transform(c, out) { have += c.byteLength; $('b-new').textContent = `Loading ${Math.min(99, Math.round(have / size * 100))}%`; out.enqueue(c); } });
+      const count = new TransformStream({ transform(c, out) { have += c.byteLength; out.enqueue(c); } });
       const buf = await new Response(r.body.pipeThrough(count)).arrayBuffer(), u = new Uint8Array(buf); // some hosts unpack .gz files on the way, so look before unpacking
       return u[0] === 31 && u[1] === 139 ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf;
     } catch (e) { console.warn('[street]', e); return got('assets/street/street-buildings.bin', 'buf'); }
@@ -1821,7 +1846,7 @@ renderScreens();
     W.tx = PLACES[1].b.x; W.tz = 0; W.zoom = .7; frame();
     makeCrowd().catch(err => console.error(err)); showLabels(false); { const mk = PLACES[1].b; W.tx = mk.x - 6; W.tz = mk.z - Math.sign(mk.z) * 9; W.yaw = (mk.z > 0 ? Math.PI : 0) + .5; } W.follow = false; W.zoom = 1.5; W.pitch = .28; W.lift = 3.5; camSnap = true; titleCount();
     show3D();
-    titleButtons();
+    booted = true; count('reach', 'ready'); titleButtons(); if (early) $(early).click();
     { const role = new URLSearchParams(location.search).get('character'); if (role && /^[a-z]+(-[a-z]+)*$/.test(role)) previewCharacter(role); const thing = new URLSearchParams(location.search).get('prop'); if (thing && LIZ.NAME_RULES.prop.test(thing + '.prop')) previewProp(thing); }
     $('loadmsg').textContent = '';
     if (new URLSearchParams(location.search).get('pack')) { // trying a pack: straight to it, with no family to choose first
@@ -1830,6 +1855,6 @@ renderScreens();
     }
     { const hit = LIZ.Shares.open(CONTENT.shares, location.hash); if (hit) { history.replaceState(history.state, '', location.pathname + location.search); if (await openMoment(hit)) return; } }
     titleSpin(); titlePhotos(); // the photos come last, so they never slow down the game itself
-  } catch (err) { $('loadmsg').textContent = 'The street could not load on this browser. Try another browser or turn on light graphics.'; console.error(err); }
+  } catch (err) { count('sign', 'error'); $('b-new').textContent = 'Try again'; $('b-new').onclick = $('b-cont').onclick = () => location.reload(); $('loadmsg').textContent = 'The street could not load on this browser. Try another browser or turn on light graphics.'; console.error(err); }
 })();
 }

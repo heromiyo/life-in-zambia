@@ -17,10 +17,15 @@ function parse(text) {
 }
 const link = (m, tag) => `${SITE}s/${m.page}#${short(tag)}`;
 const message = (m, tag) => `${m.say[tag]}\n${link(m, tag)}`;
+// The same for an SMS, which the player's network charges for: always short enough to go as one SMS (160 plain letters). The phone's own
+// message app opens with these words in it; the player picks who gets it and presses send. The game sees no number and sends nothing.
+const sms = (m, tag) => { const all = message(m, tag); return all.length <= 160 ? all : `${m.title}\n${link(m, tag)}`; };
+const smsLink = (m, tag) => 'sms:?&body=' + encodeURIComponent(sms(m, tag)); // "?&" is the one form that both Android and iPhone read
+const isPhone = agent => /Android.*Mobile|iPhone/.test(agent || '');
 // The moment of this player's life to offer: the first in the file they made a choice in. one: only this chapter.
 function best(list, chosen, one) { for (const m of list) if (!one || m.chapter === one) for (const t of Object.keys(m.say)) if (chosen.has(t)) return { m, tag: t }; return null; }
 // What a friend's link asks for: "#s=1964.gaveflag". An unknown choice still opens the moment; an unknown year opens nothing.
 function open(list, hash) { const q = /^#s=(\d{4})(?:\.([a-z0-9]{0,24}))?$/.exec(hash || ''); const m = q && list.find(x => x.page === q[1]); return m ? { m, tag: Object.keys(m.say).find(t => short(t) === q[2]) || null } : null; }
-LIZ.Shares = { parse, link, message, best, open, short };
+LIZ.Shares = { parse, link, message, sms, smsLink, isPhone, best, open, short };
 if (typeof module === 'object' && module.exports) module.exports = LIZ.Shares;
 })(typeof self !== 'undefined' ? self : globalThis);

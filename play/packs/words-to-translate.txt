@@ -2,12 +2,13 @@
 # {} is a number the game fills in. Keep every {}.
 
 # Buttons and headings
+Getting the street ready =
 LIFE IN ZAMBIA =
 3D: off =
 Lusaka · 31 December 2026 · 23:52 =
 An old man at the market looks at the fireworks and says: =
 You think this year was hard? Come, let me show you. =
-The story of Zambia, from 1961 to today =
+A free game about Zambia. Play the years, from 1961 to today. =
 Continue my life =
 Play now =
 Start fresh =
@@ -16,7 +17,7 @@ It is free and open, and anyone can help. Tell a story from your home town, send
 Add a story or a picture =
 Help with the code on GitHub =
 This is a game. =
-The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. We only count how many phones have played. =
+The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. We count totals only: how many phones play, how far they get and where the game is slow. Never your name, and never what you choose. =
 About this game =
 It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it. =
 History by year =

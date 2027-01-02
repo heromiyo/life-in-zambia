@@ -1,0 +1,17 @@
+/* Real things inside the game. One sign for all of them: the cream board of the street's own painted signs, never used for anything pretend. */
+.act.real{background:#f3ead2;color:#1c0f00;border-left:6px solid var(--orange)}.act.real small{color:#5a4a2a}.act.real em{color:#8a4700;font-weight:800}
+.rs-pic{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:560/210;background:#1c3324}.rs-pic canvas{width:100%;height:100%;display:block}
+.rs-rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:#f3ead2;color:#1c0f00;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.35;margin:0}.rs-rule b{font:700 15px/1.1 Rowdies,sans-serif;background:var(--orange);border-radius:8px;padding:6px 8px;text-align:center}
+.rs-h{margin:2px 0 0;font:700 17px/1.2 Rowdies,sans-serif}
+.rs{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px 8px 8px;min-height:80px;height:auto;background:var(--panel2);font-weight:700}
+.rs b{display:block;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.rs small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--dim);font-size:13px;line-height:1.3;margin-top:2px}.rs em{font-style:normal;font-size:20px;color:var(--dim)}.rs .pr{display:block;color:var(--ink);font-size:14px;margin-top:3px}
+.rs-face{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font:700 22px Rowdies,sans-serif;color:#fff;background:#2f7d4a;object-fit:cover;overflow:hidden}
+.rs-photo{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:3px solid #f3ead2;background:#1c3324;display:block}
+.rs-face.ph,.rs-facepic{border:2px solid #f3ead2}
+.rs-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.rs-facts li{background:var(--panel2);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}
+.rs-big{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}.rs-big h4{margin:0;font:700 21px/1.15 Rowdies,sans-serif;overflow-wrap:anywhere}.rs-big div span{color:var(--dim);font-weight:700;font-size:14px}
+.sheet footer a.out{flex:1 1 100%;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 16px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--orange);color:#1c0f00;box-shadow:0 4px 0 #8a4700}.sheet footer a.out.wa{background:#25d366;color:#06301a;box-shadow:0 4px 0 #0f7a3a}.sheet footer a.out.soft{flex:1 1 40%;background:var(--panel2);color:var(--ink);box-shadow:none}.sheet footer a.out:active{transform:translateY(2px)}
+.rs-wait{height:80px;border-radius:12px;background:linear-gradient(90deg,var(--panel2) 25%,#2b3b31 50%,var(--panel2) 75%);background-size:200% 100%;animation:rsw 1.2s linear infinite}@keyframes rsw{to{background-position:-200% 0}}
+/* a list row is never squeezed shorter than its words */
+#acts{grid-auto-rows:max-content}
+.sheet footer a.out#sh-sms{min-height:48px;flex-basis:100%}

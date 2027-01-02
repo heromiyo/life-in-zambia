@@ -321,6 +321,23 @@ test "a picture that hardly moves, and a lost one, give way at once" {
     assert(graphics.rules.memory(mut u, 4) == 1)
 }
 
+test "a short freeze on a device that drew well changes nothing, a long one does" {
+    let f: Vec<i32> = facts()
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 0)
+    let before: graphics.rules.State = here(s)
+    let held: i32 = graphics.rules.level(s)
+    let t: i32 = watch(mut s, 0, 9000, 16)
+    t = watch(mut s, t, 9000, 400)
+    assert(here(s) == before)
+    t = watch(mut s, t, 9000, 16)
+    let _ = graphics.rules.scene(mut s, t)
+    assert(here(s) == before)
+    assert(graphics.rules.level(s) == held)
+    t = watch(mut s, t, 25_000, 400)
+    assert(here(s) == .Flat)
+}
+
 test "a player who wants 3D keeps it, at the lightest" {
     let f: Vec<i32> = phone()
     f[10] = 2

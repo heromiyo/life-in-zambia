@@ -32,7 +32,7 @@ if (isMainThread) {
 const { NM, seed, type, days } = workerData, { JSDOM, VirtualConsole } = require(path.join(NM, 'jsdom'));
 let s = seed * 7919 % 2147483647; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
 const real = setTimeout, wait = ms => new Promise(r => real(r, ms / SPEED));
-let said = 0, heard = 0; const problems = [], log = [], tell = m => { if (problems.length < 12 && !problems.includes(m)) problems.push(m); };
+let said = 0, heard = 0; const sent = []; const problems = [], log = [], tell = m => { if (problems.length < 12 && !problems.includes(m)) problems.push(m); };
 // the page itself says which pieces it loads, so this list never goes stale
 const html0 = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
 const files = [...html0.matchAll(/<script src="(engine\/[^"?]+)/g)].map(m => m[1]).filter(f => !/device\.js$/.test(f));
@@ -45,6 +45,7 @@ function openGame(keep, hash = '') {
   w.console.error = (...a) => tell('console error: ' + a.map(String).join(' ').slice(0, 220)); w.console.warn = () => {}; w.console.log = () => {};
   Object.defineProperty(w.performance, 'now', { value: () => (performance.now() - t0) * SPEED });
   w.setTimeout = (f, ms = 0, ...a) => real(f, ms / SPEED, ...a); w.requestAnimationFrame = cb => real(() => cb(w.performance.now()), 24);
+  w.navigator.sendBeacon = (to, body) => { if (to === '/api/steps') sent.push(String(body)); return true; };
   const r0 = w.Math; r0.random = rnd;
   const ctx = new Proxy({}, { get: (t, k) => /Gradient$|Pattern$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : k === 'createImageData' ? (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : typeof k === 'string' ? (t[k] ?? (() => {})) : undefined, set: (t, k, v) => (t[k] = v, true) });
   w.HTMLCanvasElement.prototype.getContext = () => ctx; w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,';
@@ -73,22 +74,32 @@ function openGame(keep, hash = '') {
   return { dom, w, $, on, press, until, saved: () => { const o = {}; try { for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } } catch (e) { /* blocked */ } return o; } };
 }
 
+// What the game counted of this player: steps in the order of the game, and no message with anything in it but the listed words.
+function counted() {
+  const S = require(path.join(WEB, 'engine/counts/steps.js')), got = [];
+  for (const b of sent) { let m; try { m = JSON.parse(b); } catch (e) { tell('counting sent something odd: ' + b.slice(0, 80)); continue; }
+    const words = [...(m.s || []), ...(m.x ? [m.x.at] : []), ...(m.u ? [m.u.at] : [])]; if (Object.keys(m).some(k => !['v', 'k', 's', 'p', 'e', 'x', 'u'].includes(k)) || words.some(x => !S.step(x)) || (m.p || []).some(x => !S.TAPS.includes(x)) || (m.e || []).length) tell('counting sent: ' + b.slice(0, 200)); got.push(...(m.s || [])); }
+  const where = x => got.indexOf(x), road = ['home', 'play', 'who', 'family', 'house', 'start', 'opening', 'c:chachacha', 'd:chachacha', 'midnight', 'end', 'life'];
+  if (/first visit|all chapters|big button|taps twice|storage/.test(type)) for (let i = 0; i < road.length; i++) { if (where(road[i]) < 0) tell('never counted: ' + road[i]); else if (i && where(road[i]) < where(road[i - 1])) tell(`counted out of order: ${road[i]} before ${road[i - 1]}`); }
+  if (type !== 'storage blocked' && new Set(got).size !== got.length) tell('a step was counted twice on one phone'); if (process.env.STEPS) console.log(seed, type, got.join(' '));
+}
 (async () => {
   let chapters = 0, choices = 0, ending = false, presses = 0, lived = 0;
-  const done = () => process.env.SAY && fs.writeFileSync(process.env.SAY + seed, log.join("\n")) || parentPort.postMessage({ problems, chapters, choices, ending, presses, day: lived });
+  const done = () => { counted(); process.env.SAY && fs.writeFileSync(process.env.SAY + seed, log.join("\n")) || parentPort.postMessage({ problems, chapters, choices, ending, presses, day: lived }); };
   const text = el => el.textContent.replace(/\s+/g, ' ').trim();
   const mine = { 'liz.choices.v1': '["voted1991"]', 'liz.onboard.v1': JSON.stringify({ step: 'maker', look: { id: 'f1', name: '' }, startMode: 'story' }) }, FROM = '#s=1964.gaveflag'; // a life already begun, and a friend's link
   let g = openGame(type === 'sent by a friend' && seed % 2 ? mine : type === 'all chapters' ? { 'liz.pref.v1': JSON.stringify({ fullStory: true }) } : null, type === 'sent by a friend' ? FROM : ''), { $, on, press, until } = g;
   if (type === 'sent by a friend') { // straight into the shared moment, then the whole story; a life on this phone is not touched
     if (!await until(() => !$('story').closest('[hidden]') && $('st-foot').querySelector('button'), 20000, 'the shared moment never opened')) return done();
-    const life = () => { const s = { ...g.saved() }; delete s['liz.read.v1']; return JSON.stringify(s); }, before = life(); /* the answer to "read to me?" is not part of a life */ for (let k = 0; k < 80 && !$('gs-all'); k++) { const b = $('st-foot').querySelector('.chz:not([disabled])') || $('st-next'); if (on(b)) press(b); await wait(300); }
+    const life = () => { const s = { ...g.saved() }; delete s['liz.read.v1']; delete s['liz.steps.v1']; return JSON.stringify(s); }, before = life(); /* the answer to "read to me?" is not part of a life */ for (let k = 0; k < 80 && !$('gs-all'); k++) { const b = $('st-foot').querySelector('.chz:not([disabled])') || $('st-next'); if (on(b)) press(b); await wait(300); }
     if (!on($('gs-all'))) { tell('the shared moment has no way on'); return done(); } if (life() !== before) tell('the shared moment changed what this phone had saved');
     if (!/Your friend chose|chose the same/.test($('st-in').textContent)) tell('the friend\'s choice is missing'); const ask = [...$('st-in').querySelectorAll('button')].find(b => /Ask a friend/.test(b.textContent));
     if (!ask) tell('no way to send the moment on'); else { press(ask); await wait(100); if (!/wa\.me/.test(($('sh-wa') || {}).href || '')) tell('no WhatsApp button'); press($('s-x')); await wait(100); }
     press($('gs-all')); if (!await until(() => on($('mk-next')), 8000, 'the whole story does not start after a shared moment')) return done();
   } else {
-  if (!await until(() => on($('b-new')) && $('loadmsg').textContent === '', 20000, 'the title never finished loading')) return done();
-  press($('b-new')); await until(() => on($('mk-next')), 8000, 'the character screen never came'); }
+  if (seed % 3 === 0) press($('b-new')); // in a hurry: presses Play before the game is ready, once, and it must start by itself
+  else { if (!await until(() => on($('b-new')) && $('loadmsg').textContent === '' && $('b-new').textContent === 'Play now', 20000, 'the title never finished loading')) return done(); press($('b-new')); }
+  await until(() => on($('mk-next')), 20000, 'the character screen never came'); }
   const storyUp = () => !$('story').closest('[hidden]') && $('st-foot').querySelector('button:not([disabled])'), words = () => text($('st-title')) + ' / ' + text($('st-in').querySelector('.say') || $('st-in'));
   async function turnsBack() {
     const up = what => until(storyUp, 15000, what), phoneBack = async () => { const was = (g.w.history.state || {}).liz; if (!was) tell("the phone's Back would leave the game here"); g.w.history.back(); await wait(500); if ((g.w.history.state || {}).liz >= was) tell('the page added history by itself after Back: browsers then skip every step of the game'); }, on1 = async () => { const b = $('st-foot').querySelector('.chz:not([disabled])') || $('st-go') || $('st-next'); press(b); await wait(400); }, picks = () => JSON.parse(g.saved()['liz.choices.v1'] || '[]');

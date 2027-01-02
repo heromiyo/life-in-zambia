@@ -21,4 +21,5 @@ for (const m of list) {
 for (const h of ['', '#', '#s=1899', '#s=1964.<b>', '#s=1964.gaveflag&x=1', '#s=2001.signed', null]) assert.strictEqual(S.open(list, h), null, String(h));
 assert.strictEqual(S.open(list, '#s=1964').tag, null); assert.strictEqual(S.open(list, '#s=1964.nobody').tag, null);
 assert.strictEqual(S.best(list, new Set(['voted1991', 'signed2001'])), null); assert.strictEqual(S.best(list, new Set(['keptflag1964', 'hug2012'])).tag, 'hug2012'); assert.strictEqual(S.best(list, new Set(['keptflag1964', 'hug2012']), 'independence').tag, 'keptflag1964');
+for (const m of S.parse(fs.readFileSync(path.join(__dirname, '../play/content/shares.txt'), 'utf8'))) for (const k in m.say) { const x = S.sms(m, k); assert.ok(x.length <= 160 && /^[\n\x20-\x7e]+$/.test(x) && x.endsWith(S.link(m, k)), 'one plain SMS: ' + k); assert.ok(S.smsLink(m, k).startsWith('sms:?&body=')); }
 console.log(`All good: ${list.length} moments to send, each with its page and picture, none about politics.`);

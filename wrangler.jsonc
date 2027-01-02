@@ -1,6 +1,6 @@
 {
-  // The public game: the static files in play/, served from Cloudflare. The one piece of server code, worker/index.js,
-  // answers only /api/players: how many phones have played. It keeps two totals and nothing about anybody.
+  // The public game: the static files in play/, served from Cloudflare. The small server in worker/ answers only /api/:
+  // totals of play (docs/analytics.md) and two public lists of real homes and businesses. It keeps nothing about anybody.
   // The adverts and add-your-story server has its own config in server/ and is not part of this.
   "name": "lifeinzambia",
   "main": "worker/index.js",
@@ -8,5 +8,7 @@
   "assets": { "directory": "./play", "binding": "ASSETS" },
   "durable_objects": { "bindings": [{ "name": "PLAYERS", "class_name": "Players" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Players"] }],
-  "workers_dev": true
+  "workers_dev": true,
+  // every branch but main gets a test address of its own, with counters of its own; only main reaches lifeinzambia.com
+  "previews": { "durable_objects": { "bindings": [{ "name": "PLAYERS", "class_name": "Players" }] } }
 }

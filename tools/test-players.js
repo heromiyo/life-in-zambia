@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Tests for the count of players: the game's half (play/engine/analytics/players.js) and the server's (worker/index.js).
+// Tests for the count of players: the game's half (play/engine/counts/players.js) and the server's (worker/index.js).
 // Usage: node tools/test-players.js
 'use strict';
-const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), P = require('../play/engine/analytics/players.js');
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), P = require('../play/engine/counts/players.js');
 const clock = Date.now(); Date.now = () => clock; // the whole test happens inside one minute
 (async () => {
   // ---------- the server, with a pretend store ----------
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'players-')), 'worker.mjs'); fs.copyFileSync(path.join(__dirname, '../worker/index.js'), file); // .mjs, so Node reads it as a module
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'players-')), file = path.join(dir, 'index.js'); fs.cpSync(path.join(__dirname, '../worker'), dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}'); // so Node reads them as modules
   const { default: worker, Players } = await import('file://' + file), kept = new Map();
   const storage = { get: async ks => new Map(ks.filter(k => kept.has(k)).map(k => [k, kept.get(k)])), put: async o => Object.entries(o).forEach(([k, v]) => kept.set(k, v)) };
   const counter = new Players({ storage }), env = { PLAYERS: { idFromName: n => n, get: () => ({ fetch: (u, o) => counter.fetch(new Request(u, o)) }) }, ASSETS: { fetch: async () => new Response('a file', { status: 404 }) } };

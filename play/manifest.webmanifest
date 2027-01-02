@@ -1,7 +1,7 @@
 {
   "name": "Life in Zambia",
   "short_name": "Life in Zambia",
-  "description": "Live your Lusaka story, from 1964 to today. A free life game from Zambia. No sign-up, nothing about you leaves your phone.",
+  "description": "Live your Lusaka story, from 1964 to today. A free life game from Zambia. No sign-up.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

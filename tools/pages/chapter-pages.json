@@ -184,6 +184,6 @@
   { "q": "Is the story true?", "a": "The families and what they say are made up. The events are real. Each fact has a source that you can open and read for yourself." },
   { "q": "Does the game take a political side?", "a": "No. It says what happened. Where people disagree it gives each side, and what the government says." },
   { "q": "Can I use it at school?", "a": "Yes. There is a free lesson guide for each of the 20 chapters, with key facts, questions to talk about and something for the class to do.", "link": ["teachers", "See the lesson guides"] },
-  { "q": "What does the game know about me?", "a": "Nothing about you leaves your phone. Your game is saved on your own phone so that you can carry on later. We only count how many phones have played, once each, and show the number at the end." }
+  { "q": "What does the game know about me?", "a": "Very little. Your game is saved on your own phone so that you can carry on later. The site keeps totals only: how many phones play, how far they get and where the game is slow. It never gets your name or what you choose, and if your browser asks not to be tracked, it counts nothing of how you play." }
  ]
 }

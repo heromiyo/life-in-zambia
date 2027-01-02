@@ -13,7 +13,7 @@ A child in Shangombo, and the 22 million people of Zambia. Most of them have a s
 - **One line at a time**, in big letters, with the source one tap away.
 - **Plain English:** the story and the choices use no greetings or words from Zambian languages, because a voice reads them aloud. What belongs to history keeps its name, like kwacha, Kuomboka and Chipolopolo. `node tools/test-read-aloud.js` checks it.
 - **Languages** come as language packs. Nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language is published until a speaker has checked it.
-- **Free.** No sign-up, nothing about the player leaves their phone, and game money only. The game counts how many phones have played and nothing else.
+- **Free.** No sign-up, and game money only. The life stays on the player's own phone. The site keeps totals of play, never who or what they chose.
 
 ## The story
 
@@ -106,9 +106,22 @@ One small program decides the graphics for every screen: a state machine written
 - The link holds the year and the choice, and nothing about anybody. The friend lands in that moment, chooses, and can play on from 1961.
 - Never a condition for playing on, never pressure, and never a message about elections, parties or term limits.
 
-## The count of players
+## The count of players, and where they stop
 
-The end page shows how many phones have played since 2 January 2027. The number is true or absent, and nothing about anybody is kept. Details are in [analytics.md](analytics.md).
+- The end page shows how many phones have played since 2 January 2027. The number is true or absent.
+- The site also counts how many phones reach each step of the game, and signs of trouble where a visit ends, like slow loading. That shows what to fix.
+- **Totals only, because children play.** No name, id, cookie, address or place, and never what somebody chose. Browsers that ask not to be tracked are left out.
+- Every word that can be sent is in [analytics.md](analytics.md). If counting is blocked or broken, the game plays the same.
+
+## Real things in daily life
+
+- Daily life has a few real things: homes to rent from PropertyLink, and businesses from Mesa that answer on WhatsApp. Both are made by Zambrite, the company of the game's maker.
+- **Real things always wear the same cream sign with the word REAL.** Nothing pretend ever wears it.
+- **They are for adults and open outside the game,** from a page that says so. Game money never buys anything real.
+- **Nothing about the player goes along.** The game's own server asks for the lists (`worker/real.js`), and keeps nothing about who asked.
+- **Nothing is made up.** An empty list says it is empty.
+- A player can send a moment by SMS from their own phone. They pick who gets it and press send themselves.
+- `LIVE` in `play/engine/services/services.js` switches it all off.
 
 ## How it is built
 

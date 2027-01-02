@@ -81,7 +81,8 @@ node tools/check-packs.js        # every pack, in plain English
 node tools/test-packs.js         # the pack reader and checker
 node tools/check-lessons.js      # teacher lesson guides
 node tools/test-submissions.js   # the story review system
-node tools/test-analytics.js     # the cookie-free counts
+node tools/test-steps.js         # the totals of where players stop
+node tools/test-services.js      # the real homes and businesses in daily life
 node tools/make-pages.js --check # the plain history pages match the game's facts
 ```
 
@@ -106,7 +107,7 @@ play/                     the whole game, as the browser loads it
   settings/               game settings such as prices, rent and pay
 rules/                    money, time and needs, written in Blood, with tests
 graphics-rules/           how the game is drawn on each device, written in Blood, with tests
-worker/                   the public count of players, the live game's only server code
+worker/                   the live game's small server: totals of play, and the lists of real homes and businesses
 server/                   adverts and story review (not switched on)
 research/                 every fact, its sources, and whether it is cleared to show
 tools/                    checkers, tests and build scripts
