@@ -81,6 +81,15 @@ For a child who reads slowly, or not yet, a calm computer voice reads the words 
 - The words stay in the scene file. A `.world` file in `play/content/worlds/` only says who stands where, and lists the sources and the guesses. The player can read both.
 - There are no accounts, no other players, no chat and nothing to buy.
 
+## Going back, and going home
+
+- **Every page of the story** has Back, Home and Years at the top. Every other screen has a way home.
+- **Back is one step:** the words before these. The phone's and the browser's own Back do the same, and leave the game only from the title.
+- **A choice can be made again.** The new one takes the place of the old one, so later years remember one answer and never two.
+- **Nothing is lost and nothing is paid twice.** Continue opens the words the player left. Only "Start a new life" replaces a life, and it asks first.
+- **Choosing a year** shows which ones were lived. After midnight the story can be opened again at any year.
+- The code is `goBack`, `stepBack`, `goHome`, `toChapter` and `claim` in `play/engine/street/street.js`. The player "turns back" in `tools/playtest.cjs` tries it all.
+
 ## Sending a moment to a friend
 
 - A player can send one moment of their own life. The words are in `play/content/shares.txt`, and the player reads the message before sending it themselves. The game sees no contacts and sends nothing.

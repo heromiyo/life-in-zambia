@@ -10,8 +10,9 @@
 const path = require('path'), fs = require('fs'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads');
 const WEB = path.join(__dirname, '..', 'play'), SPEED = 12; // the clock runs 12 times faster than real life
 // Player types, one after another: the first-time road, every chapter, storage blocked, closes the page half way and comes back,
-// presses only the big button (a child who doesn't know the cards can be tapped), and taps everything twice.
-const TYPES = ['first visit', 'all chapters', 'storage blocked', 'leaves and returns', 'big button only', 'taps twice', 'sent by a friend'];
+// presses only the big button (a child who doesn't know the cards can be tapped), taps everything twice, comes from a friend's link,
+// and turns back: with the Back button on the screen and the phone's own, goes home and comes again, and jumps between the years.
+const TYPES = ['first visit', 'all chapters', 'storage blocked', 'leaves and returns', 'big button only', 'taps twice', 'sent by a friend', 'turns back'];
 
 if (isMainThread) {
   const NM = process.argv[2], n = +process.argv[3] || 4, first = +process.argv[4] || 1, days = process.argv[5] == null ? 3 : +process.argv[5];
@@ -88,9 +89,29 @@ function openGame(keep, hash = '') {
   } else {
   if (!await until(() => on($('b-new')) && $('loadmsg').textContent === '', 20000, 'the title never finished loading')) return done();
   press($('b-new')); await until(() => on($('mk-next')), 8000, 'the character screen never came'); }
+  const storyUp = () => !$('story').closest('[hidden]') && $('st-foot').querySelector('button:not([disabled])'), words = () => text($('st-title')) + ' / ' + text($('st-in').querySelector('.say') || $('st-in'));
+  async function turnsBack() {
+    const up = what => until(storyUp, 15000, what), phoneBack = async () => { const was = (g.w.history.state || {}).liz; if (!was) tell("the phone's Back would leave the game here"); g.w.history.back(); await wait(500); if ((g.w.history.state || {}).liz >= was) tell('the page added history by itself after Back: browsers then skip every step of the game'); }, on1 = async () => { const b = $('st-foot').querySelector('.chz:not([disabled])') || $('st-go') || $('st-next'); press(b); await wait(400); }, picks = () => JSON.parse(g.saved()['liz.choices.v1'] || '[]');
+    if (!await up('the story never opened')) return false; const first = words(); await on1(); const second = words(); if (first === second) tell('Next did not move on');
+    await wait(400); press($('nv-back')); await wait(400); if (words() !== first) tell(`Back shows "${words()}" and not the words before`); await on1(); await phoneBack(); if (words() !== first) tell(`the phone's Back shows "${words()}" and not the words before`);
+    // a choice can be made again, and only the last one counts
+    for (let k = 0; k < 20 && !$('st-foot').querySelector('.chz'); k++) await on1(); const a = [...$('st-foot').querySelectorAll('.chz')], tags = a.map(b => b.dataset.tag); if (tags.length > 1) { press(a[0]); await wait(400); press($('nv-back')); await wait(400); const b = [...$('st-foot').querySelectorAll('.chz')]; if (b.length !== tags.length) tell('Back after a choice does not offer the choice again'); else { press(b[1]); await wait(400); const got = picks().filter(t => tags.includes(t)); if (got.join() !== tags[1]) tell(`after choosing again the phone remembers ${got.join(' and ') || 'nothing'}, not ${tags[1]}`); } } else tell('the first scene has no choice to try');
+    // home and back again, to the same words
+    const here = words(); press($('nv-home')); await wait(300); if ($('title').hidden || storyUp()) tell('Home does not show the title'); if (!on($('b-cont'))) { tell('after Home there is no Continue'); return false; } press($('b-cont')); await up('Continue after Home shows nothing'); await wait(600); if (words() !== here) tell(`Continue after Home shows "${words()}", the player left at "${here}"`);
+    // choose a year, go home while the years turn, come back, and live the year
+    const year = async y => { press($('nv-year')); await wait(200); const b = [...$('s-in').querySelectorAll('[data-c]')].find(x => text(x.querySelector('em')) === String(y)); if (!b) { tell(`${y} is not in the list of years`); return; } press(b); };
+    await year(1991); await wait(300); await phoneBack(); await up('Back while the years turn leads nowhere'); await year(1991); if (!await until(() => storyUp() && /1991/.test($('st-when').textContent), 15000, 'choosing 1991 does not open 1991')) return false;
+    for (let k = 0; k < 40 && !$('st-go'); k++) await on1(); if (!$('st-go')) { tell('1991 has no end'); return false; } const end = words(), log1 = JSON.parse(g.saved()['liz.save.v2'] || '{}').log; press($('st-go')); await wait(2500);
+    await until(storyUp, 15000, 'nothing after 1991'); for (let k = 0; k < 8 && !/1991/.test($('st-when').textContent); k++) { press($('nv-back')); await wait(600); await until(storyUp, 15000); } if (words() !== end) tell(`Back from the next year shows "${words()}", not the last words of 1991 "${end}"`);
+    press($('st-more')); await wait(400); press($('nv-back')); await wait(400); await up('Back from the real facts leads nowhere'); if (!on($('st-go')) || words() !== end) tell('Back from the real facts does not return to the story'); if (!log1) tell('no saved life found');
+    // the phone's Back from the first year walks out through the opening to the title, and never off the page
+    await year(1961); await until(() => storyUp() && /1961/.test($('st-when').textContent), 15000, 'choosing 1961 does not open 1961'); let k = 0; for (; k < 60 && $('title').hidden; k++) { press($('st-title')); await wait(50); await phoneBack(); await until(() => storyUp() || !$('title').hidden, 15000, 'Back shows an empty street'); } if ($('title').hidden) tell(`after ${k} presses of Back the title never came`);
+    await wait(300); if (!on($('b-cont'))) { tell('after going back to the title there is no Continue'); return false; } press($('b-cont')); await up('Continue after going back to the title shows nothing'); return true;
+  }
   const looks = [...$('mk-opts').querySelectorAll('[data-id]')]; if (looks.length) press(pick(looks)); await wait(300); press($('mk-next'));
   await until(() => on($('lt-go')), 4000, 'the birth lottery never came'); press($('lt-go')); await wait(200);
   const homes = [...$('lt-card').querySelectorAll('.hm')].filter(on); if (homes.length) press(pick(homes)); press($('lt-go')); await until(() => on($('yi-go')), 4000, "the You're in screen never came"); press($('yi-go'));
+  if (type === 'turns back' && !await turnsBack()) return done();
   // the story: press whatever moves it on, until the wish at midnight
   const seen = []; let lastYear = 0, lastTitle = '', still = 0, left = type !== 'leaves and returns', sig = '';
   for (let step = 0; step < 6000; step++) {
@@ -117,17 +138,22 @@ function openGame(keep, hash = '') {
     await wait(160);
   }
   if (!ending) { tell('never reached midnight'); return done(); }
+  if (type === 'turns back') { // midnight is not a dead end either
+    const last = lastTitle; press($('nv-back')); if (await until(() => storyUp() && !$('wish'), 9000, 'Back from the New Year page leads nowhere')) { await until(() => on($('st-go')), 9000, 'Back from the New Year page does not open the last words of the last chapter'); press($('st-go')); await until(() => on($('wish')), 20000, 'after going back from the New Year page, midnight never comes again'); }
+  }
   if (seed % 4 === 1 && said < chapters * 2) tell(`the story was read aloud only ${said} times in ${chapters} chapters`);
   $('wish').value = 'Jobs for the youth';
   const live = await until(() => $('st-live') && on($('st-live')) && $('st-live'), 8000, 'after midnight there is no way into daily life'); if (!live) return done();
   press(live); await until(() => on($('hud')), 5000, 'daily life never opened');
+  const atHome = async where => { if ($('title').hidden) return; press($('b-cont')); await until(() => on($('hud')), 15000, `Continue after going home from ${where} does not open daily life`); };
+  if (type === 'turns back') { const was = $('c-time').textContent + $('w-cash').textContent; g.w.history.back(); await until(() => !$('title').hidden, 4000, "the phone's Back does not lead from daily life to the title"); await atHome('daily life'); if ($('c-time').textContent + $('w-cash').textContent !== was) tell(`daily life changed by going home: ${was} became ${$('c-time').textContent + $('w-cash').textContent}`); }
   // daily life: press anything on screen, and watch for a screen that answers nothing
   const day = () => +(/Day (\d+)/.exec($('c-time').textContent) || [0, 0])[1]; let dead = 0, before = ''; const lastPresses = [];
   for (let k = 0; k < 900 && day() <= days; k++) {
     const sheet = !$('sheet').hidden, area = sheet ? $('sheet') : $('hud');
     const can = [...area.querySelectorAll('button')].filter(b => on(b) && b.getAttribute('aria-disabled') !== 'true' && !/start fresh|erase|reset|new life|graphics|mulenga's story|more years?|the story again/i.test(text(b)));
     if (!can.length) { tell(`daily life, ${$('c-time').textContent}: nothing to press on "${sheet ? text($('s-title')) : 'the street'}"`); break; }
-    const b = pick(can), name = text(b).slice(0, 40) || b.getAttribute('aria-label') || b.id; press(b); presses++; lastPresses.push(name); if (lastPresses.length > 6) lastPresses.shift(); await wait(60);
+    const b = pick(can), name = text(b).slice(0, 40) || b.getAttribute('aria-label') || b.id; press(b); presses++; lastPresses.push(name); if (lastPresses.length > 6) lastPresses.shift(); await wait(60); await atHome(name);
     if (!$('story').closest('[hidden]') && on($('story'))) { const st = [...$('st-foot').querySelectorAll('button')].filter(on); if (st.length) press(pick(st)); }
     const state = $('c-time').textContent + $('w-cash').textContent + $('needs').innerHTML; dead = state === before ? dead + 1 : 0; before = state; lived = day();
     if (/-\s*K|K\s*-|NaN|undefined/.test($('w-cash').textContent + $('c-time').textContent)) { tell(`the wallet or clock reads "${$('w-cash').textContent} / ${$('c-time').textContent}" after ${lastPresses.join(' > ')}`); break; }

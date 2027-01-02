@@ -242,6 +242,25 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 @keyframes kbpan{0%{transform:scale(1.05) translate(0,0)}100%{transform:scale(1.18) translate(-3%,-2%)}}
 @media (max-width:900px),(orientation:portrait){#title #t-photo{left:0;width:auto;bottom:auto;height:36vh}#t-photo::after{background:linear-gradient(0deg,#050906 0,#05090600 45%)}#t-photo span{bottom:auto;top:62px}}
 @media (prefers-reduced-motion:reduce){#t-photo img.on{animation:none}}
+/* the title can be taller than a small screen: it scrolls, the buttons to play stay first, and the photo half stays where it is */
+#title{overflow-y:auto;overscroll-behavior:contain;align-content:stretch;grid-template-rows:auto minmax(min-content,1fr) auto auto}#title .hero{min-height:0}
+@media (min-width:901px) and (orientation:landscape){#title #t-photo{position:fixed}}
+@media (min-width:761px) and (max-height:700px){#title .big{font-size:clamp(64px,10vw,110px)}#title .tease{font-size:16px}#title .hero{gap:8px}}
+@media (max-width:760px) and (min-height:601px){#title .hero{padding-top:44px}}
+/* help build the game: the one place on the title that leads to the open code and to the page for adding a story */
+.tbar{justify-self:stretch}
+.join{position:relative;z-index:1;margin:6px clamp(18px,6vw,80px) 4px;padding:12px 14px;max-width:640px;border:1.5px solid #ffffff33;border-radius:12px;background:#0d1410d9}
+.join h2{font:700 19px/1.2 Rowdies,sans-serif;margin:0 0 4px}#title .join p{font-size:15px;line-height:1.35;margin:0 0 10px;max-width:none}
+.join div{display:flex;flex-wrap:wrap;gap:8px}.join a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:4px 16px;border-radius:8px;background:#ffd45e;color:#1c0f00;font-weight:800;font-size:15px;text-decoration:none}.join a.code{background:#ffffff14;color:#fff;border:1.5px solid #ffffff44}
+/* going back and going home */
+button:focus-visible,a:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
+#story header,#story header.can-read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding-top:8px}
+#st-nav{grid-column:1;grid-row:1;display:flex;gap:6px;min-width:0}#st-nav button{min-height:44px;padding:4px 10px;font-size:14px;font-weight:800;border-radius:12px;white-space:nowrap}#story header:not(.can-read) #st-nav{grid-column:1/-1}
+#story header.can-read #st-read{grid-column:2;grid-row:1}#story header b,#story header.can-read b{grid-column:1/-1;grid-row:2;margin-top:4px}#story header span,#story header.can-read span{grid-column:1/-1;grid-row:3;max-width:none;text-align:left}
+.tohome{min-width:44px;min-height:44px;padding:0 10px}.yi-ways{display:flex;justify-content:center;gap:12px}.yi-ways .ghost{min-height:44px;padding:0 18px}#d-home{pointer-events:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:18px}#d-home+#clock{margin-right:auto}
+.act.here{outline:2px solid var(--orange)}
+@media(max-width:380px){#st-nav{gap:4px}#st-nav button{padding:4px 8px;font-size:13px}}
+@media(max-width:520px) and (max-height:700px){#story{max-height:60vh}#story:has(.chz){max-height:72vh}}
 </style></head><body>
 <div id="view" aria-label="The street"></div><canvas id="see" hidden></canvas>
 <div id="ny" hidden></div>
@@ -256,17 +275,22 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
   <div class="starts"><button id="b-cont" hidden>Continue my life</button><button class="play" id="b-new">Play now</button></div>
   <small class="savenote"><span id="t-save"></span> <button class="linkbtn" id="b-reset" hidden>Start fresh</button></small>
  </div>
+ <aside class="join" aria-labelledby="join-h">
+  <h2 id="join-h">Help build this game</h2>
+  <p>It is free and open, and anyone can help. Tell a story from your home town, send a picture or check a fact. You don't need to write code.</p>
+  <div><a class="btn" href="add.html">Add a story or a picture</a><a class="btn code" href="https://github.com/heromiyo/life-in-zambia" target="_blank" rel="noopener noreferrer">Help with the code on GitHub</a></div>
+ </aside>
  <aside id="t-photo" aria-label="Real photos of Lusaka"></aside>
- <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. We only count how many phones have played. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it. The game is open: <a href="https://github.com/heromiyo/life-in-zambia" target="_blank" rel="noopener noreferrer">see how it is made</a>.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a><a href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Help make it</a></span> <span id="loadmsg">Loading the street…</span></small>
+ <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. We only count how many phones have played. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a></span> <span id="loadmsg">Loading the street…</span></small>
 </section>
 
 <section id="maker" class="screen" hidden>
- <div class="wiz"><div class="stage"><div class="bar"><button id="mk-back" aria-label="Back">‹</button><div class="track"><i style="width:33%"></i></div><span class="lbl">1 of 3</span></div><h2>Who are you?</h2></div>
+ <div class="wiz"><div class="stage"><div class="bar"><button id="mk-back" aria-label="Back">‹</button><div class="track"><i style="width:33%"></i></div><span class="lbl">1 of 3</span><button type="button" class="tohome" data-home aria-label="Home">🏠</button></div><h2>Who are you?</h2></div>
  <div class="side"><div class="tabs" id="mk-tabs" role="tablist"></div><div class="opts" id="mk-opts"></div><div class="foot"><button class="go" id="mk-next">Continue</button></div></div></div>
 </section>
 
 <section id="lot" class="screen" hidden>
- <div class="wiz"><div class="stage"><div class="bar"><button id="lt-back" aria-label="Back">‹</button><div class="track"><i id="lt-bar" style="width:66%"></i></div><span class="lbl" id="lt-step">2 of 3</span></div><h2 id="lt-h">Birth lottery</h2></div>
+ <div class="wiz"><div class="stage"><div class="bar"><button id="lt-back" aria-label="Back">‹</button><div class="track"><i id="lt-bar" style="width:66%"></i></div><span class="lbl" id="lt-step">2 of 3</span><button type="button" class="tohome" data-home aria-label="Home">🏠</button></div><h2 id="lt-h">Birth lottery</h2></div>
  <div class="side"><div class="tabs"><span class="lbl" id="lt-tag" style="padding:12px">Every Zambian is born into something.</span><button id="lt-roll" style="flex:0 0 auto;margin-left:auto">Roll again</button></div><div class="opts"><div class="card" id="lt-card"></div></div><div class="foot"><button class="go" id="lt-go"></button></div></div></div>
 </section>
 
@@ -275,12 +299,12 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
   <div class="yi-stats"><div class="yi-c"><span>Starting money</span><b id="yi-cash"></b><small>pretend money</small></div><div class="yi-row"><div><span>Home</span><b id="yi-home"></b></div><div><span>Your strength</span><b id="yi-skill"></b></div></div></div>
   <div class="yi-text"><h2><span id="yi-name">You</span>'re in, and anything can <em>happen!</em></h2><p>Mr Mulenga is waiting at Soweto Market. It's 31 December 2026, eight minutes to midnight.</p>
   <button class="go big" id="yi-go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Start playing</button>
-  <button class="ghost" id="yi-back">Back</button><small id="yi-credit"></small></div>
+  <span class="yi-ways"><button class="ghost" id="yi-back">Back</button><button class="ghost" type="button" data-home>Home</button></span><small id="yi-credit"></small></div>
  </div>
 </section>
 
 <div id="hud" hidden>
- <div id="top"><div class="pill" id="clock"><b id="c-time"></b><span id="c-where"></span></div><div class="pill" id="wallet"><b id="w-cash"></b><span id="w-bank"></span></div></div>
+ <div id="top"><button id="d-home" type="button" class="pill" data-home aria-label="Home page">🏠</button><div class="pill" id="clock"><b id="c-time"></b><span id="c-where"></span></div><div class="pill" id="wallet"><b id="w-cash"></b><span id="w-bank"></span></div></div>
  <div id="needs" class="pill"></div>
  <section id="here"><header><div><h3 id="h-name"></h3><span id="h-open"></span></div><button id="h-hide" aria-label="Hide" style="min-height:36px;padding:0 10px">–</button></header><div id="acts"></div></section>
  <div id="dock">
@@ -296,7 +320,7 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 </div>
 <div id="toast" hidden></div>
 <div id="wipe"></div><div id="year" hidden></div>
-<section id="story" hidden><header><b id="st-title"></b><span id="st-when"></span></header><div id="st-in"></div><footer id="st-foot"></footer></section>
+<section id="story" hidden><header><nav id="st-nav" aria-label="Go back, or go somewhere else"><button id="nv-back" type="button">‹ Back</button><button id="nv-home" type="button" data-home>Home</button><button id="nv-year" type="button">Years</button></nav><b id="st-title"></b><span id="st-when"></span></header><div id="st-in"></div><footer id="st-foot"></footer></section>
 <div class="sheet" id="sheet" hidden><div><header><button id="s-back" aria-label="Back to phone" hidden>‹</button><h3 id="s-title"></h3><button id="s-x" aria-label="Close">✕</button></header><div class="in" id="s-in"></div><footer id="s-foot"></footer></div></div>
 
 <script src="engine/visual/three-lite.js"></script>

@@ -9,7 +9,7 @@ button{font:800 16px/1.2 'Nunito Sans',system-ui,sans-serif;color:inherit;min-he
 button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:calc(10px + var(--l));right:10px;top:calc(10px + var(--t));display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-#top button{pointer-events:auto;width:48px;height:48px;padding:0;border-radius:50%;background:#0d1410cc;font-size:19px}#top span{display:flex;gap:8px}
+#top button{pointer-events:auto;width:48px;height:48px;padding:0;border-radius:50%;background:#0d1410cc;font-size:19px}#top #leave{width:auto;padding:0 16px;border-radius:24px;font-size:16px;font-weight:800}#top span{display:flex;gap:8px}
 #clock{margin:0;background:#0d1410cc;border-radius:99px;padding:8px 14px;font-weight:800;font-size:15px;text-align:center;white-space:nowrap}#clock b{color:#ffd45e;font-variant-numeric:tabular-nums}
 #stick{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;background:#ffffff1a;border:2px solid #ffffff66;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffffcc}
 #hint{position:fixed;left:50%;bottom:calc(112px + var(--b));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none}#hint p{margin:0;background:#0d1410cc;border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}

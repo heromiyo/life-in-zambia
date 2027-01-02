@@ -118,10 +118,10 @@ function parseCharacter(text, file = 'character') {
   if (!c.name) errors.push(`${file}: add a name, for example "name: Mr Mulenga".`);
   if (!c.look && !c.model) errors.push(`${file}: add a look, for example "look: m3" (the looks are listed in assets/characters/looks.json), or your own 3D model with "model: assets/characters/contrib/your-file.glb".`);
   if (c.model) {
-    if (!/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/.test(c.model)) errors.push(`${file}: put your model in assets/characters/contrib/ with a lowercase name joined by hyphens, for example "model: assets/characters/contrib/mama-chanda.glb".`);
+    if (!/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/.test(c.model)) errors.push(`${file}: put your model in assets/characters/contrib/ with a lowercase name joined by hyphens, for example "model: assets/characters/contrib/mrs-chanda.glb".`);
     if (!/^(CC0|CC BY 4\.0|CC BY-SA 4\.0|MIT)$/i.test(c.licence)) errors.push(`${file}: add the licence your model is shared under: "licence: CC0", "licence: CC BY 4.0", "licence: CC BY-SA 4.0" or "licence: MIT".`);
     if (!c.credit) errors.push(`${file}: add who made the model, for example "credit: Natasha Mwale".`);
-    if (c.picture && !/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.(webp|png)$/.test(c.picture)) errors.push(`${file}: put the picture next to the model, for example "picture: assets/characters/contrib/mama-chanda.webp". Phones without 3D show it.`);
+    if (c.picture && !/^assets\/characters\/contrib\/[a-z0-9]+(-[a-z0-9]+)*\.(webp|png)$/.test(c.picture)) errors.push(`${file}: put the picture next to the model, for example "picture: assets/characters/contrib/mrs-chanda.webp". Phones without 3D show it.`);
     if (c.body && !/^(man|woman)$/i.test(c.body)) errors.push(`${file}: "body:" is "man" or "woman". It picks the shared movements if your model has none of its own.`);
   }
   return { character: c, errors };

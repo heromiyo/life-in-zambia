@@ -131,14 +131,16 @@ function sending() {
 }
 
 // ---------- opening and closing ----------
-function show() { $('pick').hidden = true; $('have').hidden = true; $('make').hidden = false; $('title').textContent = D.raw ? 'Your pack' : SAY[D.kind][0]; actions(); again(); scrollTo(0, 0); }
+function show() { $('pick').hidden = true; $('have').hidden = true; $('make').hidden = false; $('title').textContent = D.raw ? 'Your pack' : SAY[D.kind][0]; actions(); again(); scrollTo(0, 0); if (!(history.state && history.state.make)) history.pushState({ make: 1 }, ''); }
 async function begin(kind, from) {
   D = from || { kind, name: '', about: '', credit: '', d: NEW[kind]() }; sound = null;
   if (!from && FIRST[kind]) D.d.drawing = FIRST[kind];
   if (kind === 'language' && !words.length) try { words = [...(await get('packs/words-to-translate.txt', 'text')).split('\n').filter(x => x && !x.startsWith('#') && x.includes(' =')).map(x => x.slice(0, x.indexOf(' =')).trim())]; } catch (e) {}
   show();
 }
-$('back').onclick = () => { $('make').hidden = true; $('pick').hidden = false; $('have').hidden = false; D = null; kinds(); };
+// The browser's own Back does the same as the button: one step back to the list. What was written is kept, and "Carry on with" opens it again.
+const toList = () => { $('make').hidden = true; $('pick').hidden = false; $('have').hidden = false; D = null; kinds(); };
+$('back').onclick = () => { if (history.state && history.state.make) history.back(); else toList(); }; addEventListener('popstate', () => { if (!$('make').hidden) toList(); });
 $('open').onclick = () => { const b = P.splitBundle($('paste').value.replace(/^```.*$/gm, '')); if (b.errors.length) return toast(b.errors[0]); const k = P.parsePack(b.files['pack.txt']).pack.kind; begin(k, { kind: Object.prototype.hasOwnProperty.call(NEW, k || '') ? k : 'story', id: b.id, raw: b.files }); };
 $('guide').onclick = async () => {
   try { const g = await get('packs/README.md', 'text');

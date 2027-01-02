@@ -66,7 +66,7 @@ function page({ url, up, title, description, image, body, data, type = 'article'
 <link rel="stylesheet" href="${up}history/pages.css">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': data }).replace(/</g, '\\u003c')}</script>
 </head><body>
-<header class="top"><span class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span><a class="brand" href="${up}">Life in Zambia</a><nav aria-label="Pages"><a href="${up}history/">History</a><a href="${up}questions/">Questions</a><a href="${up}teachers">Teachers</a></nav></header>
+<header class="top"><span class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span><a class="brand" href="${up}">Life in Zambia</a><nav aria-label="Pages"><a href="${up}">Home</a><a href="${up}history/">History</a><a href="${up}questions/">Questions</a><a href="${up}teachers">Teachers</a></nav></header>
 <main>
 ${body}
 </main>
