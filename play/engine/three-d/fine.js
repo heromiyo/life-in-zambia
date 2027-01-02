@@ -1,6 +1,7 @@
 // FINE: the detailed people, for devices that can carry them. Microsoft Rocketbox characters (MIT licence, play/assets/characters)
-// with real faces, cloth and recorded movements. engine/three-d/fit.js decides who gets them; everybody else keeps the simple
-// people of engine/walk/people.js, and so does a person whose model has not arrived yet, so nobody ever waits for a download.
+// with real faces, cloth and recorded movements. engine/graphics decides who gets them; everybody else keeps the simple
+// people of engine/walk/people.js. All models and movements are loaded before the first picture (all), so that on one screen everybody is
+// drawn in the same way, and nobody changes while you look.
 // It takes the same list of people as the simple drawing does: where they stand, what they do, how they feel.
 'use strict';
 (function (root) {
@@ -157,29 +158,33 @@ const SHADE_F = `precision highp float; varying float vD; uniform float uShade; 
 // ---------- everybody detailed in a place ----------
 // open(url): gives the bytes. picture(bytes, mime): gives something the chip can draw from. ready(): the decoder of the packed files.
 function FinePeople(T, U, { open, picture, decoder, shadows = true }) {
-  const group = new T.Group(), models = {}, clips = {}, bones = new Float32Array(WIDE * ROWS * 4), tex = new T.DataTexture(bones, WIDE, ROWS), me = { group, models, clips, missing: {}, shown: 0 }, tmp = new Float32Array(14), own = { ...U, uBones: { value: tex } }; let row = 0; tex.needsUpdate = true;
+  const group = new T.Group(), models = {}, clips = {}, bones = new Float32Array(WIDE * ROWS * 4), tex = new T.DataTexture(bones, WIDE, ROWS), me = { group, models, clips, shown: 0 }, tmp = new Float32Array(14), own = { ...U, uBones: { value: tex } }; let row = 0; tex.needsUpdate = true;
   const shadeMat = new T.ShaderMaterial({ uniforms: own, transparent: true, depthWrite: false, once: true, vertexShader: BEND + SHADE_V, fragmentShader: SHADE_F });
   const FIELDS = ['iA', 'iR', 'iT', 'iB'];
   function batch(make) { const a = {}, b = { n: 0, cap: 0, a, meshes: make(), put(...v) { if (b.n >= b.cap) { b.cap = b.cap * 2 + 4; for (const f of FIELDS) { const arr = new Float32Array(b.cap * 4); if (a[f]) arr.set(a[f].array); a[f] = new T.InstancedBufferAttribute(arr, 4); a[f].setUsage(T.DynamicDrawUsage); for (const m of b.meshes) m.geometry.setAttribute(f, a[f]); } } const i = b.n++ * 4; FIELDS.forEach((f, k) => a[f].array.set(v[k], i)); } }; b.meshes.forEach(m => group.add(m)); return b; }
   const flush = b => { for (const m of b.meshes) { m.geometry.instanceCount = b.n; m.visible = b.n > 0; } if (b.n) for (const f of FIELDS) { b.a[f].updateRange.count = b.n * 4; b.a[f].needsUpdate = true; } b.n = 0; };
   const geo = (o, index, more) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(o.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(o.normal, 3, true)); g.setAttribute('joint', new T.BufferAttribute(o.joint, 4)); g.setAttribute('weight', new T.BufferAttribute(o.weight, 4, true)); for (const [k, v, n, z] of more) g.setAttribute(k, new T.BufferAttribute(v, n, z)); g.setIndex(new T.BufferAttribute(index, 1)); g.instanceCount = 0; return g; };
   const both = (g, mat) => { const m = new T.Mesh(g, mat), list = [m]; if (shadows) { const s = new T.Mesh(g, shadeMat); s.renderOrder = 1; list.push(s); } return list; };
-  async function clip(g, name) { const key = g + name; if (!clips[key]) { clips[key] = { wait: true }; try { const c = clipOf(openGlb(await open(`moves/${g === 'f' ? 'women' : 'men'}-${name}.glb`), await decoder()), name); c.tall = g === 'f' ? .919 : .895; c.id = key; clips[key] = c; } catch (e) { delete clips[key]; throw e; } } return clips[key]; }
-  async function model(id) { const w = WHO[id], file = openGlb(await open(id + '.glb'), await decoder()), m = Model(file, id), pics = await Promise.all(m.prims.map(p => picture(p.image.bytes, p.image.mime)));
+  async function clip(g, name, bytes) { const key = g + name, c = clipOf(openGlb(await bytes, await decoder()), name); c.tall = g === 'f' ? .919 : .895; c.id = key; clips[key] = c; }
+  async function model(id, bytes) { const w = WHO[id], file = openGlb(await bytes, await decoder()), m = Model(file, id), pics = await Promise.all(m.prims.map(p => picture(p.image.bytes, p.image.mime)));
     m.batch = batch(() => m.prims.flatMap((p, i) => { const t = new T.Texture(pics[i]); t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.aniso = 4; t.needsUpdate = true; delete p.image; const mat = new T.ShaderMaterial({ side: p.cut ? T.DoubleSide : T.FrontSide, vertexShader: SKIN_V(), fragmentShader: SKIN_F(), uniforms: { ...own, map: { value: t }, uSkin: { value: new T.Vector3(...w.skin) }, uCut: { value: p.cut ? 1 : 0 }, uBody: { value: p.part === 'body' ? 1 : 0 }, uLum: { value: w.lum } } }); return both(geo(p, p.index, [['uv', p.uv, 2], ['leg', p.leg, 1, true]]), mat); })); m.extra = {}; return m; }
-  const wearMat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: own, vertexShader: WEAR_V(), fragmentShader: WEAR_F() }); let line = Promise.resolve(); const asked = {};
-  // Asks for somebody's model. One at a time, so that the story on the screen never has to wait for them.
-  me.want = (id, acts = ['idle', 'walk', 'talk']) => { const w = WHO[id]; if (!w) return; for (const a of acts) { const k = w.g + a; if (!asked[k] && !(me.missing[k] > 2)) { asked[k] = 1; line = line.then(() => clip(w.g, a)).catch(() => { me.missing[k] = (me.missing[k] || 0) + 1; setTimeout(() => { asked[k] = 0; }, 8000); }); } } if (asked[id] || me.missing[id] > 2) return; asked[id] = 1; line = line.then(() => model(id)).then(m => { models[id] = m; }).catch(e => { me.missing[id] = (me.missing[id] || 0) + 1; me.why = e.message; setTimeout(() => { asked[id] = 0; }, 8000); }); };
-  me.idle = () => line;
+  const wearMat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: own, vertexShader: WEAR_V(), fragmentShader: WEAR_F() }); 
+  // Loads everybody and every movement: the files side by side, then opened one after the other, so the page stays awake.
+  // It fails if anything is missing, and then the rules choose the simple people for everybody. step(done, of): how far it is.
+  const ACTS = ['idle', 'walk', 'talk', 'cheer', 'sit'];
+  me.all = async (ids = Object.keys(WHO), acts = ACTS, step = () => {}) => {
+    const sexes = [...new Set(ids.map(id => WHO[id].g))], moves = sexes.flatMap(g => acts.filter(a => !clips[g + a]).map(a => [g, a])), people = ids.filter(id => !models[id]), of = moves.length + people.length; let done = 0;
+    const twice = f => open(f).catch(() => new Promise(ok => setTimeout(ok, 700)).then(() => open(f))), early = f => { const p = twice(f); p.catch(() => {}); return p; };
+    const M = moves.map(([g, a]) => early(`moves/${g === 'f' ? 'women' : 'men'}-${a}.glb`)), P = people.map(id => early(id + '.glb')), breathe = () => new Promise(ok => setTimeout(ok));
+    for (let i = 0; i < moves.length; i++) { await clip(moves[i][0], moves[i][1], M[i]); step(++done, of); await breathe(); }
+    for (let i = 0; i < people.length; i++) { models[people[i]] = await model(people[i], P[i]); step(++done, of); await breathe(); }
+  };
   const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
   // list: the people of engine/walk/people.js. p.as: { id, wears: [], top, bottom, cloth, print, pattern, strong } says who they are here. Marks the ones it draws (p.fine).
-  me.has = ids => ids.every(id => models[id] && clips[WHO[id].g + 'idle'] && !clips[WHO[id].g + 'idle'].wait && clips[WHO[id].g + 'walk'] && !clips[WHO[id].g + 'walk'].wait);
   me.draw = (dt, t, cam, list, far = 60) => {
     row = 0; const cx = cam.position.x, cz = cam.position.z;
-    // everybody in a scene changes at the same moment, once all their models are here: no mixed crowd, one change and not twelve
-    let all = true; for (const p of list) if (p.as && p.show && !models[p.as.id]) { me.want(p.as.id); if (!me.missing[p.as.id]) all = false; }
-    for (const p of list) { p.fine = false; const w = p.as; if (!w || !p.show || !all || row >= ROWS) continue; const d = Math.hypot(p.x - cx, p.z - cz); if (d > far) continue; const m = models[w.id], g = WHO[w.id].g, moving = p.speed > .15 || p.act === 'walk', act = moving ? 'walk' : p.act; let name = CLIPS[act] || 'idle'; if (!m || !clips[g + 'idle'] || clips[g + 'idle'].wait) { me.want(w.id); continue; }
-      let c = clips[g + name]; if (!c || c.wait) { me.want(w.id, [name]); if (name === 'sit' || name === 'walk') continue; c = clips[g + 'idle']; }
+    for (const p of list) { p.fine = false; const w = p.as; if (!w || !p.show || row >= ROWS) continue; const d = Math.hypot(p.x - cx, p.z - cz); if (d > far) continue; const m = models[w.id], g = WHO[w.id].g, moving = p.speed > .15 || p.act === 'walk', act = moving ? 'walk' : p.act; let name = CLIPS[act] || 'idle'; if (!m || !clips[g + 'idle']) continue;
+      const c = clips[g + name] || clips[g + 'idle'];
       let q = p.pose3; if (!q || q.of !== m) { q = p.pose3 = Pose(m); q.of = m; q.cur = new Float32Array(14); q.at = p.phase * 3; q.yaw = 0; } p.fine = true;
       const bends = !CLIPS[act] && LIZ.WALK_ACTS[act] ? (LIZ.WALK_ACTS[act](tmp, t, p.phase), tmp) : Z14, e = p.fast ? 1 : 1 - Math.exp(-dt * 8); for (let i = 0; i < 14; i++) q.cur[i] += (bends[i] - q.cur[i]) * e; q.yaw += (clamp(p.look || 0, -.9, .9) - q.yaw) * (1 - Math.exp(-dt * 6)); q.at += dt * (moving ? Math.max(.75, p.speed / 1.3) : act === 'cheer' ? 1.1 : 1);
       const beat = (t * .27 + p.phase) % 1, blink = beat < .035 ? 1 - Math.abs(beat / .0175 - 1) : 0, joy = act === 'cheer' || act === 'laugh' || act === 'dance' || act === 'wave' || act === 'flag' ? 1 : .45; q.set(c, q.at, dt, q.cur, { yaw: q.yaw, nod: p.nod || 0, mouth: p.mouth || 0, sad: p.sad || 0, glad: joy * (1 - Math.min(1, (p.sad || 0) * 2)), blink });

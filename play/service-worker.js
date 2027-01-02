@@ -11,10 +11,10 @@
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = '2c84e1206299';
+const VERSION = '1996a0cd700a';
 const CACHE = 'liz2-' + VERSION;
 const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|prop|world|webmanifest|css|mp3|webm)$/i;
-const CODE = /\.(html|js|css|webmanifest)$/i;
+const CODE = /(\.(html|js|css|webmanifest)|graphics-rules\.wasm)$/i; // the graphics rules change together with the code that asks them
 const FRESH = /\/(content|settings|packs)\/.+\.(txt|scene|character|prop|world|json)$/i;
 const SERVER = /^\/(api|mcp|review|admin)(\/|$)|^\/admin\.html$/;
 const SCOPE = new URL(self.registration.scope).pathname;

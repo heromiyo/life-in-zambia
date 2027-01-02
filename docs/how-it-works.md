@@ -10,6 +10,14 @@ blood test
 blood build --target wasm32-unknown-unknown --emit cdylib --release -o ../play/engine/life/life-rules.wasm
 ```
 
+The graphics rules in `graphics-rules/` are a second small program: which pictures a device gets, when that may change, and nothing else. They are built with Blood 0.0.30:
+
+```sh
+cd graphics-rules
+sh build.sh                      # blood test, then play/engine/graphics/graphics-rules.wasm
+node ../tools/test-graphics.js   # the same rules in the page
+```
+
 Economy numbers (rent, prices, pay, family bonus, daily rewards) are settings in `play/settings/game-settings.json`. An admin changes them in the portal; none are fixed in the code.
 
 ## How state works

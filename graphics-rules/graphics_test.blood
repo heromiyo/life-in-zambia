@@ -1,0 +1,393 @@
+namespace graphics.rules_test
+
+/// A laptop on its first visit. What each number means: see graphics.blood, from F_WEBGL on.
+fn facts() -> Vec<i32> { [1, 0, 0, 0, 4, 8, 8, 900, 0, 1, 0, -1, -1, 0, -1, 0, 0, 0, 0, 0] }
+
+/// An ordinary phone: 3D, but not the detailed people.
+fn phone() -> Vec<i32> { [1, 0, 0, 0, 4, 4, 8, 360, 0, 1, 0, -1, -1, 0, -1, 0, 0, 0, 0, 0] }
+
+fn fresh() -> Vec<i32> { Vec.filled(graphics.rules.LEN, 0) }
+
+fn visit(f: Vec<i32>) -> Vec<i32> {
+    let s: Vec<i32> = fresh()
+    let _ = graphics.rules.begin(mut s, f)
+    s
+}
+
+fn here(s: [i32]) -> graphics.rules.State { graphics.rules.state_of(graphics.rules.state(s)) }
+
+/// A player looks at one scene for so many ms on a device that needs `ms` for a picture. Answers the time at the end.
+fn watch(mut s: [i32], from: i32, long: i32, ms: i32) -> i32 {
+    let t: i32 = from
+    while t < from + long {
+        t += ms
+        let _ = graphics.rules.frame(mut s, t, ms, ms, false)
+    }
+    t
+}
+
+fn next(r: i64) -> i64 { (r * 48_271) % 2_147_483_647 }
+
+// ---------- every change, and no other ----------
+
+test "the list of allowed changes is this one and no other" {
+    // from, to: Measuring 0, Flat 1, LoadingSimple 2, Simple 3, SimpleWaits 4, LoadingDetailed 5, Detailed 6, DetailedWaits 7
+    let yes: Vec<i32> = [1, 2, 5, 12, 15, 21, 23, 31, 34, 41, 43, 51, 52, 56, 61, 67, 71, 73, 76]
+    for a in 0..8u64 {
+        for b in 0..8u64 {
+            let key: i32 = (a * 10 + b).to_i32()
+            assert(graphics.rules.allowed(graphics.rules.state_of(a.to_i32()), graphics.rules.state_of(b.to_i32())) == yes.contains(key))
+        }
+    }
+}
+
+test "every state keeps its number" {
+    for a in 0..8u64 { assert(graphics.rules.state_of(a.to_i32()).code() == a.to_i32()) }
+}
+
+// ---------- where a visit begins ----------
+
+test "a strong device waits for the detailed people and then shows them" {
+    let s: Vec<i32> = visit(facts())
+    assert(here(s) == .LoadingDetailed)
+    assert(graphics.rules.shows(here(s)) == 0)
+    assert(graphics.rules.ready(mut s, 3000) == 1)
+    assert(here(s) == .Detailed)
+}
+
+test "a device that is not strong never asks for the detailed people" {
+    let f: Vec<i32> = phone()
+    let s: Vec<i32> = visit(f)
+    assert(here(s) == .LoadingSimple)
+    assert(graphics.rules.ready(mut s, 900) == 1)
+    assert(here(s) == .Simple)
+    assert(graphics.rules.level(s) == 3)
+}
+
+test "no 3D, no graphics chip, Data Saver, a very slow line and less movement begin with the flat pictures" {
+    for k in 0..5u64 {
+        let f: Vec<i32> = facts()
+        if k == 0 { f[0] = 0 } else if k == 4 { f[4] = 2 } else { f[k] = 1 }
+        let s: Vec<i32> = visit(f)
+        assert(here(s) == .Flat)
+        assert(graphics.rules.shows(here(s)) == 1)
+        assert(graphics.rules.why(s) == k.to_i32() + 2 || k == 3 || k == 4)
+    }
+}
+
+test "the player's own choice wins over Data Saver, but not over a device without 3D" {
+    let f: Vec<i32> = facts()
+    f[2] = 1
+    f[10] = 2
+    let s: Vec<i32> = visit(f)
+    assert(here(s) == .LoadingSimple)
+    f[10] = 1
+    f[2] = 0
+    let t: Vec<i32> = visit(f)
+    assert(here(t) == .Flat)
+    f[10] = 2
+    f[0] = 0
+    let u: Vec<i32> = visit(f)
+    assert(here(u) == .Flat)
+    assert(graphics.rules.choose(mut u, 2, 50) == -1)
+}
+
+test "a visit begins where the last one ended, and one higher when there was room" {
+    let f: Vec<i32> = facts()
+    f[11] = 1
+    f[12] = 600
+    let s: Vec<i32> = visit(f)
+    assert(here(s) == .LoadingSimple)
+    f[11] = 2
+    s = visit(f)
+    assert(here(s) == .LoadingDetailed)
+    assert(graphics.rules.level(s) == 2)
+    f[15] = 1
+    let t: Vec<i32> = visit(f)
+    assert(graphics.rules.level(t) == 3)
+    f[11] = 4
+    let u: Vec<i32> = visit(f)
+    assert(graphics.rules.level(u) == 4)
+    assert(here(u) == .LoadingDetailed)
+}
+
+test "a device that fell waits longer each time before it gets 3D again" {
+    let days: Vec<i32> = [2, 7, 21, 60, 60]
+    for k in 0..5u64 {
+        let f: Vec<i32> = facts()
+        f[11] = 0
+        f[13] = k.to_i32() + 1
+        f[12] = days[k] * 1440 - 1
+        let s: Vec<i32> = visit(f)
+        assert(here(s) == .Flat)
+        f[12] = days[k] * 1440 + 1
+        let t: Vec<i32> = visit(f)
+        assert(here(t) == .LoadingSimple)
+        assert(graphics.rules.level(t) == 2)
+    }
+}
+
+test "after a lost picture 3D is back in half an hour" {
+    let f: Vec<i32> = facts()
+    f[11] = 0
+    f[13] = 1
+    f[16] = 1
+    f[12] = 29
+    let s: Vec<i32> = visit(f)
+    assert(here(s) == .Flat)
+    f[12] = 31
+    let t: Vec<i32> = visit(f)
+    assert(here(t) != .Flat)
+}
+
+test "a device that found the detailed people too much gets them again after a week" {
+    let f: Vec<i32> = facts()
+    f[11] = 3
+    f[12] = 60
+    f[14] = 60
+    let s: Vec<i32> = visit(f)
+    assert(here(s) == .LoadingSimple)
+    f[14] = 1440 * 7 + 1
+    let t: Vec<i32> = visit(f)
+    assert(here(t) == .LoadingDetailed)
+}
+
+test "who gets what on the first visit" {
+    // memory, processors, short side, apple, line, then: 2 simple people, 5 detailed people, and the level
+    let list: Vec<Vec<i32>> = [
+        [8, 8, 900, 0, 4, 5, 3], [4, 4, 768, 0, 4, 5, 3], [4, 2, 768, 0, 4, 2, 2], [-1, 8, 900, 1, 0, 5, 3], [-1, -1, 800, 0, 0, 5, 3],
+        [8, 8, 412, 0, 4, 5, 3], [4, 8, 360, 0, 4, 2, 3], [2, 8, 360, 0, 4, 2, 2], [0, 4, 320, 0, 3, 2, 2], [4, 4, 360, 0, 4, 2, 2],
+        [-1, 6, 390, 1, 4, 5, 3], [8, 8, 900, 0, 3, 2, 3],
+    ]
+    for q in list {
+        let f: Vec<i32> = facts()
+        for i in 0..2u64 { f[5 + i] = q[i] }
+        f[7] = q[2]
+        f[8] = q[3]
+        f[4] = q[4]
+        let s: Vec<i32> = visit(f)
+        assert(graphics.rules.state(s) == q[5])
+        assert(graphics.rules.level(s) == q[6])
+    }
+}
+
+test "a slow phone with the flat pictures gets fewer people, from the next scene on" {
+    let f: Vec<i32> = phone()
+    f[2] = 1
+    let s: Vec<i32> = visit(f)
+    for k in 0..400u64 { let _ = graphics.rules.flat(mut s, k.to_i32() * 40, 480) }
+    assert(graphics.rules.crowd(s) == 20)
+    let _ = graphics.rules.scene(mut s, 16_000)
+    let some: i32 = graphics.rules.crowd(s)
+    assert(some < 20 && some >= 3)
+    for k in 400..9000u64 { let _ = graphics.rules.flat(mut s, k.to_i32() * 40, 480) }
+    let _ = graphics.rules.scene(mut s, 360_000)
+    assert(graphics.rules.crowd(s) == 3)
+    let t: Vec<i32> = visit(f)
+    for k in 0..4000u64 { let _ = graphics.rules.flat(mut t, k.to_i32() * 40, 128) }
+    let _ = graphics.rules.scene(mut t, 160_000)
+    assert(graphics.rules.crowd(t) == 20)
+}
+
+// ---------- waiting ----------
+
+test "nobody waits for a picture for ever" {
+    let s: Vec<i32> = visit(facts())
+    assert(graphics.rules.tick(mut s, 29_000) == 0)
+    assert(graphics.rules.tick(mut s, 30_100) == 1)
+    assert(here(s) == .LoadingSimple)
+    assert(graphics.rules.tick(mut s, 45_000) == 0)
+    assert(graphics.rules.tick(mut s, 45_200) == 1)
+    assert(here(s) == .Flat)
+}
+
+test "the wait is short once the player needs the picture" {
+    let s: Vec<i32> = visit(facts())
+    assert(graphics.rules.needed(mut s, 2000) == 1)
+    assert(graphics.rules.needed(mut s, 2100) == 0)
+    assert(graphics.rules.tick(mut s, 9900) == 0)
+    assert(graphics.rules.tick(mut s, 10_100) == 1)
+    assert(here(s) == .LoadingSimple)
+    assert(graphics.rules.tick(mut s, 15_000) == 0)
+    assert(graphics.rules.tick(mut s, 15_200) == 1)
+    assert(here(s) == .Flat)
+}
+
+test "missing files lead to the simple people, a broken 3D to the flat pictures, and nothing was shown before" {
+    let s: Vec<i32> = visit(facts())
+    assert(graphics.rules.missing(mut s, 500) == 1)
+    assert(here(s) == .LoadingSimple)
+    assert(graphics.rules.missing(mut s, 600) == -1)
+    assert(graphics.rules.broken(mut s, 700) == 1)
+    assert(here(s) == .Flat)
+    assert(graphics.rules.ready(mut s, 800) == -1)
+}
+
+// ---------- too slow ----------
+
+test "a slow device keeps the style until the next scene, and steps down there" {
+    let s: Vec<i32> = visit(facts())
+    let _ = graphics.rules.ready(mut s, 1000)
+    let t: i32 = watch(mut s, 1000, 20_000, 60)
+    assert(here(s) == .DetailedWaits)
+    assert(graphics.rules.shows(here(s)) == 3)
+    assert(graphics.rules.level(s) == 3)
+    assert(graphics.rules.scene(mut s, t) == 1)
+    assert(here(s) == .Detailed)
+    assert(graphics.rules.level(s) == 2)
+    t = watch(mut s, t, 20_000, 60)
+    assert(here(s) == .DetailedWaits)
+    assert(graphics.rules.scene(mut s, t) == 1)
+    assert(here(s) == .Simple)
+    assert(graphics.rules.memory(mut s, 0) == 2)
+    assert(graphics.rules.memory(mut s, 2) == 1)
+    assert(graphics.rules.memory(mut s, 0) == -1)
+}
+
+test "from the sharpest level the detailed people stay and only the sharpness goes" {
+    let f: Vec<i32> = facts()
+    f[11] = 4
+    f[12] = 10
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 1000)
+    let t: i32 = watch(mut s, 1000, 20_000, 60)
+    assert(graphics.rules.scene(mut s, t) == 1)
+    assert(here(s) == .Detailed)
+    assert(graphics.rules.level(s) == 3)
+}
+
+test "a slow phone walks down one scene at a time and ends at the flat pictures" {
+    let f: Vec<i32> = phone()
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 0)
+    let t: i32 = 0
+    let levels: Vec<i32> = [2, 1, 0]
+    for want in levels {
+        t = watch(mut s, t, 12_000, 70)
+        assert(here(s) == .SimpleWaits)
+        let _ = graphics.rules.scene(mut s, t)
+        assert(graphics.rules.level(s) == want)
+    }
+    assert(here(s) == .Flat)
+    assert(graphics.rules.memory(mut s, 0) == 0)
+    assert(graphics.rules.memory(mut s, 1) == 1)
+    assert(graphics.rules.memory(mut s, 4) == 0)
+}
+
+test "one slow look is not enough, and a hiccup never counts" {
+    let s: Vec<i32> = visit(facts())
+    let _ = graphics.rules.ready(mut s, 0)
+    let t: i32 = watch(mut s, 0, 4200, 60)
+    assert(here(s) == .Detailed)
+    for _ in 0..20u64 {
+        t = watch(mut s, t, 3000, 30)
+        t += 400
+        let _ = graphics.rules.frame(mut s, t, 400, 400, false)
+    }
+    assert(here(s) == .Detailed)
+}
+
+test "a hidden page is never measured" {
+    let s: Vec<i32> = visit(facts())
+    let _ = graphics.rules.ready(mut s, 0)
+    for k in 0..900u64 { let _ = graphics.rules.frame(mut s, k.to_i32() * 400, 400, 400, true) }
+    assert(here(s) == .Detailed)
+}
+
+test "a fast device never goes up in the middle of a visit, only at the next one" {
+    let f: Vec<i32> = facts()
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 0)
+    let t: i32 = 0
+    for _ in 0..6u64 {
+        t = watch(mut s, t, 20_000, 16)
+        let _ = graphics.rules.scene(mut s, t)
+        assert(graphics.rules.level(s) == 3)
+    }
+    assert(graphics.rules.memory(mut s, 3) == 1)
+}
+
+test "a picture that hardly moves, and a lost one, give way at once" {
+    let f: Vec<i32> = phone()
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 0)
+    let _ = watch(mut s, 0, 9000, 400)
+    assert(here(s) == .Flat)
+    assert(graphics.rules.why(s) == graphics.rules.WHY_DROWNING)
+    let u: Vec<i32> = visit(facts())
+    let _ = graphics.rules.ready(mut u, 0)
+    assert(graphics.rules.lost(mut u, 50) == 1)
+    assert(here(u) == .Flat)
+    assert(graphics.rules.memory(mut u, 4) == 1)
+}
+
+test "a player who wants 3D keeps it, at the lightest" {
+    let f: Vec<i32> = phone()
+    f[10] = 2
+    let s: Vec<i32> = visit(f)
+    let _ = graphics.rules.ready(mut s, 0)
+    let t: i32 = 0
+    for _ in 0..6u64 {
+        t = watch(mut s, t, 12_000, 300)
+        let _ = graphics.rules.scene(mut s, t)
+    }
+    assert(here(s) == .Simple)
+    assert(graphics.rules.level(s) == 1)
+}
+
+test "the player's switch works at once, both ways" {
+    let s: Vec<i32> = visit(facts())
+    let _ = graphics.rules.ready(mut s, 0)
+    assert(graphics.rules.choose(mut s, 1, 10) == 1)
+    assert(here(s) == .Flat)
+    assert(graphics.rules.choose(mut s, 1, 20) == 0)
+    assert(graphics.rules.choose(mut s, 2, 30) == 1)
+    assert(here(s) == .LoadingDetailed)
+    assert(graphics.rules.choose(mut s, 9, 40) == -1)
+}
+
+// ---------- whatever happens, in any order ----------
+
+test "in any order of events the style on the screen changes only where it may, and never goes up by itself" {
+    for seed in 1..120u64 {
+        let f: Vec<i32> = facts()
+        f[19] = (seed % 2).to_i32()
+        f[11] = (seed % 6).to_i32() - 1
+        f[12] = 5000
+        let s: Vec<i32> = visit(f)
+        let r: i64 = seed.to_i64() * 7919
+        let t: i32 = 0
+        for _ in 0..260u64 {
+            r = next(r)
+            let what: i32 = (r % 12).to_i32()
+            r = next(r)
+            let ms: i32 = 10 + (r % 90).to_i32()
+            let was: graphics.rules.State = here(s)
+            let saw: i32 = graphics.rules.shows(was)
+            let level: i32 = graphics.rules.level(s)
+            if what >= 7 { t = watch(mut s, t, 1500, ms) } else {
+                t += 100
+                let _ = match what {
+                    0 => graphics.rules.ready(mut s, t),
+                    1 => graphics.rules.missing(mut s, t),
+                    2 => if r % 9 == 0 { graphics.rules.lost(mut s, t) } else { 0 },
+                    3 => graphics.rules.needed(mut s, t),
+                    4 => graphics.rules.tick(mut s, t),
+                    5 => if r % 9 == 0 { graphics.rules.choose(mut s, (r % 3).to_i32(), t) } else { 0 },
+                    _ => graphics.rules.scene(mut s, t),
+                }
+            }
+            let now: graphics.rules.State = here(s)
+            let sees: i32 = graphics.rules.shows(now)
+            assert(graphics.rules.level(s) >= 0 && graphics.rules.level(s) <= 4)
+            assert((graphics.rules.level(s) == 0) == (now == .Flat))
+            if what < 7 && now != was { assert(graphics.rules.allowed(was, now)) }
+            // once something is on the screen, only these may change it: a new scene, a lost picture, the player, a picture that hardly moves
+            if saw > 0 && sees != saw {
+                assert(what == 6 || what == 2 || what == 5 || graphics.rules.why(s) == graphics.rules.WHY_DROWNING)
+                if what != 5 { assert(sees < saw && sees > 0) }
+            }
+            if what != 5 && saw > 0 { assert(graphics.rules.level(s) <= level) }
+        }
+    }
+}

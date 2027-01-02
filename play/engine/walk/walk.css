@@ -29,3 +29,6 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media(min-width:900px) and (orientation:landscape){#say{left:auto;right:20px;bottom:20px;transform:none;width:min(440px,38vw);max-height:calc(100vh - 120px)}#sheet{place-items:center}#sheet>div{border-radius:18px}}
 @media(max-height:480px){#say{left:auto;right:10px;transform:none;width:46vw;max-height:calc(100vh - 20px)}#words{font-size:17px}#foot button{min-height:48px}#top{right:calc(46vw + 20px)}#hint{bottom:90px}}
 @media(prefers-reduced-motion:reduce){#hint i,#big,#say{animation:none}}
+
+/* the picture steps down only behind this */
+#dark{position:fixed;inset:0;background:#05070f;opacity:0;transition:opacity .35s;pointer-events:none;z-index:1}#dark.on{opacity:1}

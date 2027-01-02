@@ -1,6 +1,6 @@
 // STAGE: draws in 3D exactly what the flat picture would draw at the same moment. It takes the same description of the picture
 // (`o`, see picture() in engine/pictures/pictures.js): the place, the year, the hour, the power cut, and who stands where doing
-// what. So the story, the people, their words and their movements stay in one place, and the two can change over mid-scene.
+// what. So the story, the people, their words and their movements stay in one place.
 // People come from engine/walk/people.js, shapes from engine/walk/kit.js, places from places.js. Nothing is downloaded for a scene.
 // On a device that can carry them (`fine`), fine.js draws the same people in detail, and everything throws a real shadow.
 'use strict';
@@ -47,7 +47,7 @@ function Writer(canvasOf, year) { // one picture of 1024 by 512 (drawn at half t
 }
 
 // gl: { canvas, context? }. canvasOf(w, h): a new 2D canvas. looks: the flat pictures' LOOKS. art(name): an artist's picture, if any.
-function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, levels = LIZ.FIT_LEVELS, fine = null }) {
+function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, levels = LIZ.Graphics.LEVELS, fine = null }) {
   const T = LIZ.Mini, K = LIZ.WalkKit, W = LIZ.Places3D, ren = new T.WebGLRenderer({ canvas, context, antialias: level > 1, stencil: !!fine }), cam = new T.PerspectiveCamera(36, 1, .2, 420), scene = new T.Scene(), U = K.Light(T); let Q = levels[level], px = 1;
   Object.assign(U, { uDay: { value: 1 }, uTop: { value: new T.Vector3() }, uLow: { value: new T.Vector3() }, uSunAt: { value: new T.Vector3(0, 1, 0) }, uCloud: { value: 1 }, uPx: { value: 1 }, uOn: { value: 1 }, uWide: { value: 60 }, uShade: { value: 0 } }); U.uFogFar.value = 190;
   // a look that is new in the flat pictures gets clothes here by itself, from what it says about them
@@ -107,8 +107,9 @@ function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, 
 
   // ---------- one picture ----------
   // o: as picture(). dt: seconds since the last one.
+  let last = null;
   function draw(o, dt) {
-    enter(o.place, o.year); const t = o.t; U.uTime.value = t; const L = light(o), def = set.def, free = { w: o.vw / o.w, h: o.vh / o.h }, big = def.grass; used = {}; frameNo++;
+    last = o; enter(o.place, o.year); const t = o.t; U.uTime.value = t; const L = light(o), def = set.def, free = { w: o.vw / o.w, h: o.vh / o.h }, big = def.grass; used = {}; frameNo++;
     const many = {}; for (const k in pool) for (const m of pool[k]) m.visible = false; for (const s of set.steps) s(t);
     // the same people as in the flat picture, each remembered by the part they play, so they move on and never jump
     let speaker = null, n = 0, sitters = 0; const zOf = d => -d * .82, room = o.people.length;
@@ -135,13 +136,13 @@ function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, 
     if (set.e.water) { const arrive = o.arrive ?? 9; if (set.e.water.barge && arrive > 0) { const x = 2.2 - (1 - Math.min(1, arrive / 7)) ** 2 * 26 + Math.sin(t * .5) * .1; mover('barge', [], x, -.1 + Math.sin(t * .9) * .05, -14); rowers(x, -14, 6, 1.1, t); } else boat(1.6 + Math.sin(t * .12) * 3, -9.4, t, 0); boat(-3.5 + Math.sin(t * .1 + 2) * 1.4, -12, t + 1, 1); }
     if (set.e.goats) for (const [x, z, c, d] of [[-9.2, -7.6, '#e8e0d2', 0], [8.4, -7, '#6b4a33', 2.6]]) mover('goat', [c], x + Math.sin(t * .4 + x) * .2, 0, z, d + Math.sin(t * .3 + x) * .2);
     // where we stand: close enough to read a face, moving a little, so near and far slide past each other
-    const key = (o.scene || o.place) + o.year; if (key !== seenKey) { seenKey = key; since = t; cv = null; }
+    const key = (o.scene || o.place) + o.year; if (key !== seenKey) { seenKey = key; since = o.still ? t - 9 : t; cv = null; }
     const need = (o.span || 4) + 1.35, aspect = o.vw / o.vh, tall = Math.max(3.75, need / aspect) * (L.inside ? .93 : 1), fov = 36, D0 = tall / 2 / Math.tan(fov * Math.PI / 360), open = ease(1 - (t - since) / 4.5), drift = o.still ? 0 : 1, focus = speaker ? speaker.x : 0;
     if (!cv) cv = { f: 0, d: D0 }; const m = 1 - Math.exp(-dt * 1.3); cv.f += (focus * .2 - cv.f) * m; cv.d += (D0 * (speaker ? .96 : 1) - cv.d) * m; look.yaw += (look.want - look.yaw) * (1 - Math.exp(-dt * 8)); if (t - look.at > 3.5) look.want *= Math.exp(-dt * .8);
     const yaw = Math.sin(t * .13) * .085 * drift + look.yaw + open * .2, d = cv.d * (1 + open * (L.inside ? .04 : .28)), ty = tall * .41, cy = ty + .42 + open * 1.3 * (L.inside ? .1 : 1), cx = cv.f + Math.sin(yaw) * d, cz = -.5 + Math.cos(yaw) * d;
     cam.fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) / free.h) * 180 / Math.PI; cam.aspect = o.w / o.h; U.uWide.value = clamp(50 * aspect * .9, 22, 76); cam.shift.x = free.w - 1; cam.shift.y = 1 - free.h; cam.position.set(cx, cy, cz); cam.lookAt(cv.f, ty, -.5);
     bubble.visible = !!speaker; if (speaker) { const u = bubble.material.uniforms, s = .62; u.at.value.set(speaker.x + .36, 2.13 * speaker.tall, speaker.z); u.size.value.set(s, s * .72); }
-    ren.clear = L.inside ? [.1, .065, .04] : [0, 0, 0]; if (detail) { U.uShade.value = L.inside || set.e.water ? 0 : o.feel === 'sad' ? .2 : lerp(.2, .42, L.day); for (const [m, s] of shaded) s.visible = detail.on !== false && U.uShade.value > 0 && (!m || m.visible); detail.draw(dt, t, cam, people.list); ren.info.fine = detail.shown; } people.draw(dt, t, cam, Q.crowd + 24); ren.render(scene, cam); return ren.info.render;
+    ren.clear = L.inside ? [.1, .065, .04] : [0, 0, 0]; if (detail) { U.uShade.value = L.inside || set.e.water ? 0 : o.feel === 'sad' ? .2 : lerp(.2, .42, L.day); for (const [m, s] of shaded) s.visible = detail.on !== false && U.uShade.value > 0 && (!m || m.visible); detail.draw(dt, t, cam, people.list); ren.info.fine = detail.shown; for (const q of people.list) if (q.show && !q.fine) q.show = false; /* one style on one screen: nobody simple among the detailed */ } ren.air = false; ren.info.simple = people.draw(dt, t, cam, Q.crowd + 24); ren.render(scene, cam); return ren.info.render;
   }
   const paddler = (id, x, y, z, yaw, t, top) => { let q = who.get(id); if (!q) { const C = looks.m1; q = people.add({ kind: 'm1', skin: BRIGHT(C.skin), top, bottom: '#6b5436' }); as(q, 'm1', { year: 2000, top, bottom: '#6b5436' }); who.set(id, q); } q.seen = frameNo; q.show = true; q.act = 'paddle'; q.x = x; q.y = y; q.z = z; q.yaw = yaw; q.phase = 0; };
   const boat = (x, z, t, i) => { mover('canoe', [], x, -.12 + Math.sin(t * 1.3 + i) * .03, z, .08); for (const k of i ? [0] : [-.9, .8]) paddler('boat' + i + k, x + k, -.1, z, Math.PI / 2, t, k < 0 ? '#f2ead2' : '#c8472b'); };
@@ -149,8 +150,30 @@ function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, 
   // riding a bicycle and paddling a boat: two more movements for engine/walk/people.js
   LIZ.WALK_ACTS.ride = (o, t, s) => { const a = Math.sin(t * 5 + s), b = Math.cos(t * 5 + s); o.set([.95 + a * .38, .95 - a * .38, 1.15 + b * .4, 1.15 - b * .4, .95, .95, .02, .02, .35, .35, .32, 0, -.2, 0]); };
   LIZ.WALK_ACTS.paddle = (o, t) => { const a = Math.sin(t * 2.4); o.set([1.3, 1.3, 1.5, 1.5, .9 + a * .35, 1.2 + a * .45, .1, .1, .7, .6, .2 + a * .2, a * .25, 0, -.42]); };
+
+  // ---------- the same people in small pictures ----------
+  // The cards of "Who are you?" and the people of the history clips are photographed here, by the same camera and chip that draw the
+  // scene, so they always look like the people in it. Nothing else in the picture is drawn: there is air around them.
+  const booth = new T.Scene(), actors = LIZ.WalkPeople(T, U, KINDS, { nearAt: 999, far: 999 }), lens = new T.PerspectiveCamera(9, 1, .5, 400), troupe = []; booth.add(actors.group); if (detail) booth.add(detail.group); let sheet = null, boothT = 0;
+  function pose(q, p, t, i) { const look = looks[p.look] ? p.look : 'm1', C = looks[look], hold = p.holds === 'flag' || p.holds === 'paper' ? '-' + p.holds : '', kind = (p.elder ? 'elder' : look) + hold, face = p.face || 1;
+    if (q.kind !== kind || q.look0 !== look) { q.kind = kind; q.look0 = look; const Z = OWN[look] || {}; q.skin = BRIGHT(C.skin); q.top = BRIGHT(Z.top || C.top); q.bottom = BRIGHT(Z.bottom || C.skirt || C.leg); q.accent = BRIGHT(p.elder ? '#5a4734' : C.wrap || C.tie || (C.hat === 'hood' ? C.top : C.in)); q.print = C.print || '#f6c445'; q.pattern = C.print ? 1 + i % 3 : 0; q.tall = p.elder ? .97 : C.f ? .96 : 1; q.dye(); }
+    as(q, look, { year: p.year || 2000, elder: !!p.elder, seated: p.pose === 'sit', team: !!C.shorts, hold: hold.slice(1), role: p.own ? 'you' : undefined, n: p.n || 0 }); const walking = p.pose === 'walk', sad = p.feel === 'sad'; q.show = true; q.speed = walking ? 1.1 : 0; q.yaw = walking ? face * 1.35 : p.turn != null ? p.turn : face * .42;
+    q.act = walking ? 'walk' : sad && p.pose !== 'talk' ? 'hush' : hold === '-flag' && p.pose !== 'sit' ? 'flag' : LIZ.WALK_ACTS[p.pose] ? p.pose : 'idle'; q.nod = sad ? .2 : 0; q.sad = sad ? 1 : p.feel === 'steady' || p.feel === 'angry' ? .5 : 0; q.mouth = p.pose === 'talk' ? .25 + .75 * Math.abs(Math.sin(t * 8 + i)) * Math.abs(Math.sin(t * 2.3)) : p.pose === 'cheer' ? .7 : 0; q.look = 0; q.warm = 0; }
+  // list: [{ look, pose, face, holds, feel, elder, year, x, y }], x and y in metres; high: metres from the bottom to the top of the picture
+  function shoot(list, mid, high, dt, fov, glow = 1) { const t = (boothT += dt), D = high / 2 / Math.tan(fov * Math.PI / 360), fog = U.uFogFar.value; while (troupe.length < list.length) troupe.push(actors.add({ kind: 'm1', phase: troupe.length * 2.399 % 6.28 })); troupe.forEach((q, i) => { if (i < list.length) { pose(q, list[i], t, i); q.x = list[i].x; q.y = list[i].y; q.z = 0; } else q.show = false; });
+    U.uTime.value = t; U.uFogFar.value = 1e5; U.uAmb.value.set(.66 * glow, .63 * glow, .6 * glow); U.uMoon.value.set(1.12 * glow, 1.05 * glow, .94 * glow); U.uMoonDir.value.set(.42, .5, .76).normalize(); U.uFlood.value.set(0, 0, 0); U.uFlash.value.set(0, 0, 0); U.uShade.value = 0;
+    lens.fov = fov; lens.aspect = ren.w / ren.h; lens.position.set(mid[0], mid[1], D); lens.lookAt(mid[0], mid[1], 0); ren.air = true; if (detail) { detail.draw(dt, t, lens, troupe, 999); for (const q of troupe) if (!q.fine) q.show = false; } ren.info.boothSimple = actors.draw(dt, t, lens); ren.info.boothFine = detail ? detail.shown : 0; ren.render(booth, lens); ren.air = false; U.uFogFar.value = fog; }
+  const again = () => { if (last) draw(last, 0); }; // the scene back on the screen, before anybody has seen anything else
+  // One person, from the head to the hips: the picture on a card.
+  function portrait(id, w, h, more = {}) { const c = canvasOf(w, h), g = c.getContext('2d'), k = Math.min(ren.w / w, ren.h / h), W1 = w * k, H1 = h * k, high = 1.06 * ren.h / H1; for (const q of troupe) { q.pose3 = null; q.asKey = ''; } shoot([{ look: id, x: 0, y: 0, pose: 'idle', turn: .3, own: 1, ...more }], [0, looks[id] && looks[id].f ? 1.28 : 1.32], high, .016, 17); g.drawImage(canvas, (ren.w - W1) / 2, (ren.h - H1) / 2, W1, H1, 0, 0, w, h); again(); return c; }
+  // Many people on one sheet: a grid that fills the picture. Answers where each one is, and how many points a metre has.
+  function crew(list, dt, glow) { const n = list.length; if (!n) return null; let best = null; for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols), k = Math.min(ren.w / cols / 1.9, ren.h / rows / 2.5); if (!best || k > best.k) best = { cols, rows, k }; } const { cols, rows, k } = best, cw = ren.w / cols, ch = ren.h / rows; // 1.9 by 2.5 metres: arms up and wide
+    const same = {}; shoot(list.map((p, i) => ({ ...p, n: (same[p.look] = (same[p.look] ?? -1) + 1), x: (i % cols + .5) * cw / k, y: -((i / cols | 0) + 1) * ch / k + .22 })), [ren.w / k / 2, -ren.h / k / 2], ren.h / k, dt, 9, glow); if (!sheet) sheet = canvasOf(ren.w, ren.h); if (sheet.width !== ren.w || sheet.height !== ren.h) { sheet.width = ren.w; sheet.height = ren.h; } const g = sheet.getContext('2d'); g.clearRect(0, 0, ren.w, ren.h); g.drawImage(canvas, 0, 0);
+    return { sheet, k, cw, ch, at: i => [(i % cols) * cw, (i / cols | 0) * ch], foot: .22 }; }
+  // A whole scene as one still picture, at any size: the two halves of "My Lusaka street".
+  function still(o, w, h) { const was = { w: ren.w, h: ren.h, last, key: seenKey, since, cv, px: U.uPx.value }; ren.setSize(w, h); U.uPx.value = h / 720; last = null; for (let i = 0; i < 3; i++) draw({ ...o, w, h, t: o.t + i * .05, still: 1, scene: 'still' + o.year }, .1); const c = canvasOf(w, h); c.getContext('2d').drawImage(canvas, 0, 0); ren.setSize(was.w, was.h); U.uPx.value = was.px; seenKey = was.key; since = was.since; cv = was.cv; last = was.last; again(); return c; }
   function size(w, h, dpr) { px = Math.min(detail && Q.fineMax || Q.max, dpr * Q.px); const W0 = Math.max(2, Math.round(w * px)), H0 = Math.max(2, Math.round(h * px)); if (ren.w !== W0 || ren.h !== H0) ren.setSize(W0, H0); U.uPx.value = stars.px.value = H0 / 720; return px; }
-  return { draw, size, ren, cam, U, get crowd() { return Q.crowd; }, get detail() { return detail; }, plain() { if (!detail) return; detail.group.visible = false; for (const [, s] of shaded) s.visible = false; for (const q of people.list) { q.as = null; q.fine = false; } detail = null; as = () => {}; }, setLevel(l) { if (!levels[l]) return; Q = levels[l]; for (const s of sets) if (s.seats) s.seats.show(Q.seats); }, turn(dx, t) { look.want = clamp(look.want - dx, -.55, .55); look.at = t; } };
+  return { draw, size, ren, cam, U, portrait, crew, still, again, get crowd() { return Q.crowd; }, get detail() { return detail; }, plain() { if (!detail) return; detail.group.visible = false; for (const q of troupe) { q.as = null; q.asKey = ''; q.fine = false; } for (const [, s] of shaded) s.visible = false; for (const q of people.list) { q.as = null; q.fine = false; } detail = null; as = () => {}; }, setLevel(l) { if (!levels[l]) return; Q = levels[l]; for (const s of sets) if (s.seats) s.seats.show(Q.seats); }, turn(dx, t) { look.want = clamp(look.want - dx, -.55, .55); look.at = t; } };
 }
 LIZ.Stage3D = Stage; LIZ.STAGE3D_KINDS = KINDS;
 if (typeof module === 'object' && module.exports) module.exports = LIZ;

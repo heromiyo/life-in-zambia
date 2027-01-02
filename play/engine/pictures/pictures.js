@@ -204,8 +204,9 @@ function fireworks(g, w, hy, U, t) { const C = ['#ffd54a', '#ff6a3c', '#5ee06a',
 
 // A small ready picture of each look, for the "Who are you?" tiles: drawn once, at once, with no download.
 const tiles = {};
-function tile(id) { if (tiles[id]) return tiles[id]; const c = document.createElement('canvas'); c.width = 150; c.height = 190; const g = c.getContext('2d'), b = g.createLinearGradient(0, 0, 0, 190); b.addColorStop(0, '#f2c46a'); b.addColorStop(1, '#c9683a'); g.fillStyle = b; g.fillRect(0, 0, 150, 190); person(g, id, 72, 272, 250, { t: .4 }); return (tiles[id] = c.toDataURL('image/png')); }
+function tile(id) { if (tiles[id]) return tiles[id]; const c = document.createElement('canvas'); c.width = 150; c.height = 190; const g = c.getContext('2d'), b = g.createLinearGradient(0, 0, 0, 190); b.addColorStop(0, '#f2c46a'); b.addColorStop(1, '#c9683a'); g.fillStyle = b; g.fillRect(0, 0, 150, 190); person(g, id, 72, 272, 250, { t: .4 }); return (tiles[id] = c); }
 
-LIZ.Pictures = { artOf: name => (ART[name] && ART[name].ok ? ART[name].im : null), person, picture, tile, art, LOOKS, PLACE_ART, PLACES: Object.keys(PLACE_ART), kit: { lerp, clamp, rr, box, disc, poly, limb, person, flag, flagYear, sign, windows, house, hut, tree, bus, countryBus, bicycle, stall, shade, train, block, canoe, barge, fireworks, TAU } };
+// actor: while an event plays over the 3D scene, its people are drawn by the 3D too (engine/three-d/view3d.js), so they stay the same people.
+LIZ.Pictures = { actor: null, artOf: name => (ART[name] && ART[name].ok ? ART[name].im : null), person, picture, tile, art, LOOKS, PLACE_ART, PLACES: Object.keys(PLACE_ART), kit: { lerp, clamp, rr, box, disc, poly, limb, person: (...a) => (LIZ.Pictures.actor || person)(...a), flag, flagYear, sign, windows, house, hut, tree, bus, countryBus, bicycle, stall, shade, train, block, canoe, barge, fireworks, TAU } };
 if (typeof module === 'object' && module.exports) module.exports = LIZ;
 })(typeof self !== 'undefined' ? self : globalThis);

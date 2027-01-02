@@ -6,7 +6,7 @@ Before you change anything in this repository, read these, in this order:
 2. [CONTRIBUTING.md](CONTRIBUTING.md): the folder layout, naming rules, file formats and the checks to run.
 3. [play/packs/README.md](play/packs/README.md): how to add a story, person, place, thing, sound or language without touching the engine.
 4. [docs/content-rules.md](docs/content-rules.md): what may be said about history and living people.
-5. [research/blood/blood-guide.md](research/blood/blood-guide.md): how the Blood rules and the live simulation are written and built. Only needed for work in `rules/`.
+5. [research/blood/blood-guide.md](research/blood/blood-guide.md): how the Blood rules and the live simulation are written and built. Only needed for work in `rules/` or `graphics-rules/`.
 
 Rules that always hold:
 
@@ -17,5 +17,5 @@ Rules that always hold:
 - Settings such as prices, rent and pay are in `play/settings/`, not numbers in code.
 - Don't add a photo, model, sound or font unless its licence allows sharing, and add it to `CREDITS.md`.
 - Never put keys, private messages or personal details in a file or a commit message.
-- Run the checks listed in the README, and the rules tests (`cd rules && blood test`) if you changed the rules, before you propose a change.
+- Run the checks listed in the README, and the rules tests (`cd rules && blood test`, or `cd graphics-rules && sh build.sh`) if you changed the rules, before you propose a change.
 - A person reads and understands every change before it is merged. Say in the pull request which parts an AI wrote.

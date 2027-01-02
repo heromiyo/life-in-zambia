@@ -143,7 +143,7 @@ The game needs people who look Zambian, in clothes that fit their time. You need
 - No sign-up, no tracking, and no calls to other sites while playing.
 - The source of `play/engine/world/world-sim.wasm` is missing for now, as the README says. Please don't send a changed copy of that file.
 - After changing a chapter or a lesson, run `node tools/make-pages.js` to remake the plain history pages.
-- Money, time and needs belong to the Blood rules in `rules/`. The page never changes money itself. Run `cd rules && blood test` if you change them.
+- Money, time and needs belong to the Blood rules in `rules/`. The page never changes money itself. Run `cd rules && blood test` if you change them. How the game is drawn on each device belongs to `graphics-rules/`: no other file decides it. Run `cd graphics-rules && sh build.sh` if you change that.
 - Packs are read, loaded and checked in `play/engine/packs/`. A pack never holds code. `node tools/test-packs.js` runs their tests.
 - For anything big, open an issue first so nobody wastes a weekend. [docs/VISION.md](docs/VISION.md) says what we're aiming for.
 - Using an AI to write code is fine. Read it, run it and understand it before you send it, and say so in the pull request. AI agents read [AGENTS.md](AGENTS.md) first.

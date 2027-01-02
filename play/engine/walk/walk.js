@@ -5,14 +5,16 @@
 const LIZ = root.LIZ = root.LIZ || {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f, ease = f => f * f * (3 - 2 * f);
 const turnTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-// How much a phone has to do, from the most to the least. It steps down by itself when pictures come too slowly.
-const LEVELS = [{ px: 1.5, stand: 1, near: 13, people: 190 }, { px: 1.2, stand: .85, near: 10, people: 150 }, { px: 1, stand: .7, near: 8, people: 120 }, { px: .8, stand: .5, near: 6.5, people: 90 }, { px: .65, stand: .35, near: 5, people: 64 }];
+// What each level of the graphics rules (engine/graphics) means here, 1 to 4. detailed: how many of the people near you are the
+// detailed ones, and how far off (m). Nothing in this file chooses a level: the page gives it, and changes it only behind a dark picture.
+const LEVELS = [null, { px: .65, stand: .35, people: 64 }, { px: .8, stand: .5, people: 90, detailed: 16, far: 18 }, { px: 1.2, stand: .85, people: 150, detailed: 24, far: 24 }, { px: 1.5, stand: 1, people: 190, detailed: 40, far: 32 }];
 
-function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], look = {}, ui, sound = null, sparks = null, level = 1, quality = 2, dpr = 1, seed = 1964, fine = null }) {
+function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], look = {}, ui, sound = null, sparks = null, level = 3, quality = 2, dpr = 1, seed = 1964, fine = null }) {
   const K = LIZ.WalkKit, U = K.Light(THREE), rnd = K.dice(seed), place = LIZ.WalkPlaces[world.place](THREE, K, U, { map, rnd, quality }), people = LIZ.WalkPeople(THREE, U, place.kinds), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, width / height, .12, 700);
   sc.add(place.scene); sc.add(people.group); const fire = sparks && K.Sparks(THREE, sparks); if (fire) sc.add(fire.mesh);
-  // On a strong device those near you are the detailed people (engine/three-d/fine.js); further off, and until the models are here, the simple ones.
-  Object.assign(U, { uShade: { value: .3 } }); let detail = fine ? LIZ.FinePeople(THREE, U, fine) : null, close = [], sorted = 0; if (detail) sc.add(detail.group);
+  // Where the rules say so, the people near you are the detailed ones (engine/three-d/fine.js), from the first picture on; far off, where a
+  // person is a few points high, the simple ones stand in for them.
+  Object.assign(U, { uShade: { value: .3 } }); let detail = fine ? LIZ.FinePeople(THREE, U, fine) : null, close = [], sorted = 0, chosen = new Set(); if (detail) sc.add(detail.group);
   const warmAt = (x, z) => { let w = 0; for (const l of place.lamps) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 60) w += l.i * 1.15 / (1 + d * .3); } return Math.min(1.3, w); };
   const crowd = place.people.map(p => { const o = people.add(p); if (!p.warm) o.warm = warmAt(p.x, p.z); o.home = { act: o.act, yaw: o.yaw }; return o; });
 
@@ -37,6 +39,7 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
   // go to the next words; if they are said somewhere else, the people walk ahead and you follow
   function forward() {
     step = trip.next(); if (!step) return finish();
+    if (step.moved && ui.cut) ui.cut();
     if (step.moved) { for (const [r, p] of Object.entries(step.stop.people)) send(cast[r], p.x, p.z); ui.rest(nameOf(first())); state = S.walk; panelGoal = 0; if (step.stop.clock) ui.clock(world.when, step.stop.clock); mark.to(step.stop.people[first()]); const a = route(me.x, me.z, spot().x, spot().z)[0]; view.want = Math.atan2(a[0] - me.x, a[1] - me.z); view.wantFor = 1.6; }
     else speak();
   }
@@ -123,14 +126,16 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
   const pv = new THREE.Vector3(); function project(x, y, z) { pv.set(x, y, z).project(cam); return { x: (pv.x + 1) / 2 * width, y: (1 - pv.y) / 2 * height, seen: pv.z < 1 && Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1, behind: pv.z > 1 }; }
 
   // ---------- one picture ----------
-  let lv = clamp(level, 0, LEVELS.length - 1), slow = 0, count = 0, quick = 0, flash = 0;
-  const NEED = ['m3', 'm1', 'v2', 'f3', 'f1', 'm5']; let n = 0; const who = p => { if (p.asKind !== p.kind) { p.asKind = p.kind; p.as = LIZ.fineWalker(p, look.id, p.nth ?? (p.nth = n++)); } return p.as; };
-  function inDetail(dt) { for (const p of close) p.fine = false; if (lv > 1) { detail.group.visible = false; detail = null; return; } const all = [...NEED, who(me).id]; for (const id of all) detail.want(id, ['idle', 'walk', 'talk', 'cheer']); if (!detail.has(all)) return;
-    if ((sorted -= dt) < 0) { sorted = .2; const [fx, , fz] = cam.dir, cx = cam.position.x, cz = cam.position.z; for (const p of people.list) p.d2 = (p.x - cx) ** 2 + (p.z - cz) ** 2 - (p.always ? 300 : 0); close = people.list.filter(p => p.show && who(p) && p.d2 < 480 && (p.always || (p.x - cx) * fx + (p.z - cz) * fz > -1.2)).sort((a, b) => a.d2 - b.d2).slice(0, lv ? 12 : 20); }
-    detail.draw(dt, t, cam, close, 40); }
+  let lv = clamp(level, 1, LEVELS.length - 1), flash = 0;
+  let n = 0; const who = p => { if (p.asKind !== p.kind) { p.asKind = p.kind; p.as = LIZ.fineWalker(p, look.id, p.nth ?? (p.nth = n++)); } return p.as; };
+  function inDetail(dt) { for (const p of close) p.fine = false; const Q = LEVELS[lv], far = Q.far || 20;
+    if ((sorted -= dt) < 0) { sorted = .2; const [fx, , fz] = cam.dir, cx = cam.position.x, cz = cam.position.z; for (const p of people.list) p.d2 = (p.x - cx) ** 2 + (p.z - cz) ** 2 - (p.always ? 300 : 0); close = people.list.filter(p => p.show && who(p) && p.d2 < (far * (chosen.has(p) ? 1.2 : 1)) ** 2 && (p.always || (p.x - cx) * fx + (p.z - cz) * fz > -1.2)).sort((a, b) => a.d2 - b.d2).slice(0, Q.detailed || 16); chosen = new Set(close); }
+    detail.draw(dt, t, cam, close, far * 1.3); }
   function fit() { const q = LEVELS[lv]; renderer.setPixelRatio(Math.min(dpr, q.px)); renderer.setSize(width, height, false); place.stand.show(q.stand); place.sky.px.value = Math.min(dpr, q.px); if (fire) fire.mesh.material.uniforms.px.value = Math.min(dpr, q.px); } fit();
-  function tune(ms) { if (document_hidden()) return; slow += ms; if (++count < 40) return; const avg = slow / count; slow = count = 0; if (avg > 36 && lv < LEVELS.length - 1) { lv++; quick = -8; fit(); } else if (avg < 19 && lv > 0) { if (++quick > 5) { lv--; quick = -20; fit(); } } else quick = Math.min(quick, 0); }
-  const document_hidden = () => typeof document !== 'undefined' && document.hidden;
+  // Draws one of each detailed person behind the loading picture, so that no model is sent to the chip while you walk.
+  function warm(i) { const ids = Object.keys(LIZ.FINE_WHO); if (!detail || i >= ids.length) return false; camera(.016); const d = cam.dir, p = people.add({ kind: 'man', x: cam.position.x + d[0] * 5, z: cam.position.z + d[2] * 5, always: true }); p.as = { id: ids[i], wears: LIZ.FINE_WHO[ids[i]].g === 'f' ? ['wrap', 'scarf', 'baby', 'flag'] : ['hat', 'cane', 'flag'], cloth: '#25314f', print: '#f6e2b0', pattern: 2 }; detail.draw(.016, t, cam, [p], 99); people.remove(p); people.draw(.016, t, cam, 190); renderer.render(sc, cam); return true; }
+  // The page calls this behind a dark picture, never while you look.
+  function graphics(level, detailed) { lv = clamp(level, 1, LEVELS.length - 1); if (detail && !detailed) { detail.group.visible = false; for (const p of people.list) p.fine = false; detail = null; close = []; } fit(); }
   function update(dt) {
     t += dt; U.uTime.value = t; place.step(dt, t, me);
     for (const p of Object.values(cast)) { if (p.goal) { const far = Math.hypot(p.x - me.x, p.z - me.z), pace = state === S.walk && far > 11 ? 2.6 : 4.4; follow(p, dt, pace); } else { p.speed = 0; const look = state === S.talk || state === S.walk ? Math.atan2(me.x - p.x, me.z - p.z) : p.turn ?? p.yaw; let y = look; if (state === S.talk && step && step.line.who === p.who && step.line.gesture === 'point' && step.stop.look) { const g = Math.atan2(step.stop.look.x - p.x, step.stop.look.z - p.z); y = p.yaw + turnTo(p.yaw, look) * .0 + 0; y = look + turnTo(look, g) * .62; } p.yaw += turnTo(p.yaw, y) * (1 - Math.exp(-dt * 6)); } p.warm = warmAt(p.x, p.z); const talking = state === S.talk && p.saying && t - p.saying < sayFor && step && (step.line.who === p.who || step.line.choose); p.mouth = talking ? Math.abs(Math.sin(t * 9 + p.phase)) * .9 : 0; if (p.saying && t - p.saying > sayFor && ['talk', 'point', 'laugh', 'wave'].includes(p.act)) p.act = 'idle'; }
@@ -143,7 +148,7 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
   }
   return {
     begin, next, choose, input, view, cam, me, cast, U, place, people, trip, get state() { return state; }, get step() { return step; }, get t() { return t; }, get level() { return lv; }, get show() { return show; }, project, fit,
-    frame(dt, ms) { update(Math.min(.1, dt)); if (ms) tune(ms); renderer.render(sc, cam); },
+    graphics, warm, get detail() { return detail; }, frame(dt) { update(Math.min(.1, dt)); renderer.render(sc, cam); },
     resize(w, h) { width = w; height = h; fit(); },
     // tap the ground, or the next person: you walk there
     go(px, py) { if (state !== S.walk && state !== S.free) return; A.set(px / width * 2 - 1, 1 - py / height * 2, .5).unproject(cam).sub(cam.position); if (A.y > -.002) return state === S.walk ? follow_() : undefined; const d = -cam.position.y / A.y, x = cam.position.x + A.x * d, z = cam.position.z + A.z * d; if (step && state === S.walk) { const p = cast[first()], q = project(p.x, 1, p.z); if (Math.hypot(q.x - px, q.y - py) < 60) return follow_(); } want = route(me.x, me.z, x, z); },

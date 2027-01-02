@@ -510,7 +510,7 @@ function setLight(h, out) {
 // Who stands where and what they do comes from the same director as the 3D street. This only turns it into a drawing.
 const PLACE_PIC = ['🏠', '🧺', '🚌', '🏦', '🎓', '🏥', '🛍️', '⚽', '⛪', '🏛️', '📚', '✈️', '🍲', '💻', '🌽', '🏫'];
 const PLACE_ID = ['home', 'market', 'rank', 'bank', 'unza', 'hospital', 'mall', 'ground', 'church', 'civic', 'library', 'airport', 'music', 'techhub', 'farm', 'school'];
-const flat = { t: 0, wait: 0, key: '', since: 0, few: 20, see: null };
+const flat = { t: 0, wait: 0, key: '', since: 0, see: null };
 const CALM = matchMedia('(prefers-reduced-motion: reduce)'); // only the phone's own setting may switch the movement off: then every picture stands still
 function freeView() { // the part of the screen the words don't cover
   const w = innerWidth, h = innerHeight, el = ui.screen === 'story' ? (ui.storyPanel ? $('story') : null) : ui.screen === 'maker' ? document.querySelector('#maker .side') : null;
@@ -523,8 +523,8 @@ function freeView() { // the part of the screen the words don't cover
 const SPARE_LOOK = { uncle: ['m6', 'v2'], barber: ['m1', 'm6'], conductor: ['m2', 'm1'], cousin: ['m2', 'm6'], friend: ['m6', 'm1'], auntie: ['v1', 'f2'], neighbour: ['f1', 'v1'], grandmother: ['f1', 'v1'], nurse: ['f2', 'f1'], student: ['f1', 'f2'] };
 function paintFlat(dt) {
   flat.t += dt; flat.wait -= dt; if (flat.wait > 0 || document.visibilityState === 'hidden' || ui.screen === 'lot' || ui.screen === 'yin') return;
-  // About 30 pictures a second everywhere. A slow phone gets fewer people in the picture before it gets slower movement.
-  flat.wait = CALM.matches ? .4 : .030; const began = performance.now(), slow = ms => { flat.ms = flat.ms == null ? ms : flat.ms * .95 + ms * .05; if (flat.ms > 19 && flat.few > 3 && flat.t - (flat.cut || 0) > 2) { flat.few--; flat.cut = flat.t; flat.ms = 15; } };
+  // About 30 pictures a second everywhere. How many people a slow phone gets, and how they are drawn, is settled in graphics-rules/graphics.blood.
+  flat.wait = CALM.matches ? .4 : .030; const began = performance.now(); if (!VIEW) return; /* the rules say what to draw with (engine/graphics); until they are here the loading picture stays */
   const g = ren.domElement.getContext('2d'), w = innerWidth, h = innerHeight, { vw, vh } = freeView(), t = CALM.matches ? 2 : flat.t, now = performance.now(), sc = DIRECTOR.scene, hour = storyClock ? storyClock.h : L ? (L.get('min') % 1440) / 60 : 23.8;
   const o = { w, h, vw, vh, t, hour, year: eraNow, out: storyClock ? storyClock.out : !!(L && L.get('outage') > 0), people: [], place: 'market' };
   const pose = p => { if (p.until && now > p.until) { p.until = 0; p.now = 'idle'; } return p.walk ? 'walk' : p.now; }, side = f => (Math.sin(f || 0) < -.05 ? -1 : 1);
@@ -534,7 +534,7 @@ function paintFlat(dt) {
     const add = (p, role) => { if (!p || !p.mesh.visible) return; const m = p.mesh.position; o.people.push({ look: p.id.replace('c:', ''), x: (m.x - c.x) * (role ? 1 : vw < 700 ? .34 : .62), // the crowd gathers in, so a small screen still shows it
        d: (m.z - c.z) * s + (role ? 0 : 2.2), pose: pose(p), face: side(p.face == null ? p.mesh.rotation.y : p.face), elder: p === elder, cast: !!role, role, talk: role && role === line && now < flat.sayUntil, holds: role === 'you' && flat.holds && now < flat.holdsUntil ? flat.holds : null }); };
     for (const r of sc.cast) add(STAGE.who(r), r);
-    const room = Math.max(3, Math.round(vw / 62)); for (const p of STAGE.extras.slice(0, Math.min(room + 4, VIEW && VIEW.on ? VIEW.crowd : flat.few, pref.light ? 9 : 22))) add(p, null);
+    const room = Math.max(3, Math.round(vw / 62)); for (const p of STAGE.extras.slice(0, Math.min(room + 4, VIEW.crowd))) add(p, null);
     // Room for everyone: the speakers never stand on top of each other, the crowd stays behind them and wears other clothes.
     const cast = o.people.filter(p => p.cast).sort((a, b) => a.x - b.x), gap = 1.15, worn = new Set(cast.map(p => p.look)), spare = [...new Set([...LIZ.looksFor(CONTENT.eras, sc.year), 'm2', 'f2', 'm6'])].filter(x => !worn.has(x));
     for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = (SPARE_LOOK[p.role] || spare).find(x => !worn.has(x)) || spare[0]; // nobody else wears exactly what the player chose, and each person keeps the same other clothes in every year
@@ -547,7 +547,7 @@ function paintFlat(dt) {
     o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = sc.chapter === 'independence' ? o.flag > .95 : sc.chapter === 'opening' && hour > 23; /* in 1964 they came after the flag was up */ const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since; { const at = sc.lines.findIndex(l => l.before.some(a => a.who === 'crowd' && a.verb === 'cheers')); if (at >= 0 && DIRECTOR.line < at) flat.cheered = t; o.arrive = at < 0 ? 9 : t - (flat.cheered ?? t - 9); }
     liven(o, sc, t);
   } else if (ui.screen === 'game') {
-    o.place = trip ? 'rank' : PLACE_ID[L.get('place')] || 'home'; o.people = [{ look: look.id, x: trip ? Math.sin(t) * .3 : 0, d: -.6, pose: trip ? 'walk' : me ? pose(me) : 'idle', face: 1 }]; for (let i = 0; i < Math.min(5, flat.few); i++) { const k = ((t * .5 + i * 2.7) % 11) - 5.5; o.people.push({ look: ['f3', 'm1', 'f1', 'm4', 'v1'][(i + L.get('place')) % 5], x: i % 2 ? k : -k, d: 3 + i, pose: 'walk', face: i % 2 ? 1 : -1 }); } o.span = 4;
+    o.place = trip ? 'rank' : PLACE_ID[L.get('place')] || 'home'; o.people = [{ look: look.id, x: trip ? Math.sin(t) * .3 : 0, d: -.6, pose: trip ? 'walk' : me ? pose(me) : 'idle', face: 1 }]; for (let i = 0; i < Math.min(5, VIEW.crowd); i++) { const k = ((t * .5 + i * 2.7) % 11) - 5.5; o.people.push({ look: ['f3', 'm1', 'f1', 'm4', 'v1'][(i + L.get('place')) % 5], x: i % 2 ? k : -k, d: 3 + i, pose: 'walk', face: i % 2 ? 1 : -1 }); } o.span = 4;
     o.fireworks = L.get('min') < 1440 && (hour >= 18 || hour < 3);
   } else { // the title, the years turning, and midnight
     const mid = newYear.big; o.place = mid ? 'ground' : ui.year === 'rewind' ? 'home' : 'market'; o.hour = mid || ui.screen === 'title' ? 23.9 : hour; o.fireworks = mid || ui.screen === 'title'; o.cheer = mid; o.span = mid ? 5 : 6;
@@ -556,17 +556,17 @@ function paintFlat(dt) {
     ['m1', 'f1', 'm4', 'v1', 'm5', 'f4', 'm2', 'f3'].forEach((id, i) => o.people.push({ look: id, x: (i - 3.5) * 1.35, d: 2.6 + (i * 1.7) % 4, pose: (mid || i % 3 === 0) ? (i % 2 ? 'dance' : 'cheer') : i % 3 === 1 ? 'talk' : 'dance', holds: mid && i % 3 === 0 ? 'flag' : null, face: i % 2 ? 1 : -1 }));
   }
   if (ui.screen === 'story' && !sc && !newYear.big && ui.storyPanel === false && me) { o.people.length = 0; o.people.push({ look: look.id, x: .8, d: -.6, pose: 'walk', face: 1 }, { look: 'm3', x: -.8, d: -.6, pose: 'walk', face: 1, elder: true }); o.place = 'home'; }
-  // 3D draws the very same picture when this device can carry it (engine/three-d). The event itself then lies over it.
-  o.scene = sc && ui.screen === 'story' ? sc.file : ui.screen; const gone = Math.min(.1, flat.t - (flat.was || 0)); flat.was = flat.t; if (VIEW && VIEW.paint(o, gone)) return seeOver3D(); if (!$('see').hidden) $('see').hidden = true;
+  // 3D draws the very same picture when the rules say so (engine/three-d). The event itself then hangs over it, in a frame.
+  o.scene = sc && ui.screen === 'story' ? sc.file : ui.screen; o.needed = ui.screen !== 'title'; o.film = !!flat.see && seeing() > 0; const gone = Math.min(.1, flat.t - (flat.was || 0)); flat.was = flat.t; if (VIEW.paint(o, gone, () => seeOver3D(gone, sc))) { if (!o.film && !$('see').hidden) $('see').hidden = true; return; } if (!$('see').hidden) $('see').hidden = true;
   // Always fill the whole screen: resizing the canvas, or a slow phone stepping down, must never leave the picture small in a corner.
   const cv = ren.domElement; g.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); g.globalAlpha = 1;
   // While the event itself is on, it has the whole picture to itself. It fades in over the street, and out again.
   const see = flat.see, f = see ? seeing(t) : 0; if (f < 1) { // on a slow phone the houses behind are drawn eight times a second, and the people every time
-    if (!(flat.ms > 9)) PIC.picture(g, o);
+    if (!(VIEW.G.flatMs > 9)) PIC.picture(g, o);
     else { const b = flat.far || (flat.far = document.createElement('canvas')), id = o.place + w + 'x' + vw + 'x' + Math.round(vh); if (flat.farId !== id || t - flat.farAt > .12 || t < flat.farAt) { if (b.width !== cv.width || b.height !== cv.height) { b.width = cv.width; b.height = cv.height; } const q = b.getContext('2d'); q.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); PIC.picture(q, { ...o, layer: 1 }); flat.farId = id; flat.farAt = t; } g.drawImage(b, 0, 0, w, h); PIC.picture(g, { ...o, layer: 2 }); }
   }
   if (f > 0) { g.save(); g.globalAlpha = 1; if (f < 1) { const b = flat.back || (flat.back = document.createElement('canvas')); b.width = Math.max(2, cv.width >> 1); b.height = Math.max(2, cv.height >> 1); const q = b.getContext('2d'); q.setTransform(b.width / w, 0, 0, b.height / h, 0, 0); drawSee(q, w, h, vw, vh); g.globalAlpha = f; g.drawImage(b, 0, 0, w, h); } else drawSee(g, w, h, vw, vh); g.restore(); }
-  slow(performance.now() - began);
+  VIEW.flat(performance.now() - began);
 }
 // ---------- the historical event itself ----------
 const SEE_WAIT = .5; // at the first line of a scene the people walk in first
@@ -574,8 +574,12 @@ function seeStart(id, again) { if (id === 'flag1964' && storyClock) storyClock.h
   flat.see = id && LIZ.Moments && LIZ.Moments.has(id) ? { id, since: CALM.matches ? 0 : flat.t + (again ? 0 : DIRECTOR.line <= 0 ? 3 : SEE_WAIT) } : null; const c = $('see'); if (c && !flat.see) c.hidden = true; }
 function seeing() { const s = flat.see, m = LIZ.Moments.LIST[s.id]; if (CALM.matches) return 1; const a = flat.t - s.since; if (a <= 0) return 0; if (a > m.secs + .5) { flat.see = null; return 0; } return Math.min(1, a / .4, (m.secs + .5 - a) / .5); }
 function drawSee(g, w, h, vw, vh) { const s = flat.see, m = s && LIZ.Moments.LIST[s.id]; if (m) LIZ.Moments.draw(g, s.id, { w, h, vw, vh, t: CALM.matches ? m.secs * .9 : Math.min(m.secs, Math.max(0, flat.t - s.since)), top: w < 700 ? 26 : 34 }); }
-function seeOver3D() { // the same picture over the 3D street
-  const c = $('see'); if (!flat.see) { if (!c.hidden) c.hidden = true; return; } const f = seeing(); c.hidden = f <= 0; if (f <= 0) return; const { vw, vh } = freeView(), w = innerWidth, h = innerHeight; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.opacity = f; drawSee(c.getContext('2d'), w, h, vw, vh);
+// Over the 3D scene the event is a film in a frame: the scene stays where it is, and the people in the film are drawn by the 3D too.
+function seeOver3D(dt = .033, sc = null) {
+  const c = $('see'); if (!flat.see || !VIEW || !VIEW.on) { if (!c.hidden) c.hidden = true; return; } const f = seeing(); c.hidden = f <= 0; if (f <= 0) return;
+  const { vw, vh } = freeView(), edge = Math.max(8, Math.min(vw, vh) * .035), top = vw < 700 ? 8 : 20, w = Math.round(vw - edge * 2), h = Math.round(Math.min(vh - top - edge, w * 1.05)), px = Math.min(2, devicePixelRatio || 1), y = Math.round(top + Math.max(0, vh - top - edge - h) / 2);
+  if (c.width !== Math.round(w * px) || c.height !== Math.round(h * px)) { c.width = Math.round(w * px); c.height = Math.round(h * px); } Object.assign(c.style, { left: edge + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: f, transform: `scale(${.96 + .04 * f})` });
+  VIEW.actors(g => { g.setTransform(px, 0, 0, px, 0, 0); drawSee(g, w, h, w, h); }, c.getContext('2d'), dt, sc ? sc.year : eraNow);
 }
 // Everyone in the picture is alive: they walk in, turn to whoever speaks, chat, sway and dance. In mourning they only stand and breathe.
 function liven(o, sc, t) {
@@ -591,7 +595,7 @@ function liven(o, sc, t) {
     const late = (p.cast ? 0 : .25) + (i % 4) * .22, left = come + late - o.age; // the scene opens with people walking in from both sides
     if (left > 0) { const dir = p.x < mid || (p.x === mid && i % 2) ? -1 : 1, k = Math.min(1, left / come); p.x += dir * k * (o.span * .75 + 1); p.pose = 'walk'; p.face = -dir; p.talk = false; }
   });
-  if (!sad && o.place !== 'homeroom' && o.people.length < 16) for (let i = 0; i < (flat.few > 8 ? 2 : 1); i++) { const k = (((t * (.55 + i * .13) + i * 7 + sc.year) % 15) + 15) % 15 - 7.5; o.people.push({ look: (sc.year < 1980 ? ['m3', 'f4'] : ['f3', 'm2'])[i], x: i % 2 ? -k : k, d: 7.6 + i * .5, pose: 'walk', face: i % 2 ? -1 : 1 }); } // somebody is always passing by
+  if (!sad && o.place !== 'homeroom' && o.people.length < 16) for (let i = 0; i < (VIEW.crowd > 8 ? 2 : 1); i++) { const k = (((t * (.55 + i * .13) + i * 7 + sc.year) % 15) + 15) % 15 - 7.5; o.people.push({ look: (sc.year < 1980 ? ['m3', 'f4'] : ['f3', 'm2'])[i], x: i % 2 ? -k : k, d: 7.6 + i * .5, pose: 'walk', face: i % 2 ? -1 : 1 }); } // somebody is always passing by
 }
 let last = performance.now(), lightT = 0, lamp = null, VIEW = null;
 function frame() {
@@ -607,7 +611,7 @@ function frame() {
   lightT -= dt; if (lightT <= 0) { lightT = .25; lightForTime(); }
   if (FLAT) return paintFlat(dt);
   frameCamera(dt);
-  ren.render(scene, cam); flat.t += dt; seeOver3D();
+  ren.render(scene, cam); flat.t += dt;
 }
 
 // ---------- controls: drag to look around, pinch or wheel to zoom, tap a place ----------
@@ -876,7 +880,7 @@ function openCourses() {
   $('s-in').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeSheet(); openTrip(+b.dataset.p); });
 }
 function openSaver() {
-  setUI({ phoneOpen: true }); sheet('Data saver', `<p class="note">3D is a small download, once: about 50 KB, as much as one photo. Flat pictures need nothing more and work on every phone. The story is the same, and your life is saved either way.</p><div class="act hu"><span>📶 3D<small>${is3D() ? 'On' : 'Off'}. You can change it at any time.</small></span><button class="sm go" id="sv-t">${is3D() ? 'Turn off' : 'Turn on'}</button></div>`);
+  setUI({ phoneOpen: true }); sheet('Data saver', `<p class="note">3D is a small download, once: about 60 KB, as much as one photo. On a strong phone or a computer the detailed people add about 3 MB, once. Flat pictures need nothing more and work on every phone. The story is the same, and your life is saved either way.</p><div class="act hu"><span>📶 3D<small>${is3D() ? 'On' : 'Off'}. You can change it at any time.</small></span><button class="sm go" id="sv-t">${is3D() ? 'Turn off' : 'Turn on'}</button></div>`);
   $('sv-t').onclick = () => set3D(!is3D());
 }
 function phoneHome() {
@@ -961,7 +965,7 @@ function openMenu() {
 
 // ---------- 1964 and today ----------
 function eraShot(era, w, h) {
-  if (FLAT) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), old = era < 1990; PIC.picture(g, { w, h, vw: w, vh: h, t: 2.2, place: old ? 'bank' : 'market', year: era, hour: old ? 16.5 : 23.9, fireworks: !old, flag: old ? 1 : null, span: 5, people: [{ look: look.id, x: -.4, d: -.9, pose: 'cheer', face: 1 }, { look: 'm3', x: 1.3, d: -.7, pose: 'wave', face: -1, elder: true }, ...['f3', 'm5', 'f1', 'm4', 'f4'].map((id, i) => ({ look: id, x: (i - 2) * 1.8, d: 2.5 + i % 3, pose: i % 2 ? 'cheer' : 'talk', face: i % 2 ? 1 : -1 }))] }); return c; }
+  if (FLAT) { const old = era < 1990, o = { w, h, vw: w, vh: h, t: 2.2, place: old ? 'bank' : 'market', year: era, hour: old ? 16.5 : 23.9, fireworks: !old, flag: old ? 1 : null, span: 5, people: [{ look: look.id, x: -.4, d: -.9, pose: 'cheer', face: 1 }, { look: 'm3', x: 1.3, d: -.7, pose: 'wave', face: -1, elder: true }, ...['f3', 'm5', 'f1', 'm4', 'f4'].map((id, i) => ({ look: id, x: (i - 2) * 1.8, d: 2.5 + i % 3, pose: i % 2 ? 'cheer' : 'talk', face: i % 2 ? 1 : -1 }))] }; const shot = VIEW && VIEW.still(o, w, h); if (shot) return shot; const c = document.createElement('canvas'); c.width = w; c.height = h; PIC.picture(c.getContext('2d'), o); return c; }
   const rt = new THREE.WebGLRenderTarget(w, h, { samples: 0 }); const c2 = new THREE.PerspectiveCamera(40, w / h, .5, 400);
   const x0 = -42; c2.position.set(x0, 2.6, -4.5); c2.lookAt(x0 + 40, 5.2, 1); eraLandmarks(era); setLight(era < 1990 ? 16.6 : 23.9, false);
   const modern = []; scene.traverse(o => { if (o.userData.modern || (era === 1964 && o.isMesh && /apartment|commercial|office|business/.test(o.geometry?.name || ''))) modern.push(o); });
@@ -1090,9 +1094,17 @@ function renderMaker() {
   const A = AVATARS();
   if (!$('mk-name')) { $('mk-tabs').innerHTML = `<label class="nm"><span>Your name in the game</span><input id="mk-name" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Mwila"></label>`; $('mk-name').oninput = e => { look.name = e.target.value.replace(/[^\p{L}\p{N} .'-]/gu, '').slice(0, 20); }; }
   if ($('mk-name').value !== (look.name || '')) $('mk-name').value = look.name || '';
-  $('mk-opts').innerHTML = `<div class="pick">${Object.entries(A).map(([id, a]) => `<button aria-pressed="${look.id === id}" data-id="${id}"><img src="${PIC.tile(id)}" width="150" height="190" alt="${esc(a.label)}"><span>${esc(a.label)}</span></button>`).join('')}</div>
+  $('mk-opts').innerHTML = `<div class="pick">${Object.entries(A).map(([id, a]) => `<button aria-pressed="${look.id === id}" data-id="${id}"><canvas width="150" height="190" role="img" aria-label="${esc(a.label)}"></canvas><span>${esc(a.label)}</span></button>`).join('')}</div>
    <p class="note">Pick who you are. Your name and look stay on this phone only.</p>`;
+  paintCards();
 }
+// The cards show the same twelve people as the scene behind them, in the same style: the 3D photographs them, or the flat pictures
+// draw them, as the rules settled it (engine/graphics). Until then a card is empty, so nobody is seen in one style and then in another.
+function paintCards() {
+  const all = [...$('mk-opts').querySelectorAll('[data-id] canvas')]; if (!VIEW) { VIEWED.push(paintCards); return; }
+  VIEW.when(() => all.forEach(c => { if (!c.isConnected) return; const id = c.parentNode.dataset.id, p = VIEW.card(id); if (!p) return; const from = p === 'flat' ? PIC.tile(id) : p; c.width = from.width; c.height = from.height; c.getContext('2d').drawImage(from, 0, 0); c.dataset.style = VIEW.shows; }));
+}
+const VIEWED = [];
 $('mk-opts').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; look.id = b.dataset.id; renderMaker(); showPreview(); });
 // Where the player is in the story. Two open tabs share one phone's save, so a tab never pulls the other one back to an earlier chapter.
 const TAB = Math.random().toString(36).slice(2);
@@ -1444,11 +1456,11 @@ async function playScene(sc, when, finish, before) { // before: what Back does a
 // Some moments have a place to walk in yourself (play/walk.html, engine/walk): the same people, words and choices, in 3D all
 // around you. It opens over the game, downloads only when asked for, and gives the choice back to the story when it ends.
 const WALKS = { independence: 'independence' }; // chapter: the name walk.html knows
-const walkDoor = sc => (WALKS[sc.chapter] && !guest && VIEW && VIEW.level > 0 ? '<button class="see" id="st-walk">🚶 Walk there yourself<small>About 100 KB. Same story, same choices.</small></button>' : '');
+const walkDoor = sc => (WALKS[sc.chapter] && !guest && VIEW && VIEW.on ? '<button class="see" id="st-walk">🚶 Walk there yourself<small>About 100 KB. Same story, same choices.</small></button>' : '');
 function walkIn(sc, end) {
   if (walkIn.on) return; const f = document.createElement('iframe'); f.title = sc.title; f.allow = 'autoplay'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0b1020'; if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(true);
   const close = after => { if (walkIn.on !== f) return; walkIn.on = null; self.LIZ_WALK = null; f.remove(); if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(false); if (after) after(); };
-  self.LIZ_WALK = { picks: [...chosen()], look, history: STORY, choose: (tag, all) => choose(tag, all), done: () => close(end), leave: () => close() };
+  self.LIZ_WALK = { graphics: VIEW.G, picks: [...chosen()], look, history: STORY, choose: (tag, all) => choose(tag, all), done: () => close(end), leave: () => close() };
   walkIn.on = f; f.src = `walk.html?m=${WALKS[sc.chapter]}`; document.body.appendChild(f); f.focus();
 }
 // ---------- a moment for a friend ----------
@@ -1666,10 +1678,10 @@ function askNewLife(title) {
 const newLife = () => { guest = null; ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
 $('b-gfx').onclick = () => set3D(!is3D());
-function set3D(on) { // the player's own choice always wins over the automatic one (engine/three-d/fit.js)
-  if (on && !(VIEW && VIEW.env.webgl)) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.view = on ? '3d' : 'light'; store.set(PREF, pref); if (VIEW) VIEW.choose(pref.view); show3D(); closeSheet(); }
+function set3D(on) { // the player's own choice always wins over the automatic one (graphics-rules/graphics.blood)
+  if (on && !(VIEW && VIEW.webgl)) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.view = on ? '3d' : 'light'; store.set(PREF, pref); if (VIEW) VIEW.choose(pref.view); show3D(); closeSheet(); }
 function show3D() { const on = is3D(); $('b-gfx').textContent = '3D: ' + (on ? 'on' : 'off'); $('b-gfx').setAttribute('aria-pressed', on); }
-const is3D = () => !!(VIEW && VIEW.level > 0);
+const is3D = () => !!(VIEW && VIEW.G.is3D);
 // Continue: back to exactly where this phone left off, onboarding and story included.
 async function resume() {
   guest = null;
@@ -1765,6 +1777,14 @@ async function previewProp(id) {
 function titleSpin() { if (!scene) return; const gen = titleSpin.gen = (titleSpin.gen || 0) + 1; titleView(); (function spin(t) { if (ui.screen === 'title' && gen === titleSpin.gen) { W.yaw += .0006; W.zoom = PREVIEW ? 5 : 1.5 + .2 * Math.sin(t / 7000); requestAnimationFrame(spin); } else if (gen === titleSpin.gen && ui.screen !== 'story') cam.clearViewOffset(); })(0); }
 function showLabels(on) { scene.traverse(o => { if (o.userData.label) o.visible = on; }); }
 function titleCount() { const a = $('t-from'); if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0 = performance.now() + 900; (function k(t) { const f = Math.max(0, Math.min(1, (t - t0) / 1800)), e = 1 - (1 - f) ** 3; a.textContent = Math.round(2026 - 65 * e); if (f < 1) requestAnimationFrame(k); })(t0); }
+// ---------- how it is drawn ----------
+// One machine, written in Blood, settles this for every screen (engine/graphics). If it cannot run, the flat pictures do, on every phone.
+const graphicsRules = async () => { try { const r = await fetch('engine/graphics/graphics-rules.wasm'); if (!r.ok) throw new Error('status ' + r.status); let keep = null; try { keep = localStorage; } catch (e) { /* a private window */ } return await LIZ.Graphics.load(await r.arrayBuffer(), { store: keep }); } catch (e) { console.warn('[graphics]', e); return LIZ.Graphics.safe(); } };
+let graphicsNow = null;
+function openView(G) { graphicsNow = G; }
+function startView() { // as soon as there is a canvas to draw on
+  const G = graphicsNow, test = LIZ.graphicsTest(location.search), d = LIZ.Graphics.device(); VIEW = LIZ.View3D({ host: $('view'), flat: ren.domElement, veil: $('veil'), G, chip: d.chip, loadScript, looks: PIC.LOOKS, art: PIC.artOf, changed: show3D }); VIEW.webgl = d.webgl;
+  G.begin({ ...d, force: test.force, people: test.people, trying: test.trying, choice: test.choice || pref.view || (pref.g3 ? '3d' : null) }); VIEW.start(); VIEWED.splice(0).forEach(fn => fn()); }
 // ---------- boot ----------
 renderScreens();
 (async () => {
@@ -1787,19 +1807,20 @@ renderScreens();
   };
   const got = async (f, kind) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return kind === 'buf' ? r.arrayBuffer() : r.json(); };
   try {
-    const [wasm, city, facts, settings, story, worldWasm] = await Promise.all([got('engine/life/life-rules.wasm', 'buf'), FLAT ? null : streetFile(), got('content/history/history-facts.json'), got('settings/game-settings.json'), got('content/history/history-chapters.json'), FLAT ? null : got('engine/world/world-sim.wasm', 'buf').catch(() => null), Humans.init('assets/characters/')]); try { PHOTOS = (await got('content/photos/photos.json')).photos || []; } catch (e) { PHOTOS = []; }
+    const [wasm, city, facts, settings, story, worldWasm, graphics] = await Promise.all([got('engine/life/life-rules.wasm', 'buf'), FLAT ? null : streetFile(), got('content/history/history-facts.json'), got('settings/game-settings.json'), got('content/history/history-chapters.json'), FLAT ? null : got('engine/world/world-sim.wasm', 'buf').catch(() => null), graphicsRules(), Humans.init('assets/characters/')]); try { PHOTOS = (await got('content/photos/photos.json')).photos || []; } catch (e) { PHOTOS = []; }
     await storeReady; Object.assign(pref, store.get(PREF) || {});
+    openView(graphics);
     Z = await ZedLife.load(wasm);
     const e = (await WebAssembly.instantiate(wasm, {})).instance.exports; Z.lottery = s => e.life_lottery(s);
     FACTS = facts.facts; FACTS.checked = facts.checked; SETTINGS = settings; STORY = story;
     if (worldWasm) WORLD = await LIZWorld.load(worldWasm).catch(err => { console.warn('[world]', err); return null; });
     moveSave(); await loadContent();
     if (!FLAT) CITY = parseCity(city);
-    startRenderer(); buildCity(); controls(); setupStick(); newYear();
+    startRenderer(); if (FLAT) startView(); else $('veil').classList.add('off'); buildCity(); controls(); setupStick(); newYear();
     storyClock = { h: 23.8, out: false };
     W.tx = PLACES[1].b.x; W.tz = 0; W.zoom = .7; frame();
     makeCrowd().catch(err => console.error(err)); showLabels(false); { const mk = PLACES[1].b; W.tx = mk.x - 6; W.tz = mk.z - Math.sign(mk.z) * 9; W.yaw = (mk.z > 0 ? Math.PI : 0) + .5; } W.follow = false; W.zoom = 1.5; W.pitch = .28; W.lift = 3.5; camSnap = true; titleCount();
-    if (FLAT) { VIEW = LIZ.View3D({ host: $('view'), flat: ren.domElement, loadScript, looks: PIC.LOOKS, art: PIC.artOf, choice: () => pref.view || (pref.g3 ? '3d' : null), say: show3D }); VIEW.start(); } show3D();
+    show3D();
     titleButtons();
     { const role = new URLSearchParams(location.search).get('character'); if (role && /^[a-z]+(-[a-z]+)*$/.test(role)) previewCharacter(role); const thing = new URLSearchParams(location.search).get('prop'); if (thing && LIZ.NAME_RULES.prop.test(thing + '.prop')) previewProp(thing); }
     $('loadmsg').textContent = '';

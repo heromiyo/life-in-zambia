@@ -71,9 +71,19 @@ For a child who reads slowly, or not yet, a calm computer voice reads the words 
 ## 3D, with a way down
 
 - The game's own 3D (`play/engine/three-d/`) draws the same scene as the flat pictures, so a new chapter needs nothing extra. It is about 50 KB.
-- **On by default for everybody.** The flat picture shows while 3D loads. Where a device can't keep up, `fit.js` steps down to a softer picture and then to the flat one, at the same line of the story, and remembers it. Data Saver, a very slow connection and "reduce motion" start flat. The player's own choice always wins.
-- **Detailed people on strong devices.** A laptop, a desktop, a big tablet or a strong phone gets the twelve detailed characters in `play/assets/characters` (`play/engine/three-d/fine.js`, about 200 KB each). Weak phones, slow lines and Data Saver keep the simple people and never download a model. If a device turns out too slow, the detailed people go first. Before 1985 nobody wears a hood or a pilot's cap. Add `?people=detailed` or `?people=simple` to try each.
+- **On by default for everybody** whose device can carry it. Data Saver, a very slow connection and "reduce motion" start flat. The player's own choice always wins.
+- **Detailed people on strong devices.** A laptop, a desktop, a big tablet or a strong phone gets the twelve detailed characters in `play/assets/characters` (`play/engine/three-d/fine.js`, about 200 KB each). Weak phones, slow lines and Data Saver keep the simple people and never download a model. Before 1985 nobody wears a hood or a pilot's cap. Add `?people=detailed` or `?people=simple` to try each.
 - Add `?fit=1` to `?fit=4` to the address to hold one level. `?fit=light` is flat.
+
+## One machine decides how it is drawn
+
+One small program decides the graphics for every screen: a state machine written in Blood, in `graphics-rules/graphics.blood`. `play/engine/graphics/graphics.js` only carries messages in and answers out. No other file decides.
+
+- **Settled before the first picture.** Until then there is one calm loading picture. Everything the style needs is loaded behind it.
+- **Then it stays.** A device that is too slow steps down at the next scene, never while somebody looks, and never up again in the same visit. Only a lost graphics chip, a picture that hardly moves, or the player's own button changes it at once.
+- **One screen, one style.** The cards, the people in the history clips and the picture to share are drawn the way the scene is drawn.
+- **If the rules can't run, everything is flat,** so every phone can play.
+- **Tests:** `cd graphics-rules && sh build.sh` tests and builds the rules (Blood 0.0.30). `node tools/test-graphics.js` plays whole devices through them, and fails if one screen ever mixes two styles.
 
 ## Walk in yourself
 

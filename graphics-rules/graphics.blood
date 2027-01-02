@@ -1,0 +1,479 @@
+// The one place that decides how the game is drawn.
+//
+// The page says what the device is, how long pictures take, when something has
+// loaded, when a scene changes and what the player chose. These rules answer
+// with one state, and every screen draws that. No screen decides for itself.
+//
+// What they promise:
+// - Nothing is shown before it is settled. Until then the player sees a calm
+//   loading picture, never one style and then another.
+// - The style never changes while somebody looks at a scene. A device that is
+//   too slow steps down at the next scene, not in the middle of this one.
+// - It only ever steps down. Up again is for another visit, or when the player asks.
+// - One exception: when the graphics chip lets go of the picture, or hardly
+//   moves any more, the flat pictures take over at once, so the story goes on.
+//
+// Everything is a whole number, so the same visit always ends the same way.
+namespace graphics.rules
+
+/// What is going on. The number is what the page sees: never change one.
+@derive(Copy, Eq)
+pub enum State {
+    Measuring        // 0 nothing is known yet
+    Flat             // 1 the flat pictures
+    LoadingSimple    // 2 fetching the 3D with simple people; nothing to see yet
+    Simple           // 3 3D with simple people
+    SimpleWaits      // 4 the same picture, a step down is settled for the next scene
+    LoadingDetailed  // 5 fetching the 3D with detailed people; nothing to see yet
+    Detailed         // 6 3D with detailed people
+    DetailedWaits    // 7 the same picture, a step down is settled for the next scene
+}
+
+pub fn State.code(s: State) -> i32 {
+    match s { .Measuring => 0, .Flat => 1, .LoadingSimple => 2, .Simple => 3, .SimpleWaits => 4, .LoadingDetailed => 5, .Detailed => 6, .DetailedWaits => 7 }
+}
+
+pub fn state_of(code: i32) -> State {
+    match code { 1 => .Flat, 2 => .LoadingSimple, 3 => .Simple, 4 => .SimpleWaits, 5 => .LoadingDetailed, 6 => .Detailed, 7 => .DetailedWaits, _ => .Measuring }
+}
+
+/// Every change there is. What is not in this list cannot happen.
+pub fn allowed(from: State, to: State) -> bool {
+    match from {
+        .Measuring => to is .Flat | .LoadingSimple | .LoadingDetailed,
+        .LoadingDetailed => to is .Detailed | .LoadingSimple | .Flat,
+        .LoadingSimple => to is .Simple | .Flat,
+        .Detailed => to is .DetailedWaits | .Flat,
+        .DetailedWaits => to is .Detailed | .Simple | .Flat,
+        .Simple => to is .SimpleWaits | .Flat,
+        .SimpleWaits => to is .Simple | .Flat,
+        .Flat => to is .LoadingSimple | .LoadingDetailed,
+    }
+}
+
+/// What the player sees: 0 the calm loading picture, 1 flat, 2 simple people in 3D, 3 detailed people in 3D.
+pub fn shows(s: State) -> i32 {
+    match s { .Measuring => 0, .LoadingSimple => 0, .LoadingDetailed => 0, .Flat => 1, .Simple => 2, .SimpleWaits => 2, .Detailed => 3, .DetailedWaits => 3 }
+}
+
+// ---------- what is remembered during a visit ----------
+pub const LEN: u64 = 544
+const STATE: u64 = 0
+const LEVEL: u64 = 1     // 1 to 4: how sharp, and how many people; 0 for the flat pictures
+const TO_STATE: u64 = 2  // where a settled step down leads
+const TO_LEVEL: u64 = 3
+const WHY: u64 = 4
+const CHOICE: u64 = 5    // 0 automatic, 1 the player wants the light pictures, 2 the player wants 3D
+const SINCE: u64 = 6     // when this state began, in ms
+const NEEDED: u64 = 7    // when the player came to a screen that needs the picture; -1 not yet
+const CALM: u64 = 8      // nothing is measured before this moment
+const LOOK_AT: u64 = 9   // when this look at the frames began; -1 not yet
+const EASY_AT: u64 = 10  // since when the screen has kept its full speed
+const HELD: u64 = 11     // since when this level holds
+const SLOW_RUN: u64 = 12 // looks in a row that were too slow
+const DROWN: u64 = 13    // looks in a row with hardly any pictures at all
+const USUAL: u64 = 14    // the usual frame of the last look, ms
+const BAD: u64 = 15      // the slow frames of the last look, ms
+const DRAWN_N: u64 = 16
+const RAW_N: u64 = 17
+const WEBGL: u64 = 18
+const STRONG: u64 = 19   // may have the detailed people
+const WEAK: u64 = 20
+const FAILS: u64 = 21    // how often this device fell to the flat pictures
+const PLAIN: u64 = 22    // the detailed people were too much for it
+const ROOM: u64 = 23     // it had room to spare: one level more next time
+const SAVE: u64 = 24     // there is something new to remember
+const SAVED: u64 = 25
+const SOFT: u64 = 26     // it fell for a reason that passes, such as a lost picture
+const CROWD: u64 = 27    // the flat pictures: how many people stand behind the speakers
+const FEWER: u64 = 28    // how many there will be in the next scene
+const COST: u64 = 29     // the flat pictures: what one costs, in 16ths of a ms, smoothed
+const CUT_AT: u64 = 30
+const DRAWN: u64 = 32    // 256 counters: how many pictures took so many ms
+const RAW: u64 = 288     // 256 counters: how many screen refreshes took so many ms
+
+// ---------- what the page tells at the start ----------
+// Only what the browser itself says about the device. What it means is decided here, in `weak` and `strong`.
+pub const FACTS: u64 = 20
+const F_WEBGL: u64 = 0
+const F_SOFTWARE: u64 = 1   // 3D would be drawn by the processor
+const F_SAVEDATA: u64 = 2
+const F_CALM: u64 = 3       // the phone asks for less movement
+const F_NET: u64 = 4        // 2, 3 or 4: the kind of line; 0 not known
+const F_MEMORY: u64 = 5     // whole gigabytes; -1 not known
+const F_CORES: u64 = 6      // processors; -1 not known
+const F_SIDE: u64 = 7       // the short side of the screen, in points
+const F_APPLE: u64 = 8      // these do not say how much memory they have
+const F_BONES: u64 = 9      // the chip can bend the detailed people
+const F_CHOICE: u64 = 10
+const F_KEPT: u64 = 11      // what the last visit ended with: -1 nothing known, 0 flat, 1 to 4 the level
+const F_AGE: u64 = 12       // minutes since then
+const F_FAILS: u64 = 13
+const F_PLAIN_AGE: u64 = 14 // minutes since the detailed people were too much; -1 never
+const F_ROOM: u64 = 15
+const F_SOFT: u64 = 16
+const F_NOW: u64 = 17
+const F_FORCE: u64 = 18     // only for trying things out: 1 to 4 a level, and it stays there
+const F_PEOPLE: u64 = 19    // only for trying things out: 1 simple people, 2 detailed people
+
+const PHONE: i32 = 600      // a screen with a shorter side than this is a phone
+
+/// A phone that says it has little memory or few processors: it starts light.
+fn weak(f: [i32]) -> bool {
+    let few: i32 = if f[F_SIDE] < PHONE { 4 } else { 2 }
+    (f[F_MEMORY] >= 0 && f[F_MEMORY] <= 2) || (f[F_CORES] >= 0 && f[F_CORES] <= few)
+}
+
+/// May this device fetch and draw the detailed people (about 2.5 MB, once)? A laptop, a desktop, a big tablet or a strong phone.
+/// Never with Data Saver, and never on a slow line.
+fn strong(f: [i32]) -> bool {
+    if f[F_BONES] != 1 || f[F_PEOPLE] == 1 { return false }
+    if f[F_PEOPLE] == 2 { return true }
+    if weak(f) || f[F_SAVEDATA] == 1 || f[F_NET] == 2 || f[F_NET] == 3 { return false }
+    let phone: bool = f[F_SIDE] < PHONE
+    let memory: i32 = if f[F_MEMORY] >= 0 { f[F_MEMORY] } else if f[F_APPLE] == 1 { 8 } else { 4 }
+    let cores: i32 = if f[F_CORES] >= 0 { f[F_CORES] } else if phone { 2 } else { 4 }
+    if phone { memory >= 8 && cores >= 6 } else { memory >= 4 && cores > 2 }
+}
+
+// ---------- the numbers behind the decisions, all in ms ----------
+const SETTLE: i32 = 1500       // after loading or a new scene nothing is measured for this long
+const LOOK: i32 = 2500         // one look at the frames
+const SLOW: i32 = 42           // too slow: the usual frame is longer than this
+const ROUGH: i32 = 85          // too slow: one frame in ten is longer than this
+const AWFUL: i32 = 110         // far too slow: one look is enough
+const DROWNING: i32 = 250      // hardly moves any more
+const EASY: i32 = 21           // the screen keeps its full speed
+const CLIMB: i32 = 12_000      // for this long: room for one level more, next time
+const STEADY: i32 = 15_000     // a level that held this long is remembered
+const WAIT_DETAILED: i32 = 30_000   // the longest wait for the detailed people
+const WAIT_SIMPLE: i32 = 15_000
+const NEED_DETAILED: i32 = 8_000    // the longest wait once the player is at a screen that needs the picture
+const NEED_SIMPLE: i32 = 5_000
+const DETAILED_FROM: i32 = 2   // the lowest level that still has the detailed people
+const FLAT_CROWD: i32 = 20
+const FLAT_CROWD_WEAK: i32 = 9
+const FLAT_LEAST: i32 = 3
+const FLAT_DEAR: i32 = 304     // a flat picture that takes the processor longer than 19 ms, in 16ths
+const DAY: i32 = 1440          // minutes
+const PLAIN_DAYS: i32 = 7      // before a device gets the detailed people again
+
+/// Why it is as it is. The page has the words for each number.
+pub const WHY_PLAYER: i32 = 1
+pub const WHY_NO_3D: i32 = 2
+pub const WHY_SOFTWARE: i32 = 3
+pub const WHY_SAVEDATA: i32 = 4
+pub const WHY_SLOWNET: i32 = 5
+pub const WHY_CALM: i32 = 6
+pub const WHY_LAST_TIME: i32 = 7
+pub const WHY_START: i32 = 8
+pub const WHY_KEPT: i32 = 9
+pub const WHY_READY: i32 = 10
+pub const WHY_LATE: i32 = 11
+pub const WHY_MISSING: i32 = 12
+pub const WHY_BROKEN: i32 = 13
+pub const WHY_SLOW: i32 = 14
+pub const WHY_SCENE: i32 = 15
+pub const WHY_LOST: i32 = 16
+pub const WHY_DROWNING: i32 = 17
+
+fn at(s: [i32]) -> State { state_of(s[STATE]) }
+
+fn clear_look(mut s: [i32], now: i32) {
+    s[CALM] = now + SETTLE
+    s[LOOK_AT] = -1
+    s[DRAWN_N] = 0
+    s[RAW_N] = 0
+    for i in 0..256u64 {
+        s[DRAWN + i] = 0
+        s[RAW + i] = 0
+    }
+}
+
+/// The only way from one state to another. False, and nothing changes, when the list above does not have it.
+fn go(mut s: [i32], to: State, level: i32, why: i32, now: i32) -> bool {
+    if !allowed(at(s), to) { return false }
+    s[STATE] = to.code()
+    s[LEVEL] = level
+    s[WHY] = why
+    s[SINCE] = now
+    s[HELD] = now
+    s[EASY_AT] = now
+    s[SAVED] = 0
+    s[SLOW_RUN] = 0
+    s[DROWN] = 0
+    clear_look(mut s, now)
+    true
+}
+
+fn remember(mut s: [i32]) { s[SAVE] = 1 }
+
+fn fall(mut s: [i32], why: i32, soft: bool, now: i32) -> i32 {
+    if !go(mut s, .Flat, 0, why, now) { return -1 }
+    if s[CHOICE] != 2 {
+        s[SOFT] = if soft { 1 } else { 0 }
+        if s[FAILS] < 9 && (!soft || s[FAILS] == 0) { s[FAILS] += 1 }
+        remember(mut s)
+    }
+    1
+}
+
+/// Days before a device that fell to the flat pictures gets 3D again: longer each time it fails.
+fn again_days(fails: i32) -> i32 { if fails <= 1 { 2 } else if fails == 2 { 7 } else if fails == 3 { 21 } else { 60 } }
+
+fn start_3d(mut s: [i32], level: i32, why: i32, now: i32) -> i32 {
+    let detailed: bool = s[STRONG] == 1 && s[PLAIN] == 0 && level >= DETAILED_FROM
+    let ok: bool = go(mut s, if detailed { .LoadingDetailed } else { .LoadingSimple }, level, why, now)
+    if ok { 1 } else { -1 }
+}
+
+/// The start of a visit: everything known about the device, once.
+pub fn begin(mut s: [i32], f: [i32]) -> i32 {
+    for i in 0..LEN { s[i] = 0 }
+    let now: i32 = f[F_NOW]
+    let choice: i32 = f[F_CHOICE]
+    let kept: i32 = f[F_KEPT]
+    let fails: i32 = if f[F_FAILS] < 0 { 0 } else if f[F_FAILS] > 9 { 9 } else { f[F_FAILS] }
+    let known: bool = kept >= 0 && f[F_AGE] >= 0
+    s[CHOICE] = choice
+    s[NEEDED] = -1
+    s[WEBGL] = f[F_WEBGL]
+    s[STRONG] = if strong(f) { 1 } else { 0 }
+    s[WEAK] = if weak(f) { 1 } else { 0 }
+    s[CROWD] = if s[WEAK] == 1 { FLAT_CROWD_WEAK } else { FLAT_CROWD }
+    s[FEWER] = s[CROWD]
+    s[FAILS] = fails
+    s[PLAIN] = if f[F_PLAIN_AGE] >= 0 && f[F_PLAIN_AGE] < DAY * PLAIN_DAYS { 1 } else { 0 }
+    clear_look(mut s, now)
+    if f[F_WEBGL] != 1 {
+        let _ = go(mut s, .Flat, 0, WHY_NO_3D, now)
+        return 1
+    }
+    if f[F_FORCE] > 0 {
+        s[CHOICE] = 3
+        return start_3d(mut s, if f[F_FORCE] > 4 { 4 } else { f[F_FORCE] }, WHY_PLAYER, now)
+    }
+    if choice == 1 {
+        let _ = go(mut s, .Flat, 0, WHY_PLAYER, now)
+        return 1
+    }
+    if choice != 2 {
+        let rest: i32 = if f[F_SOFT] == 1 { 30 } else { DAY * again_days(fails) }
+        let why: i32 = if f[F_SOFTWARE] == 1 { WHY_SOFTWARE } else if f[F_SAVEDATA] == 1 { WHY_SAVEDATA } else if f[F_NET] == 2 { WHY_SLOWNET } else if f[F_CALM] == 1 { WHY_CALM } else if known && kept == 0 && f[F_AGE] < rest { WHY_LAST_TIME } else { 0 }
+        if why > 0 {
+            let _ = go(mut s, .Flat, 0, why, now)
+            return 1
+        }
+    }
+    if known && kept > 0 {
+        let more: i32 = if f[F_ROOM] == 1 { 1 } else { 0 }
+        let level: i32 = if kept + more > 4 { 4 } else { kept + more }
+        return start_3d(mut s, level, WHY_KEPT, now)
+    }
+    if known && kept == 0 { s[STRONG] = 0 } // it fell to the flat pictures before: this time the simple people, from the light end
+    start_3d(mut s, if s[WEAK] == 1 || (known && kept == 0) { 2 } else { 3 }, if choice == 2 { WHY_PLAYER } else { WHY_START }, now)
+}
+
+/// All that this state asked for is here, and it can be drawn.
+pub fn ready(mut s: [i32], now: i32) -> i32 {
+    let ok: bool = match at(s) {
+        .LoadingDetailed => go(mut s, .Detailed, s[LEVEL], WHY_READY, now),
+        .LoadingSimple => go(mut s, .Simple, s[LEVEL], WHY_READY, now),
+        _ => false,
+    }
+    if ok { 1 } else { -1 }
+}
+
+/// The files of the detailed people did not come. The simple ones need no files of their own.
+pub fn missing(mut s: [i32], now: i32) -> i32 {
+    if at(s) is .LoadingDetailed {
+        let _ = go(mut s, .LoadingSimple, s[LEVEL], WHY_MISSING, now)
+        return 1
+    }
+    -1
+}
+
+/// The 3D itself did not come, was refused, or stopped with an error.
+pub fn broken(mut s: [i32], now: i32) -> i32 { fall(mut s, WHY_BROKEN, true, now) }
+
+/// The graphics chip let go of the picture.
+pub fn lost(mut s: [i32], now: i32) -> i32 { fall(mut s, WHY_LOST, true, now) }
+
+/// The player has come to a screen that cannot do without the picture.
+pub fn needed(mut s: [i32], now: i32) -> i32 {
+    if s[NEEDED] >= 0 { return 0 }
+    s[NEEDED] = now
+    1
+}
+
+/// The clock, several times a second: nobody waits for a picture for ever.
+pub fn tick(mut s: [i32], now: i32) -> i32 {
+    let here: State = at(s)
+    if shows(here) != 0 || here == .Measuring { return 0 }
+    let detailed: bool = here == .LoadingDetailed
+    let from: i32 = if s[NEEDED] > s[SINCE] { s[NEEDED] } else { s[SINCE] }
+    let too_long: bool = now - s[SINCE] > (if detailed { WAIT_DETAILED } else { WAIT_SIMPLE })
+    let needed_long: bool = s[NEEDED] >= 0 && now - from > (if detailed { NEED_DETAILED } else { NEED_SIMPLE })
+    if !too_long && !needed_long { return 0 }
+    if detailed {
+        let _ = go(mut s, .LoadingSimple, s[LEVEL], WHY_LATE, now)
+        return 1
+    }
+    fall(mut s, WHY_LATE, true, now)
+}
+
+/// Another place, another year or another screen: the picture is a new one anyway. A step down happens here and nowhere else.
+pub fn scene(mut s: [i32], now: i32) -> i32 {
+    let here: State = at(s)
+    s[CROWD] = s[FEWER]
+    if here != .SimpleWaits && here != .DetailedWaits {
+        clear_look(mut s, now)
+        return 0
+    }
+    let to: State = state_of(s[TO_STATE])
+    let level: i32 = s[TO_LEVEL]
+    if to == .Flat { return fall(mut s, WHY_SLOW, false, now) }
+    if here == .DetailedWaits && to == .Simple { s[PLAIN] = 1 }
+    if !go(mut s, to, level, WHY_SCENE, now) { return -1 }
+    remember(mut s)
+    1
+}
+
+fn settle_on(mut s: [i32], to: State, level: i32, now: i32) -> i32 {
+    let here: State = at(s)
+    let held: i32 = s[LEVEL]
+    let drown: i32 = s[DROWN]
+    let waits: State = if here == .Detailed { .DetailedWaits } else { .SimpleWaits }
+    if !go(mut s, waits, held, WHY_SLOW, now) { return -1 }
+    s[DROWN] = drown
+    s[TO_STATE] = to.code()
+    s[TO_LEVEL] = level
+    1
+}
+
+/// Which frame is the k-th fastest, from the counters.
+fn nth(s: [i32], from: u64, k: i32) -> i32 {
+    let seen: i32 = 0
+    for i in 0..256u64 {
+        seen += s[from + i]
+        if seen > k { return i.to_i32() }
+    }
+    255
+}
+
+fn count(mut s: [i32], from: u64, n: u64, ms: i32) {
+    let b: i32 = if ms < 0 { 0 } else if ms > 255 { 255 } else { ms }
+    s[from + b.to_u64()] += 1
+    s[n] += 1
+}
+
+/// One screen refresh. raw: ms since the last one. drawn: ms since the last picture, or 0 if none was drawn now.
+pub fn frame(mut s: [i32], now: i32, raw: i32, drawn: i32, hidden: bool) -> i32 {
+    let here: State = at(s)
+    let waits: bool = here == .SimpleWaits || here == .DetailedWaits
+    if !waits && here != .Simple && here != .Detailed { return 0 }
+    if hidden || raw > 1000 || drawn > 1500 {
+        clear_look(mut s, now)
+        return 0
+    }
+    if now < s[CALM] { return 0 }
+    if s[LOOK_AT] < 0 { s[LOOK_AT] = now }
+    count(mut s, RAW, RAW_N, raw)
+    if drawn > 0 { count(mut s, DRAWN, DRAWN_N, drawn) }
+    if now - s[LOOK_AT] < LOOK || s[DRAWN_N] < 6 { return 0 }
+
+    let usual: i32 = nth(s, DRAWN, s[DRAWN_N] / 2)
+    let bad: i32 = nth(s, DRAWN, s[DRAWN_N] * 9 / 10)
+    let screen: i32 = nth(s, RAW, s[RAW_N] * 9 / 10)
+    let calm: i32 = s[CALM]
+    clear_look(mut s, now)
+    s[CALM] = calm
+    s[LOOK_AT] = now
+    s[USUAL] = usual
+    s[BAD] = bad
+    if s[CHOICE] == 3 { return 0 }
+    if screen > EASY { s[EASY_AT] = now }
+
+    if usual >= DROWNING { s[DROWN] += 1 } else { s[DROWN] = 0 }
+    if s[DROWN] >= 2 && s[CHOICE] != 2 { return fall(mut s, WHY_DROWNING, false, now) }
+
+    // A step down is settled already: until the next scene only a picture that hardly moves counts.
+    if waits { return 0 }
+
+    if usual > SLOW || bad > ROUGH {
+        s[SLOW_RUN] += 1
+        if s[SLOW_RUN] < 2 && (usual <= AWFUL || here == .Detailed) { return 0 } // how people look never changes after one bad look
+        let level: i32 = s[LEVEL]
+        if here == .Detailed {
+            // the same people, a little softer and with a smaller crowd, before anybody has to look different
+            if level > DETAILED_FROM && usual <= AWFUL { return settle_on(mut s, .Detailed, level - 1, now) }
+            return settle_on(mut s, .Simple, if level > 3 { 3 } else { level }, now)
+        }
+        let down: i32 = level - (if usual > AWFUL { 2 } else { 1 })
+        if down >= 1 { return settle_on(mut s, .Simple, down, now) }
+        if s[CHOICE] == 2 { return if level > 1 { settle_on(mut s, .Simple, 1, now) } else { 0 } }
+        return settle_on(mut s, .Flat, 0, now)
+    }
+    s[SLOW_RUN] = 0
+    if now - s[EASY_AT] >= CLIMB && s[LEVEL] < 4 && s[ROOM] == 0 {
+        s[ROOM] = 1
+        if s[SAVED] == 1 { remember(mut s) }
+    }
+    if s[SAVED] == 0 && now - s[HELD] >= STEADY {
+        s[SAVED] = 1
+        if s[FAILS] > 0 { s[FAILS] -= 1 }
+        remember(mut s)
+    }
+    0
+}
+
+/// One flat picture, and what it cost the processor in 16ths of a ms. A slow phone gets fewer people before it gets slower
+/// movement, and they stay away from the next scene on: nobody disappears while you look.
+pub fn flat(mut s: [i32], now: i32, cost: i32) -> i32 {
+    if at(s) != .Flat { return 0 }
+    let c: i32 = if cost < 0 { 0 } else if cost > 8000 { 8000 } else { cost }
+    s[COST] = if s[COST] == 0 { c } else { (s[COST] * 19 + c) / 20 }
+    if s[COST] > FLAT_DEAR && s[FEWER] > FLAT_LEAST && now - s[CUT_AT] > 2000 {
+        s[FEWER] -= 1
+        s[CUT_AT] = now
+        s[COST] = 240
+    }
+    0
+}
+
+/// The player's own switch always wins, and at once, because they are looking at the button they pressed.
+pub fn choose(mut s: [i32], c: i32, now: i32) -> i32 {
+    if c < 0 || c > 2 { return -1 }
+    s[CHOICE] = c
+    let here: State = at(s)
+    if c == 1 {
+        if here == .Flat { return 0 }
+        return if go(mut s, .Flat, 0, WHY_PLAYER, now) { 1 } else { -1 }
+    }
+    if here != .Flat { return 0 }
+    if s[WEBGL] != 1 { return -1 }
+    s[SOFT] = 0
+    start_3d(mut s, if s[WEAK] == 1 { 2 } else { 3 }, WHY_PLAYER, now)
+}
+
+// ---------- what the page reads ----------
+pub fn level(s: [i32]) -> i32 { s[LEVEL] }
+pub fn why(s: [i32]) -> i32 { s[WHY] }
+pub fn usual(s: [i32]) -> i32 { s[USUAL] }
+pub fn bad(s: [i32]) -> i32 { s[BAD] }
+pub fn state(s: [i32]) -> i32 { s[STATE] }
+pub fn crowd(s: [i32]) -> i32 { s[CROWD] }
+pub fn cost(s: [i32]) -> i32 { s[COST] }
+
+/// What to keep on the device for the next visit, once after each change: level, fails, whether the detailed people were too
+/// much, room to spare, and whether the reason passes. -1 when there is nothing new.
+pub fn memory(mut s: [i32], what: i32) -> i32 {
+    match what {
+        0 => { let new: i32 = s[SAVE]; s[SAVE] = 0; if new == 1 { s[LEVEL] } else { -1 } },
+        1 => s[FAILS],
+        2 => s[PLAIN],
+        3 => s[ROOM],
+        4 => s[SOFT],
+        _ => -1,
+    }
+}

@@ -48,7 +48,7 @@ Each folder in `play/packs/` names its maker and licence in its own `pack.txt`.
 - **three.js** r128 (`three.min.js`, `GLTFLoader.js` and `SkeletonUtils.js` in `play/vendor/three/`). MIT licence, copyright 2010-2021 three.js authors. The full licence is in `play/vendor/three/LICENSE-three.md`. https://github.com/mrdoob/three.js
 - **meshoptimizer** decoder (at the end of `play/vendor/three/GLTFLoader.js`). MIT licence, copyright 2016-2026 Arseny Kapoulkine. The full licence is in `play/vendor/three/LICENSE-meshoptimizer.md`.
 - **meshoptimizer** 1.3 decoder (`play/vendor/meshoptimizer/meshopt-decoder.js`), which opens the packed character files. MIT licence, copyright 2016-2026 Arseny Kapoulkine. The full licence is in `play/vendor/meshoptimizer/LICENSE.md`.
-- **Blood** language (compiles `rules/` to `play/engine/life/life-rules.wasm`, and the live simulation to `play/engine/world/world-sim.wasm`). The compiler is not included here. https://blood-lang.org
+- **Blood** language (compiles `rules/` to `play/engine/life/life-rules.wasm`, `graphics-rules/` to `play/engine/graphics/graphics-rules.wasm`, and the live simulation to `play/engine/world/world-sim.wasm`). The compiler is not included here. https://blood-lang.org
 
 ## Fonts
 

@@ -71,7 +71,7 @@ node tools/test-pictures.js      # every place can be drawn
 node tools/test-read-aloud.js    # the story read aloud
 node tools/test-moments.js       # the moving pictures of each event
 node tools/test-offline.js       # the game without a connection, and updates
-node tools/test-fit.js           # the switch between 3D and flat pictures
+node tools/test-graphics.js      # one graphics style on every screen, and the way down
 node tools/test-stage.js         # every chapter drawn in 3D
 node tools/test-walk.js          # the place you can walk in
 node tools/test-players.js       # the public count of players
@@ -105,6 +105,7 @@ play/                     the whole game, as the browser loads it
   assets/                 characters, street models, the recorded voice, fonts and icons
   settings/               game settings such as prices, rent and pay
 rules/                    money, time and needs, written in Blood, with tests
+graphics-rules/           how the game is drawn on each device, written in Blood, with tests
 worker/                   the public count of players, the live game's only server code
 server/                   adverts and story review (not switched on)
 research/                 every fact, its sources, and whether it is cleared to show

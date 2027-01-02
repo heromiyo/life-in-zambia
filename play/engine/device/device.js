@@ -1,7 +1,8 @@
 // Device helper. Loads first, before the game. Two jobs, and it sends nothing anywhere:
-// 1. Low-end phones: window.LIZ_DEVICE = { lowEnd, saveData, detailed }, worked out from what the browser already tells
+// 1. Low-end phones: window.LIZ_DEVICE = { lowEnd, saveData }, worked out from what the browser already tells
 //    every page (memory class, processor count, the Data Saver setting, screen size). Nothing is stored or sent.
-//    The game reads it to turn on light graphics by default.
+//    The game reads it for small savings such as the sharpness of the flat pictures. How a scene is drawn, and by which people, is
+//    settled in one other place: engine/graphics, with the rules in graphics-rules/graphics.blood.
 // 2. Offline play: registers service-worker.js so the game opens without data after the first visit.
 //    Silent, and skipped where service workers are not allowed (inside an iframe, on plain http, old browsers).
 'use strict';
@@ -14,11 +15,7 @@
     (typeof mem === 'number' && mem <= 2) ||            // Chrome reports memory in rough steps: 0.5, 1, 2, 4, 8
     (typeof cores === 'number' && cores <= 4) ||
     (side <= 420 && dpr >= 3);                          // phone-sized screen with many pixels for a small GPU to fill
-  // detailed: may this device fetch the detailed 3D people (about 200 KB each)? A laptop, a desktop or a big tablet, and a
-  // strong phone. Never with Data Saver or on a slow line. If they turn out too slow, engine/three-d/fit.js takes them away again.
-  var phone = side < 600, apple = /iPhone|iPad|Macintosh/.test(nav.userAgent), memory = typeof mem === 'number' ? mem : apple ? 8 : 4;
-  var detailed = !saveData && !/2g|3g/.test(conn.effectiveType || '') && (phone ? memory >= 8 && (cores || 2) >= 6 : memory >= 4 && (cores || 4) > 2);
-  window.LIZ_DEVICE = Object.freeze({ lowEnd: !!lowEnd, saveData: !!saveData, detailed: detailed });
+  window.LIZ_DEVICE = Object.freeze({ lowEnd: !!lowEnd, saveData: !!saveData });
 
   // ---- offline ----
   try {

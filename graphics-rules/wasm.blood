@@ -1,0 +1,35 @@
+// The doors the page knocks on. Every door checks that the page brought enough room.
+namespace graphics.wasm
+
+@export("graphics_len") pub fn graphics_len() -> i32 { graphics.rules.LEN.to_i32() }
+@export("graphics_facts") pub fn graphics_facts() -> i32 { graphics.rules.FACTS.to_i32() }
+@export("graphics_begin") pub fn graphics_begin(mut s: [i32], f: [i32]) -> i32 { if s.len() < graphics.rules.LEN || f.len() < graphics.rules.FACTS { return -8 }; graphics.rules.begin(mut s, f) }
+/// what: 1 ready, 2 the detailed people are missing, 3 the 3D is broken, 4 the picture was lost, 5 the picture is needed, 6 the clock, 7 a new scene
+@export("graphics_event") pub fn graphics_event(mut s: [i32], what: i32, now: i32) -> i32 {
+    if s.len() < graphics.rules.LEN { return -8 }
+    match what {
+        1 => graphics.rules.ready(mut s, now),
+        2 => graphics.rules.missing(mut s, now),
+        3 => graphics.rules.broken(mut s, now),
+        4 => graphics.rules.lost(mut s, now),
+        5 => graphics.rules.needed(mut s, now),
+        6 => graphics.rules.tick(mut s, now),
+        7 => graphics.rules.scene(mut s, now),
+        _ => -8,
+    }
+}
+@export("graphics_frame") pub fn graphics_frame(mut s: [i32], now: i32, raw: i32, drawn: i32, hidden: i32) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.frame(mut s, now, raw, drawn, hidden != 0) }
+/// One flat picture, and what it cost in 16ths of a ms.
+@export("graphics_flat") pub fn graphics_flat(mut s: [i32], now: i32, cost: i32) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.flat(mut s, now, cost) }
+@export("graphics_choose") pub fn graphics_choose(mut s: [i32], choice: i32, now: i32) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.choose(mut s, choice, now) }
+@export("graphics_state") pub fn graphics_state(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.state(s) }
+@export("graphics_shows") pub fn graphics_shows(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.shows(graphics.rules.state_of(graphics.rules.state(s))) }
+@export("graphics_level") pub fn graphics_level(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.level(s) }
+@export("graphics_why") pub fn graphics_why(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.why(s) }
+@export("graphics_usual") pub fn graphics_usual(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.usual(s) }
+@export("graphics_bad") pub fn graphics_bad(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.bad(s) }
+@export("graphics_crowd") pub fn graphics_crowd(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.crowd(s) }
+@export("graphics_cost") pub fn graphics_cost(s: [i32]) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.cost(s) }
+@export("graphics_memory") pub fn graphics_memory(mut s: [i32], what: i32) -> i32 { if s.len() < graphics.rules.LEN { return -8 }; graphics.rules.memory(mut s, what) }
+/// The list of allowed changes, so that a test outside can read it too.
+@export("graphics_allowed") pub fn graphics_allowed(from: i32, to: i32) -> i32 { if graphics.rules.allowed(graphics.rules.state_of(from), graphics.rules.state_of(to)) { 1 } else { 0 } }
