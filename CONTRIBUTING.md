@@ -75,7 +75,7 @@ choose: Cheer -> cheered1964 | Keep quiet -> quiet1964
 
 - **Lines:** `who (gesture): words`. Gestures: talk, wave, point, cheer, laugh, sit, idle, shrug.
 - **Stage directions:** `> who walks to someone`, `> who turns to someone`, `> everyone looks at someone`, `> crowd cheers`, `> who waves`, `> who sits`.
-- **Facts:** every line that states history ends with `[fact N]`, the moment number in that chapter. Say nothing the fact doesn't support.
+- **Facts:** every line that states history ends with `[fact N]`, the moment number in that chapter. Say nothing the fact doesn't support. To show the event itself on the picture, add `[see name]` after it; the events are drawn in `play/engine/pictures/moments.js`.
 - **Choices:** `choose: option -> tag | option -> tag` (2 or 3). A line starting with `@tag` plays only if the player chose it, in this scene or any earlier one. Choices change the player's own life, never history.
 - **Crowd moods:** celebrating, gathering, watching, queue, angry, busy, quiet.
 - **The picture must match the words.** If a line says crowd or packed, set a crowd of 20 or more. If it says night, set a time after 19:00. The checker tells you if not, and the game checks again on screen.

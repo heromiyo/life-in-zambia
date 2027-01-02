@@ -17,9 +17,9 @@ elder (point): Nought-nought after extra time, in Libreville. Near where the 199
 @gaveflag1964 uncle (cheer): Look, Chileshe is waving your 1964 paper flag at the TV!
 @keptflag1964 uncle (cheer): Fetch that 1964 flag you never gave Chileshe. Tonight it flies!
 > crowd cheers
-elder (cheer): The last kick goes in! Zambia wins the Cup of Nations on penalties! [fact 1]
+elder (cheer): The last kick goes in! Zambia wins the Cup of Nations on penalties! [fact 1] [see penalty2012]
 barber (cheer): Everyone outside! The whole street!
 choose: 💃 Run outside and dance -> dance2012 | 🤗 Hug Uncle Bwalya first -> hug2012
 @dance2012 barber (cheer): Tomorrow the airport. I don't care how long we wait.
 @hug2012 uncle: Natotela, mwana. I waited nineteen years for this.
-elder: Tomorrow thousands will wait more than nine hours at the airport, and about 200,000 will gather at the showgrounds. [fact 2]
+elder: Tomorrow thousands will wait more than nine hours at the airport, and about 200,000 will gather at the showgrounds. [fact 2] [see home2012]

@@ -7,7 +7,7 @@ time: 10:20
 crowd: 20 angry
 cast: elder, neighbour, uncle, you
 
-elder (sit): December 1986. Last month the price controls on breakfast meal came off, and the price doubled. [fact 1]
+elder (sit): December 1986. Last month the price controls on breakfast meal came off, and the price doubled. [fact 1] [see price1986]
 neighbour (talk): Doubled! Awe, what will people eat? Tomatoes alone?
 > uncle walks to you
 uncle: Since last year they auction foreign currency every week. The kwacha fell from about K2.20 to the dollar to K5, K6, K7. [fact 3]
@@ -16,5 +16,5 @@ neighbour (point): Pack, pack! Tomatoes can wait. Children cannot.
 choose: 🏠 Pack up and go home -> packed1986 | 🍅 Sell cheap to neighbours, then go -> cheap1986
 @packed1986 uncle: Good. Nothing at this market is worth more than you.
 @cheap1986 neighbour (laugh): Half price for neighbours! Just this once, don't get used to it.
-elder (idle): Officials said fifteen people died. Fifteen families. [fact 1]
-elder: After three days the old price came back, and the private mills were nationalised. [fact 2]
+elder (idle): Officials said fifteen people died. Fifteen families. [fact 1] [see fifteen1986]
+elder: After three days the old price came back, and the private mills were nationalised. [fact 2] [see back1986]

@@ -17,6 +17,9 @@
 <!-- fonts live in the game (assets/fonts, SIL Open Font License): no request to Google, and they work offline -->
 <link rel="preload" href="assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rowdies-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="content/all.json" as="fetch" crossorigin>
+<link rel="preload" href="content/history/history-chapters.json" as="fetch" crossorigin>
+<link rel="preload" href="engine/life/life-rules.wasm" as="fetch" crossorigin>
 <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/anton-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -118,6 +121,9 @@ a{color:var(--lilac)}
 #year{position:fixed;left:50%;top:14%;transform:translateX(-50%);font:700 clamp(64px,16vw,150px)/1 Rowdies,sans-serif;color:#fff;text-shadow:0 6px 30px #000,0 2px 0 #0008;z-index:4;pointer-events:none;letter-spacing:2px}
 #story{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 16px));max-height:58vh;z-index:4;background:#0d1410f2;border:1px solid #ffffff22;border-radius:18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 #story header{padding:12px 14px 8px;display:flex;gap:10px;align-items:baseline;justify-content:space-between}#story header b{font:700 22px/1.1 Rowdies,sans-serif}#story header:has(.hear){flex-wrap:wrap}.hear{order:3;flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px}#story header span{color:var(--orange);font-weight:800;font-size:14px;text-align:right;max-width:46%;flex:0 0 auto}
+#story header.can-read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}#story header.can-read span{grid-column:1;grid-row:2;max-width:none;text-align:left}#st-read{grid-column:2;grid-row:1/3;min-height:44px;padding:6px 12px;border-radius:22px;font-size:14px;font-weight:800;white-space:nowrap}#st-read[aria-pressed=true]{background:var(--orange);color:#1c0f00}#story header.can-read .hear{grid-column:1/-1;justify-self:start}
+.see{align-self:flex-start;min-height:44px;padding:6px 14px;border-radius:22px;background:#ffe9a01f;border:1px solid #ffe9a055;color:#ffe9a0;font-weight:700;font-size:14px;text-align:left}.see small{display:block;font-weight:600;font-size:12px;opacity:.85}#see{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#st-ask{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:6px}#st-ask button{min-height:48px;padding:6px 8px;font-size:15px;font-weight:800;line-height:1.15}#st-ask small{display:block;font-size:11px;font-weight:700;opacity:.9}
 #st-in{overflow-y:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:10px}#st-in>*{flex:0 0 auto}#st-in .you{font-size:16px;font-weight:600;margin:0}
 .picked{margin:6px 0;font-size:13px;font-weight:700;color:var(--orange)}#st-foot .go.alt{flex:1 1 100%}.said-src{display:block;margin-top:6px;font-size:12px;font-weight:500;color:var(--muted,#9aa)}.said-src a{color:inherit;text-decoration:underline}.say{background:var(--panel2);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:16px;font-weight:600}.say b{display:block;color:var(--orange);font-size:13px}
 .mo{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;text-align:left;font-weight:700;padding:10px 12px;height:auto;background:var(--panel2)}.mo i{font-style:normal;width:24px;height:24px;border-radius:50%;border:2px solid var(--orange);display:grid;place-items:center;font-size:13px}.mo.done{background:#1f3a26}.mo.done i{background:var(--orange);color:#1c0f00}
@@ -139,7 +145,7 @@ a{color:var(--lilac)}
 .pages{display:inline-flex;flex-wrap:wrap;gap:0 16px;margin-right:12px}.pages a{padding:8px 0;font-weight:700}
 .fine{color:var(--dim);font-size:12px;padding:10px clamp(18px,6vw,80px) calc(12px + env(safe-area-inset-bottom));text-align:left}
 #t-photo{position:absolute;right:clamp(16px,4vw,48px);bottom:84px;width:min(300px,26vw);aspect-ratio:4/3;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px #000c;border:3px solid #f3ead2;background:#0006;transform:rotate(2deg)}#t-photo img{width:100%;height:100%;object-fit:cover;display:block}#t-photo.on img{animation:kb 7s ease-out both}#t-photo span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;padding:4px 8px;background:#000a;color:#f3ead2}@keyframes kb{from{opacity:0;transform:scale(1.12)}12%{opacity:1}to{opacity:1;transform:scale(1)}}
-.ph{margin:0;display:grid;gap:6px}.ph img{width:100%;height:auto;max-height:220px;object-fit:cover;object-position:center 15%;border-radius:10px;display:block}.ph figcaption{font-size:14px;font-weight:700}.ph small{display:block;color:var(--dim);font-weight:600;font-size:12px}
+#st-share{display:grid}#st-share .act{border:2px solid var(--orange)}#sh-wa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#25d366;color:#06301a;font-weight:800;border-radius:12px;min-height:48px;padding:0 14px;flex:1 1 100%}#sh-text{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.players{text-align:center;margin:4px 0 2px}.road{display:grid;gap:4px}.road p{margin:0}.road p+p{font-size:15px}.road p+p b{color:#ef7d00;margin-right:6px}.ph{margin:0;display:grid;gap:6px}.ph img{width:100%;height:auto;max-height:220px;object-fit:cover;object-position:center 15%;border-radius:10px;display:block}.ph figcaption{font-size:14px;font-weight:700}.ph img[src*=chilenje394]{object-position:center}.ph small{display:block;color:var(--dim);font-weight:600;font-size:12px}
 .sheet.phone>div{width:min(380px,calc(100% - 20px));border-radius:38px;border:10px solid #0b0f0c;box-shadow:0 0 0 2px #2b3b31,0 30px 80px #000;background:linear-gradient(180deg,#24402c,#121b15 40%);max-height:min(760px,92vh)}
 .sheet.phone header{padding-top:18px}.sheet.phone header::before{content:'';position:absolute;left:50%;top:6px;transform:translateX(-50%);width:90px;height:22px;border-radius:12px;background:#0b0f0c}
 #s-back{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:22px;line-height:1;margin-right:6px}
@@ -237,7 +243,7 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 @media (max-width:900px),(orientation:portrait){#title #t-photo{left:0;width:auto;bottom:auto;height:36vh}#t-photo::after{background:linear-gradient(0deg,#050906 0,#05090600 45%)}#t-photo span{bottom:auto;top:62px}}
 @media (prefers-reduced-motion:reduce){#t-photo img.on{animation:none}}
 </style></head><body>
-<div id="view" aria-label="The street"></div>
+<div id="view" aria-label="The street"></div><canvas id="see" hidden></canvas>
 <div id="ny" hidden></div>
 
 <section id="title" class="screen">
@@ -251,7 +257,7 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
   <small class="savenote"><span id="t-save"></span> <button class="linkbtn" id="b-reset" hidden>Start fresh</button></small>
  </div>
  <aside id="t-photo" aria-label="Real photos of Lusaka"></aside>
- <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it. The game is open: <a href="https://github.com/heromiyo/life-in-zambia" target="_blank" rel="noopener noreferrer">see how it is made</a>.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a><a href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Help make it</a></span> <span id="loadmsg">Loading the street…</span></small>
+ <small class="fine"><b>This is a game.</b> The families are made up. The history is real, with sources you can tap. Free, no sign-up, and never real money. Nothing about you leaves this phone. We only count how many phones have played. <details class="legal"><summary>About this game</summary>It retells Zambian history, from 1961 to 2026, for learning and fun. The families and characters you meet are made up, and so is everything they say. Real people and events appear through public sources, which you can open in the game. It is not news or legal advice, and it does not speak for or against any person or party. If something is wrong, tell us and we will fix it. The game is open: <a href="https://github.com/heromiyo/life-in-zambia" target="_blank" rel="noopener noreferrer">see how it is made</a>.</details><span class="pages"><a href="history/">History by year</a><a href="questions/">Questions</a><a href="teachers.html">For teachers</a><a href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Help make it</a></span> <span id="loadmsg">Loading the street…</span></small>
 </section>
 
 <section id="maker" class="screen" hidden>
@@ -293,10 +299,14 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 <section id="story" hidden><header><b id="st-title"></b><span id="st-when"></span></header><div id="st-in"></div><footer id="st-foot"></footer></section>
 <div class="sheet" id="sheet" hidden><div><header><button id="s-back" aria-label="Back to phone" hidden>‹</button><h3 id="s-title"></h3><button id="s-x" aria-label="Close">✕</button></header><div class="in" id="s-in"></div><footer id="s-foot"></footer></div></div>
 
-<script src="vendor/three/three.min.js"></script>
+<script src="engine/visual/three-lite.js"></script>
+<script>/* the big 3D library (600 KB) only for an artist looking at a model, or the older street at ?street. The game's own 3D is engine/three-d. */
+try{if(/[?&](character|prop|street)\b/.test(location.search))document.write('<script src="vendor/three/three.min.js"><\/script>')}catch(e){}</script>
 <script src="engine/people/people.js"></script>
 <script src="engine/life/life.js"></script>
 <script src="engine/story/story.js"></script>
+<script src="engine/story/read-aloud.js"></script>
+<script src="engine/story/shares.js"></script>
 <script src="engine/visual/visual.js"></script>
 <script src="engine/coordination/coordination.js"></script>
 <script src="engine/pictures/pictures.js"></script>
@@ -304,5 +314,9 @@ a.act{color:inherit;text-decoration:none;border-radius:12px}
 <script src="engine/packs/loader.js"></script>
 <script src="engine/world/world.js"></script>
 <script src="engine/analytics/analytics.js"></script>
+<script src="engine/analytics/players.js"></script>
+<script src="engine/three-d/fit.js"></script>
+<script src="engine/three-d/view3d.js"></script>
 <script src="engine/street/street.js"></script>
+<script src="engine/pictures/moments.js" async></script>
 </body></html>

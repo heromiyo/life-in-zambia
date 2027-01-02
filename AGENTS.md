@@ -12,7 +12,7 @@ Rules that always hold:
 
 - Only facts marked cleared in `research/` (two sources) may appear as history. Never invent a source, a quote, a date or a number.
 - Politics shows each side with its source, and never asks the player to take one. Never invent words for a real person.
-- The game stores nothing about players on a server and sends nothing. No sign-up, no personal data, pretend money only.
+- The game sends nothing about a player and stores nothing about one on a server. The only thing counted is how many phones have played (`worker/index.js`): two totals and a start date. No sign-up, no personal data, pretend money only.
 - Story text lives in `play/content/`, never in engine code. Engine code lives in `play/engine/`, never in content.
 - Settings such as prices, rent and pay are in `play/settings/`, not numbers in code.
 - Don't add a photo, model, sound or font unless its licence allows sharing, and add it to `CREDITS.md`.

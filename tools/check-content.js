@@ -6,6 +6,7 @@
 const fs = require('fs'), path = require('path');
 const PLAY = path.join(__dirname, '..', 'play'), C = path.join(PLAY, 'content');
 const LIZ = require(path.join(PLAY, 'engine/story/story.js'));
+try { Object.assign(LIZ, require(path.join(PLAY, 'engine/pictures/moments.js'))); } catch (e) { /* only the story files were copied here: the events are checked in the full project */ }
 const read = f => fs.readFileSync(f, 'utf8');
 const problems = [], note = (...m) => problems.push(...m);
 
@@ -52,6 +53,8 @@ const tags = parsed.flatMap(([, p]) => p.scene.lines.filter(l => l.choose).flatM
 for (const [f, { scene, errors }] of parsed) {
   note(...errors);
   note(...LIZ.checkScene(scene, { characters, places, looks, chapters, props, tags })); lines += scene.lines.length;
+  // emoji from after 2018 show as an empty box on older phones and computers
+  const late = read(path.join(C, everydayFiles.includes(f) ? 'everyday' : 'chapters', f)).match(/[\u{1F6D5}-\u{1F6DF}\u{1F6FA}-\u{1F6FF}\u{1F7E0}-\u{1F7FF}\u{1F90C}-\u{1F90F}\u{1F971}-\u{1F972}\u{1F977}-\u{1F979}\u{1F9A3}-\u{1F9AD}\u{1F9CB}-\u{1F9CF}\u{1FA70}-\u{1FAFF}]/u); if (late) note(`${f}: ${late[0]} is a new emoji, and many phones show it as an empty box. Use an older one.`);
   const m = /^(\d{4})/.exec(f); if (m && scene.year && +m[1] !== scene.year) note(`${f}: the file name starts with ${m[1]} but the scene says "year: ${scene.year}". Make them match.`);
 }
 if (problems.length) { console.log(`Found ${problems.length} thing${problems.length > 1 ? 's' : ''} to fix:\n`); problems.forEach((p, i) => console.log(`${i + 1}. ${p}`)); process.exit(1); }

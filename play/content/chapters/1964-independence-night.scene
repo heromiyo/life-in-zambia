@@ -14,13 +14,13 @@ elder (point): Tonight, at midnight, it becomes the twenty-fourth of October, 19
 uncle (talk): In January Kaunda became Prime Minister at thirty-nine. Thirty-nine, iwe! [fact 2]
 you: Who is the woman at the front?
 > crowd hushes
-elder: Princess Mary. She reads a message from the Queen and hands over the papers that make Zambia free. [fact 4]
+elder: Princess Mary. She reads a message from the Queen and hands over the papers that make Zambia free. [fact 4] [see papers1964]
 > crowd cheers
 > drums play
 > crowd dances
-auntie (point): Look, the Nyau dancers in their masks! Drums from everywhere. [fact 6]
+auntie (point): Look, the Nyau dancers in their masks! Drums from everywhere. [fact 6] [see drums1964]
 > flag rises
-elder (cheer): Our flag. Green for the land, red for the struggle, black for the people, orange for our minerals, and the eagle rising above our problems. [fact 5]
+elder (cheer): Our flag. Green for the land, red for the struggle, black for the people, orange for our minerals, and the eagle rising above our problems. [fact 5] [see flag1964]
 > auntie walks to you
 auntie: Your little cousin Chileshe is on my back, crying for your paper flag.
 choose: 🚩 Keep the flag for yourself -> keptflag1964 | 🎁 Give it to little Chileshe -> gaveflag1964

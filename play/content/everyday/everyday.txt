@@ -5,13 +5,17 @@
 1962-one-pair-of-shoes.scene
 1965-read-my-letter.scene
 1969-coins-on-the-table.scene
+1970-a-hole-in-the-net.scene
 1973-visitors-from-the-village.scene
+1975-the-village-radio.scene
 1978-help-at-the-funeral-house.scene
 1983-half-a-bag.scene
+1985-first-mangoes.scene
 1988-the-shop-is-empty.scene
 1992-the-coat-in-the-bale.scene
 1997-school-fees.scene
 2004-beep-me.scene
+2007-climb-for-network.scene
 2009-the-kitchen-party.scene
 2014-the-last-seat.scene
 2016-a-cousin-calls.scene

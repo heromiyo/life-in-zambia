@@ -1,0 +1,31 @@
+# Independence night, as a place you can walk in. The words, the choices and the sources stay in the scene file;
+# this file only says where the people of the story stand, so the same story can be walked.
+#
+# stop: a name | who stands where (x z, in metres) | you (where the player stops) | look (what they point at: x height z) | clock | on (a stage direction this stop waits for)
+# x grows to the east, z to the south, and the flagpole is at 0 0.
+scene: content/chapters/1964-independence-night.scene
+place: independence-ground
+when: 23 October 1964
+after: 24 October 1964
+start: 1.2 86 north
+stop: way-in  | elder 1.5 38.6 | you -0.4 41.2 | look -3 5 0 | clock 23:40
+stop: lamps   | uncle -9.9 27.2, auntie -11.1 28.6 | you -8.9 29.4 | look -14 3 6 | clock 23:46
+stop: rope    | elder -1.1 11.8 | you 0.7 14 | look -20 2.4 -1 | clock 23:52
+stop: drums   | auntie 9.5 22.6 | you 8.2 25 | look 15.2 1.2 24 | clock 23:57
+stop: flag    | elder 1.9 11.6, auntie 2.9 13 | you 0.3 13.6 | look 0 9 0 | clock 23:59 | on flag rises
+
+# What we know, and where from
+source: The stadium was built and opened in 1964 for independence; it holds 30,000; the west stand stood until 2007 | Wikipedia, "Independence Stadium (Zambia)" | https://en.wikipedia.org/wiki/Independence_Stadium_(Zambia)
+source: Thousands came; drums and cheers; Nyau dancers in colourful costumes and masks; a hush when the Princess Royal arrived; cars with NRG number plates | Lusaka365, "The Night Zambia Was Born" | https://www.lusaka365.co/life-in-lusaka/the-night-zambia-was-born-october-24th-1964
+source: Just before midnight the drummers and the lionskin dancers stopped and everything went dark; at 12:01 the Union Jack came down and the Zambian flag went up; fireworks; the crowd roared | Chris A. Smith, "We're a Zambian Band", The Appendix, 2014 | https://theappendix.net/issues/2014/7/were-a-zambian-band
+source: Somebody who was there remembers the old flag coming down and the new one going up at the stroke of midnight in the new stadium | Geoff Mossop, "The Northern Rhodesian Experience" | https://remnantsofempire.com/wp-content/uploads/2015/04/geoff-mossop-the-northern-rhodesian-experience-2014.pdf
+source: The green of the flag was darker until 1996 | Wikipedia, "Flag of Zambia" | https://en.wikipedia.org/wiki/Flag_of_Zambia
+source: Little flags, and mothers in chitenge dress, at the rallies of those years | Kitwe Online, "An eyewitness account of Zambia's Independence Day" | https://kitweonline.com/kitweonline/an-eyewitness-account-of-zambias-independence-day-24th-october-1964.html
+source: The moon (nine tenths full, in the north-east) and the bright stars are worked out for 23:59 that night in Lusaka | our own sum |
+
+# What we had to guess. If you have a photo of that night, please send it.
+guess: the shape of the open terraces, the floodlights, the gate and its board
+guess: the platform, where the guests sat, and the guards and their khaki uniforms
+guess: the sellers, their lamps and boards, the country bus and the trees in flower outside
+guess: the clothes of each person, and the plain red, black and ochre masks, which copy no real Nyau mask
+guess: that the floodlights were what went dark

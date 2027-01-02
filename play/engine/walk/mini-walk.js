@@ -1,0 +1,17 @@
+// What the world you walk in needs on top of engine/three-d/mini.js: going from the screen to the ground and back, a camera that
+// makes room for the words, a cone, and a beam of light between two points.
+'use strict';
+(function (root) {
+const LIZ = root.LIZ = root.LIZ || {}; if (!LIZ.Mini && typeof require === 'function') require('../three-d/mini.js'); const M = LIZ.Mini, V = M.Vector3.prototype, C = M.PerspectiveCamera.prototype;
+Object.assign(V, {
+  sub(v) { return this.set(this.x - v.x, this.y - v.y, this.z - v.z); }, lerp(v, k) { return this.set(this.x + (v.x - this.x) * k, this.y + (v.y - this.y) * k, this.z + (v.z - this.z) * k); },
+  project(cam) { const q = cam.view, p = cam.proj, { x, y, z } = this, X = q[0] * x + q[4] * y + q[8] * z + q[12], Y = q[1] * x + q[5] * y + q[9] * z + q[13], Z = q[2] * x + q[6] * y + q[10] * z + q[14]; return this.set((p[0] * X + p[8] * Z) / -Z, (p[5] * Y + p[9] * Z) / -Z, (p[10] * Z + p[14]) / -Z); },
+  unproject(cam) { const q = cam.view, p = cam.proj, Z = -p[14] / (this.z + p[10]) * 1, z = Z, X = (this.x * -z - p[8] * z) / p[0], Y = (this.y * -z - p[9] * z) / p[5], a = X - q[12], b = Y - q[13], c = z - q[14]; return this.set(q[0] * a + q[1] * b + q[2] * c, q[4] * a + q[5] * b + q[6] * c, q[8] * a + q[9] * b + q[10] * c); } });
+C.setViewOffset = function (w, h, x, y) { this.shift.x = -2 * x / w; this.shift.y = 2 * y / h; }; C.clearViewOffset = function () { this.shift.x = this.shift.y = 0; };
+const R = M.WebGLRenderer.prototype, size = R.setSize; R.setPixelRatio = function (r) { this.ratio = r; }; R.getPixelRatio = function () { return this.ratio || 1; }; R.setSize = function (w, h) { size.call(this, Math.floor(w * this.getPixelRatio()), Math.floor(h * this.getPixelRatio())); };
+// a cone: the point up (+y), no floor
+M.ConeGeometry = class extends M.BufferGeometry { constructor(r, h, n) { super(); const P = [], N = [], T = [], X = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); P.push(s * r, -h / 2, c * r, 0, h / 2, 0); N.push(s, .3, c, s, .3, c); T.push(i / n, 0, i / n, 1); if (i < n) X.push(i * 2, i * 2 + 2, i * 2 + 1); } this.setAttribute('position', new M.BufferAttribute(new Float32Array(P), 3)); this.setAttribute('normal', new M.BufferAttribute(new Float32Array(N), 3)); this.setAttribute('uv', new M.BufferAttribute(new Float32Array(T), 2)); this.setIndex(X); } };
+// a beam from a (narrow, bright) to b (r wide)
+M.BeamGeometry = class extends M.BufferGeometry { constructor(a, b, r, n) { super(); const d = b.map((v, i) => v - a[i]), L = Math.hypot(...d), w = d.map(v => v / L), u0 = [w[2], 0, -w[0]], l = Math.hypot(...u0), u = u0.map(v => v / l), v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]], P = [], N = [], T = [], X = []; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, q = [0, 1, 2].map(k => u[k] * Math.cos(t) + v[k] * Math.sin(t)); P.push(...a, ...b.map((e, k) => e + q[k] * r)); N.push(...q, ...q); T.push(i / n, 1, i / n, 0); if (i < n) X.push(i * 2, i * 2 + 1, i * 2 + 3); } this.setAttribute('position', new M.BufferAttribute(new Float32Array(P), 3)); this.setAttribute('normal', new M.BufferAttribute(new Float32Array(N), 3)); this.setAttribute('uv', new M.BufferAttribute(new Float32Array(T), 2)); this.setIndex(X); } };
+if (typeof module === 'object' && module.exports) module.exports = LIZ;
+})(typeof self !== 'undefined' ? self : globalThis);

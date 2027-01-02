@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Walk in: Independence night, 1964 · Life in Zambia</title>
+<meta name="description" content="Walk into Independence Stadium in Lusaka on the night of 23 October 1964. Part of Life in Zambia, a free game.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b1020">
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="engine/walk/walk.css">
+</head><body>
+<canvas id="view" aria-label="The stadium. Hold and drag to walk, or use the arrow keys."></canvas>
+<div id="top"><button id="leave" aria-label="Go back to the story">✕</button><p id="clock" aria-live="polite"></p><span><button id="know" aria-label="What we know, and what we guessed">?</button><button id="sound" aria-label="Sound" aria-pressed="true">🔊</button></span></div>
+<div id="stick" hidden><i></i></div>
+<div id="hint" hidden><i></i><p>Hold and drag to walk</p></div>
+<button id="arrow" hidden aria-hidden="true" tabindex="-1">➤</button>
+<div id="bubble" hidden></div>
+<div id="big" hidden aria-live="polite"><b></b><span></span></div>
+<button id="goto" hidden></button>
+<section id="say" hidden aria-live="polite"><div id="words"></div><footer id="foot"></footer></section>
+<div id="sheet" hidden><div role="dialog" aria-modal="true" aria-label="What we know, and what we guessed"><header><h2>How do we know?</h2><button id="sheet-x" aria-label="Close">✕</button></header><div id="sheet-in"></div></div></div>
+<div id="load"><p class="when">Lusaka · 23 October 1964</p><h1>Independence night</h1><p id="load-say">Lighting the lamps</p><div class="bar"><i id="load-bar"></i></div><button id="load-go" hidden>Walk in</button><button id="load-back" hidden>Back to the story</button></div>
+<script src="engine/walk/walk-page.js"></script>
+</body></html>

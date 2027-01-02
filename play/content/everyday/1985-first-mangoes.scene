@@ -1,0 +1,13 @@
+title: The first mangoes
+place: village
+year: 1985
+years: 1961-2026
+time: 14:00
+crowd: 6 quiet
+cast: grandmother, cousin, you
+
+cousin (point): That one, at the top! It is yellow already!
+grandmother (wave): My tree, my rules. You pick for the small ones first.
+choose: 🌳 Climb up and pick -> climbed | 🧺 Hold the cloth and catch -> caught
+@climbed grandmother (laugh): Come down before your mother sees you. And bring the ripe one.
+@caught cousin (laugh): You caught five and dropped one. The goat says thank you.

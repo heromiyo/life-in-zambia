@@ -8,10 +8,10 @@ crowd: 12 watching
 cast: elder, uncle, nurse, you
 tone: mourning
 
-elder (idle): April 1993. The Air Force plane carrying our national team went into the Atlantic after a stop in Libreville. All thirty people on board died. [fact 1]
+elder (idle): April 1993. The Air Force plane carrying our national team went into the Atlantic after a stop in Libreville. All thirty people on board died. [fact 1] [see candles1993]
 uncle (sit): I was going to listen to the match with your brothers. The radio is still on. Nobody touches it.
 nurse (sit): My baby is due next month. What a year to be born into.
-nurse: The players will be buried at the edge of Independence Stadium. People will call it Heroes' Acre. [fact 2]
+nurse: The players will be buried at the edge of Independence Stadium. People will call it Heroes' Acre. [fact 2] [see acre1993]
 uncle: Chipolopolo. Copper bullets, for our copper. [fact 3]
 > everyone looks at you
 choose: 🕯️ Light a candle at the ground -> candle1993 | 🎵 Sing for the team with the street -> sang1993

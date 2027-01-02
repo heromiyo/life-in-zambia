@@ -87,8 +87,9 @@ function parseScene(text, file = 'scene') {
       return;
     }
     script = true;
-    let words = val, fact = null; const f = /\s*\[fact (\d+)\]\s*$/i.exec(words); if (f) { fact = +f[1]; words = words.slice(0, f.index).trim(); }
-    sc.lines.push({ who: key, gesture: (m[2] || 'talk').trim().toLowerCase(), text: words, fact, before: pending, only, at });
+    let words = val, fact = null, see = null; const v = /\s*\[see ([a-z0-9]+)\]\s*$/i.exec(words); if (v) { see = v[1].toLowerCase(); words = words.slice(0, v.index).trim(); } // the event itself plays on the picture at this line
+    const f = /\s*\[fact (\d+)\]\s*$/i.exec(words); if (f) { fact = +f[1]; words = words.slice(0, f.index).trim(); }
+    sc.lines.push({ who: key, gesture: (m[2] || 'talk').trim().toLowerCase(), text: words, fact, see, before: pending, only, at });
     pending = [];
   });
   sc.after = pending;
@@ -243,6 +244,8 @@ function checkScene(sc, ctx = {}) {
     if (!GESTURES[l.gesture]) e.push(`${l.at}: "(${l.gesture})" is not a gesture I know. Use one of: ${Object.keys(GESTURES).join(', ')}.`);
     if (l.text.length > 200) e.push(`${l.at}: this line has ${l.text.length} letters. Keep each line under 200 so it fits on a phone. Split it into two lines.`);
     if (l.fact != null && chapters && (!ch || !ch.moments[l.fact - 1])) e.push(`${l.at}: [fact ${l.fact}] points to a moment this chapter does not have. The chapter has ${ch ? ch.moments.length : 0} moments.`);
+    if (l.see && LIZ.Moments && !LIZ.Moments.has(l.see)) e.push(`${l.at}: [see ${l.see}] is not an event I can show. Use one of: ${LIZ.Moments.ids().join(', ')}.`);
+    if (l.see && l.fact == null) e.push(`${l.at}: an event shown on the picture needs its source on the same line, for example "[fact 1] [see ${l.see}]".`);
     const c = claimsOf(l.text);
     if (c.crowd && sc.crowd.size < c.crowd) e.push(`${l.at}: the words promise ${c.why.filter(w => w !== 'night time').join(' and ')}, but "crowd:" is ${sc.crowd.size}. Set "crowd: ${c.crowd} ${sc.crowd.mood === 'quiet' ? 'gathering' : sc.crowd.mood}" or more, or change the words.`);
     if (c.night && !isNight(sc.time)) e.push(`${l.at}: the words say it is night, but "time:" is ${sc.time}. Set a time after 19:00, or change the words.`);

@@ -11,20 +11,20 @@
 // Release: change VERSION (tools/stamp-service-worker.cjs does it from the files' contents). A new VERSION
 // empties the old cache, so changed models, photos and fonts are fetched again.
 'use strict';
-const VERSION = 'd4231133cc1e';
+const VERSION = 'e9023ecf42d0';
 const CACHE = 'liz2-' + VERSION;
-const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|prop|webmanifest|css|mp3)$/i;
+const STATIC = /\.(html|js|json|wasm|bin|glb|jpe?g|png|webp|svg|woff2|txt|scene|character|prop|world|webmanifest|css|mp3|webm)$/i;
 const CODE = /\.(html|js|css|webmanifest)$/i;
-const FRESH = /\/(content|settings|packs)\/.+\.(txt|scene|character|prop|json)$/i;
+const FRESH = /\/(content|settings|packs)\/.+\.(txt|scene|character|prop|world|json)$/i;
 const SERVER = /^\/(api|mcp|review|admin)(\/|$)|^\/admin\.html$/;
 const SCOPE = new URL(self.registration.scope).pathname;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   let first = false; // the launch-night copies ('liz-') showed old code for one more visit: open the page again, once, on the new one
-  for (const k of await caches.keys()) if (/^liz2?-/.test(k) && k !== CACHE) { if (k.startsWith('liz-')) first = true; await caches.delete(k); }
+  for (const k of await caches.keys()) if (/^liz2?-(?!voice)/.test(k) && k !== CACHE) { /* the recordings, 'liz-voice-1', stay */ if (k.startsWith('liz-')) first = true; await caches.delete(k); }
   await self.clients.claim();
-  if (first) for (const c of await self.clients.matchAll({ type: 'window' })) { try { await c.navigate(c.url); } catch (e) {} }
+  if (first) for (const c of await self.clients.matchAll({ type: 'window' })) { try { const u = new URL(c.url); if (u.hash) u.searchParams.set('again', '1'); /* with a # the same address would not load again */ c.navigate(u.href).catch(() => {}); /* never wait for it here: the page waits for this worker, and both would wait for ever */ } catch (e) {} }
 })()));
 
 const mine = url => url.origin === self.location.origin && url.pathname.startsWith(SCOPE) && !SERVER.test(url.pathname);
@@ -58,6 +58,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (!mine(url)) return;
+  if (url.pathname.startsWith(SCOPE + 'assets/voice/') && !url.pathname.endsWith('list.txt')) return; // engine/story/read-aloud.js keeps the recordings itself, in a place a new version does not empty
   if (req.mode === 'navigate') {
     // the game page: phone copy first so the game opens offline, refreshed in the background
     if (url.pathname === SCOPE || url.pathname === SCOPE + 'index.html') e.respondWith(networkFirst(new Request(SCOPE)).then(clean).catch(() => fetch(req)));

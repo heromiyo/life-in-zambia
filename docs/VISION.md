@@ -8,11 +8,11 @@ A child in Shangombo, and the 22 million people of Zambia. Most of them have a s
 
 **The reader test, for every moment:** could a child in Shangombo follow this moment from the picture alone? If not, the picture is not finished.
 
-- **Pictures first.** Every moment is drawn on a light 2D canvas that works on any phone. 3D is a switch for phones that can carry it.
+- **Pictures first.** Every moment is drawn on a light 2D canvas that works on any phone. 3D is for phones that can carry it.
 - **A picture on every choice**, so a child can choose before reading the words.
 - **One line at a time**, in big letters, with the source one tap away.
 - **Languages:** nothing in Lozi, Bemba, Nyanja, Tonga or any other Zambian language is published until a speaker has checked it.
-- **Free.** No sign-up, nothing about the player leaves their phone, and game money only.
+- **Free.** No sign-up, nothing about the player leaves their phone, and game money only. The game counts how many phones have played and nothing else.
 
 ## The story
 
@@ -41,6 +41,53 @@ A child in Shangombo, and the 22 million people of Zambia. Most of them have a s
 - **The street stays alive** while a player reads: people walking, a minibus passing, vendors calling. It calms in light graphics and stops when the tab is hidden.
 - **Places fit their time.** Until 1980 the street has low brick shops with iron roofs and painted names. Glass shop fronts and minibuses come later. Talk that happens indoors plays inside a home.
 
+## Small phones, slow data
+
+Most players pay for every megabyte. The first visit stays under 400 KB and under 30 requests, and the big 3D library loads only for an artist who tries a model. The story's text travels in one file, `play/content/all.json`, which `tools/stamp-service-worker.cjs` writes: never edit it by hand.
+
+## The story remembers you
+
+Later years bring up what the player chose earlier, and midnight shows the road they took. Votes, parties and term limits stay off that list. Made-up characters do the remembering, and both answers are greeted the same way.
+
+## Listen
+
+For a child who reads slowly, or not yet, a calm computer voice reads the words and the choices aloud in English.
+
+- **On by default, and asked once:** "Read to me" or "I'd rather read". It starts with the player's first tap and never before. Phones with Data Saver on start with reading.
+- **Small data:** one small file for each line. Only the line being read and the next three are fetched, and nothing twice. The story never waits for the voice.
+- **Words and voice always match.** A recording's name comes from its words, so a changed line is never read wrongly. Until it is recorded again, the phone's own voice reads it. Record it with `tools/voice/make-voice.py`; `node tools/voice/list-lines.js` says what is missing.
+- **Zambian names** are said the way `tools/voice/say.txt` writes them. No speaker has checked that list yet, so corrections are very welcome.
+- A machine voice never reads a Zambian language: those wait for people who speak them.
+
+## Everything moves, and history is seen happening
+
+- **The street is alive:** people walk in, turn to whoever speaks, talk with their hands and dance. In mourning they only stand and breathe.
+- **The event itself** plays as a short moving picture when the story reaches it, like the flag at midnight in 1964. It is drawn in `play/engine/pictures/moments.js`. In a scene file, `[see flag1964]` at the end of a line names it, and that line must carry its source.
+- **Only what the sources say.** Real people are small figures with no face, no voice and no invented act. Court rulings, votes and term limits are shown evenly.
+- **Small phones first.** A slow phone shows fewer people before it moves more slowly. The phone's own "reduce motion" setting switches the movement off.
+
+## 3D, with a way down
+
+- The game's own 3D (`play/engine/three-d/`) draws the same scene as the flat pictures, so a new chapter needs nothing extra. It is about 50 KB.
+- **It is switched off for now** (`BY_DEFAULT` in `view3d.js`), until it has passed a test on slow phones. Then it starts for everybody, and `fit.js` steps down to a softer picture and then to the flat one where a phone can't keep up. The player's own choice always wins.
+- Add `?fit=1` to `?fit=4` to the address to look at it now. `?fit=light` is flat.
+
+## Walk in yourself
+
+- The first place is Independence Stadium on the night of 23 October 1964 (`play/walk.html`). It is part of the 3D work and switched off in the story for now.
+- The words stay in the scene file. A `.world` file in `play/content/worlds/` only says who stands where, and lists the sources and the guesses. The player can read both.
+- There are no accounts, no other players, no chat and nothing to buy.
+
+## Sending a moment to a friend
+
+- A player can send one moment of their own life. The words are in `play/content/shares.txt`, and the player reads the message before sending it themselves. The game sees no contacts and sends nothing.
+- The link holds the year and the choice, and nothing about anybody. The friend lands in that moment, chooses, and can play on from 1961.
+- Never a condition for playing on, never pressure, and never a message about elections, parties or term limits.
+
+## The count of players
+
+The end page shows how many phones have played since 2 January 2027. The number is true or absent, and nothing about anybody is kept. Details are in [analytics.md](analytics.md).
+
 ## How it is built
 
 Simple enough that a Zambian developer understands it from the folder tree alone.
@@ -65,7 +112,7 @@ Simple enough that a Zambian developer understands it from the folder tree alone
 
 ## Also planned
 
-- Read-aloud voice, and Zambian languages checked by speakers.
+- Zambian languages, checked by speakers.
 - More village and town life beyond Lusaka.
 - More Zambian faces and clothes from Zambian artists.
 - Small adverts for local businesses, checked by a person, with prices and limits kept in settings.

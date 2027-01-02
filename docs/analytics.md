@@ -1,6 +1,19 @@
 # Counting players without tracking them
 
-Life in Zambia promises players that nothing about them leaves the phone. This page explains the two ways the game's owner can still see roughly how many people play, and exactly what each one sends. Both are off today. Turn them on only at launch, and update the game's privacy wording on the same day.
+Life in Zambia promises players that nothing about them leaves the phone. This page explains the two ways the game's owner can still see roughly how many people play, and exactly what each one sends. The public count of players below is on since 2 January 2027; the two ways after it are off today. Turn them on only at launch, and update the game's privacy wording on the same day.
+
+## 0. The public count of players (on)
+
+The bottom of the end page shows how many phones have played, and since which day. Anyone can read it at https://lifeinzambia.com/api/players.
+
+- **When:** once per phone, when somebody starts a life or goes on with one. Opening the page counts nothing.
+- **Sent:** one word, `play`, or `friend` when the player came through a shared link (`play/engine/analytics/players.js`).
+- **Kept on the server:** two totals and the day the counting began (`worker/index.js`, one Durable Object in this project). No address, no cookie, no device, no times.
+- **Kept on the phone:** `liz.counted.v1`, so the phone is not counted twice. A phone that cannot save is not counted.
+- **Never counted:** the workers.dev address, previews, crawlers, and browsers that a program drives.
+- **Against pushing it up:** at most 12 new players a minute from one place and 600 in all. For that minute the server remembers a scrambled form of the address in working memory, and writes it nowhere.
+- **Trouble:** no number shows, and the game goes on. The number is never estimated.
+- Cost: inside Cloudflare's free plan. Files never pass through this code.
 
 ## 1. The game's own counts (play/engine/analytics/analytics.js)
 

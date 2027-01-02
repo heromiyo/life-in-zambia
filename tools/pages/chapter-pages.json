@@ -92,7 +92,7 @@
     "art": { "place": "church", "hour": 11.5, "people": "elder f3 m3 f1 m1" }, "skip": [2],
     "qa": [
      { "q": "What was the third term debate in 2001?", "a": "The Constitution let a president serve two terms. The ruling party, the MMD, changed its own rules so that President Frederick Chiluba could stand again. Other people said the limit should stay. Changing the Constitution needed two thirds of Parliament.", "from": [1, 6], "top": true },
-     { "q": "What was the Oasis Declaration?", "a": "It was a statement written in February 2001 by churches, the Law Association of Zambia and civic groups. It asked the President not to seek a third term. It was read out in churches on 25 February.", "from": [5], "top": true },
+     { "q": "What was the Oasis Declaration?", "a": "It was a statement written in February 2001 by churches, the Law Association of Zambia and civic groups. It asked the President not to seek a third term. It was read out in churches on 25 February.", "from": [5, 9], "top": true },
      { "q": "What did people who wanted a third term say?", "a": "Michael Sata, national secretary of the MMD, said President Chiluba needed another term \"so that he can complete the development plans he has started\".", "from": [7] },
      { "q": "What did people who wanted to keep the limit say?", "a": "The Oasis Declaration said the people of Zambia had \"consistently and repeatedly\" asked for a limit of two terms since 1972.", "from": [8] },
      { "q": "How did the 2001 debate end?", "a": "More than a third of MPs signed against a third term. That was enough to block a change. On 4 May 2001 the President said he would not seek a third term.", "from": [6, 4] } ] },
@@ -127,6 +127,19 @@
     "qa": [
      { "q": "What happened to the kwacha in 2013?", "a": "Three zeros were taken off. From the start of 2013, 1,000 old kwacha became one new kwacha. Something that cost K5,000 in old money cost K5 in new money, so people were not richer or poorer.", "from": [1], "top": true },
      { "q": "How long could people still use the old money?", "a": "For six months. In that time shops took both the old money and the new. The new money had six notes and four coins.", "from": [2] } ] },
+  { "chapter": "kuomboka2017", "slug": "2017-kuomboka",
+   "title": "What is the Kuomboka? The royal barge on the Zambezi",
+   "description": "Kuomboka means getting out of the water. When the Zambezi floods, the king of the Lozi people moves to high ground by royal barge. Simple answers.",
+   "h1": "2017: the Kuomboka on the Zambezi plain",
+   "line": "The river covers the plain, the drums start, and the royal barge sails for high ground.",
+   "art": { "place": "plain", "hour": 10, "people": "elder f3 m1 f1 m4" },
+   "qa": [
+     { "q": "What does Kuomboka mean?", "a": "Kuomboka is a Lozi word for getting out of the water. When the Zambezi floods its plain in Western Province, the Litunga, king of the Lozi people, moves by royal barge from Lealui to higher ground at Limulunga.", "from": [1], "top": true },
+     { "q": "What is the Nalikwanda?", "a": "It is the royal barge. On 8 April 2017 it sailed with 180 paddlers while thousands of people watched. That was the first Kuomboka since 2013.", "from": [2, 7] },
+     { "q": "How do children on the plain get to school?", "a": "For about six months of the year the plain is under water, and children paddle canoes to school. In one place the villagers decided to build a school on raised land.", "from": [3] },
+     { "q": "How long is the road from Mongu to Kalabo?", "a": "34 kilometres, with 26 bridges. It was finished in 2016. Before that, people spent long hours on the water in canoes.", "from": [4], "top": true },
+     { "q": "How far is Shang'ombo from Lusaka?", "a": "About 984 kilometres by a rough road. Shang'ombo is in Western Province and has borders with Angola and Namibia. More than 75,000 people live in the district.", "from": [5] }
+   ] },
   { "chapter": "eligible2018", "slug": "2018-what-counts-as-a-term", "title": "What counts as a presidential term in Zambia?",
     "description": "In 2018 and again in 2024 Zambia's Constitutional Court answered one question: what counts as a full presidential term? Both rulings, with sources.",
     "h1": "2018 to 2024: what counts as a term?", "line": "The Constitutional Court answers the same question twice, in two ways.",
@@ -170,7 +183,7 @@
   { "q": "Will it work on a small phone?", "a": "It is made for small phones first. It starts with simple drawn pictures, so it does not need a strong phone. If your phone is stronger you can switch on 3D." },
   { "q": "Is the story true?", "a": "The families and what they say are made up. The events are real. Each fact has a source that you can open and read for yourself." },
   { "q": "Does the game take a political side?", "a": "No. It says what happened. Where people disagree it gives each side, and what the government says." },
-  { "q": "Can I use it at school?", "a": "Yes. There is a free lesson guide for each of the 19 chapters, with key facts, questions to talk about and something for the class to do.", "link": ["teachers", "See the lesson guides"] },
-  { "q": "What does the game know about me?", "a": "Nothing about you leaves your phone. Your game is saved on your own phone so that you can carry on later." }
+  { "q": "Can I use it at school?", "a": "Yes. There is a free lesson guide for each of the 20 chapters, with key facts, questions to talk about and something for the class to do.", "link": ["teachers", "See the lesson guides"] },
+  { "q": "What does the game know about me?", "a": "Nothing about you leaves your phone. Your game is saved on your own phone so that you can carry on later. We only count how many phones have played, once each, and show the number at the end." }
  ]
 }

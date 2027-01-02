@@ -10,10 +10,10 @@ cast: elder, conductor, auntie, you
 conductor (wave): Ba driver! The fare money buys nothing now. Mealie meal has more than doubled. [fact 1]
 auntie (shrug): Last year I queued just to register for meal coupons. Now this. [fact 2]
 > everyone looks at conductor
-conductor (point): Turn it up! A Lieutenant Luchembe has taken ZNBC radio. He says Kaunda is overthrown! [fact 3]
+conductor (point): Turn it up! A Lieutenant Luchembe has taken ZNBC radio. He says Kaunda is overthrown! [fact 3] [see radio1990]
 you: Eh! Is it true?
-elder (idle): Wait, mwana. Before this day ends, the army puts it down. [fact 3]
+elder (idle): Wait, mwana. Before this day ends, the army puts it down. [fact 3] [see calm1990]
 choose: 🚌 Keep driving, people need work -> drove1990 | 📻 Park the bus and listen -> parked1990
 @drove1990 conductor (laugh): This driver! Coup or no coup, Matero must get to town.
 @parked1990 auntie: Wise. Today the radio matters more than the fare.
-elder (point): In December, a short law repeals Article 4, the one-party clause. Remember that. [fact 4]
+elder (point): In December, a short law repeals Article 4, the one-party clause. Remember that. [fact 4] [see article1990]

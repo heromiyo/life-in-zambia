@@ -22,6 +22,10 @@ Photos are shown in the game with the author and licence under each one. All are
 - **Microsoft Rocketbox avatars** (Male_Adult_12, Male_Adult_04, Business_Male_05, Sports_Male_03, Construction_Male_03, Male_Adult_18, Business_Female_01, Pilot_Female_02, Female_Party_02, Medical_Female_01, Female_Adult_03, Business_Male_01), converted to GLB for phones by `tools/avatars.py`. MIT licence, copyright (c) 2020 Microsoft. The full licence is in `play/assets/characters/LICENSE-Rocketbox.md`. Source: https://github.com/microsoft/Microsoft-Rocketbox
 - **KayKit Character Animations** by Kay Lousberg: the names of the movements and the packing in `tools/bake.py`. CC0. https://kaylousberg.itch.io/kaykit-character-animations
 
+## Voice
+
+- The recordings in `play/assets/voice/` were made for this game with **Kokoro-82M** by hexgrad (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), run through kokoro-onnx (MIT) and misaki (Apache 2.0) by `tools/voice/make-voice.py`. The voice is made by a computer. It copies no real person and it is not Zambian. How each Zambian name is said is in `tools/voice/say.txt`, and anybody can correct it. The model and those programs are not in this repository.
+
 ## City models
 
 - `play/assets/street/street-buildings.bin` packs low-poly models from https://github.com/mintdotgg/free-low-poly-models (Kenney, Quaternius and others). CC0. Packed by `tools/bake.py`.

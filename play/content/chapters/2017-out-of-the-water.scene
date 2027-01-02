@@ -1,0 +1,21 @@
+# 8 April 2017, the Zambezi plain near Mongu, Western Province. Facts come from the chapter "kuomboka2017".
+chapter: kuomboka2017
+title: Out of the water
+place: plain
+year: 2017
+time: 10:00
+crowd: 7 watching
+cast: elder, grandmother, you
+
+elder (wave): Look, mwana. No street, no minibus. This is the Zambezi plain at Mongu, April 2017.
+grandmother (talk): For about six months of the year, the water covers all of this. Children paddle to school. [fact 3]
+grandmother (point): So our king, the Litunga, moves from Lealui to the high ground at Limulunga. We call it Kuomboka: getting out of the water. [fact 1]
+you: Does it happen every year?
+grandmother: Not every year. This is the first one since 2013. [fact 7]
+> crowd cheers
+grandmother (cheer): There! The Nalikwanda, with the elephant on top! One hundred and eighty paddlers! [fact 2] [see barge2017]
+elder: Last year a new road opened across the plain to Kalabo. Before it, people spent long hours in a canoe. [fact 4] [see road2017]
+choose: 🛶 Follow the barge in a canoe -> canoe2017 | 🛣️ Watch from the new road -> road2017
+@canoe2017 grandmother (laugh): Sit low and hold your hat. The river likes hats.
+@road2017 grandmother (laugh): Good. My knees have done enough paddling. We can see everything from here.
+elder: Today, in 2026, they will tell you Shang'ombo is 984 kilometres from Lusaka by road. Zambia does not stop at the last bus stop. [fact 5]

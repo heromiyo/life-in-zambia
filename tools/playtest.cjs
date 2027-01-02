@@ -11,7 +11,7 @@ const path = require('path'), fs = require('fs'), { Worker, isMainThread, worker
 const WEB = path.join(__dirname, '..', 'play'), SPEED = 12; // the clock runs 12 times faster than real life
 // Player types, one after another: the first-time road, every chapter, storage blocked, closes the page half way and comes back,
 // presses only the big button (a child who doesn't know the cards can be tapped), and taps everything twice.
-const TYPES = ['first visit', 'all chapters', 'storage blocked', 'leaves and returns', 'big button only', 'taps twice'];
+const TYPES = ['first visit', 'all chapters', 'storage blocked', 'leaves and returns', 'big button only', 'taps twice', 'sent by a friend'];
 
 if (isMainThread) {
   const NM = process.argv[2], n = +process.argv[3] || 4, first = +process.argv[4] || 1, days = process.argv[5] == null ? 3 : +process.argv[5];
@@ -31,15 +31,15 @@ if (isMainThread) {
 const { NM, seed, type, days } = workerData, { JSDOM, VirtualConsole } = require(path.join(NM, 'jsdom'));
 let s = seed * 7919 % 2147483647; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
 const real = setTimeout, wait = ms => new Promise(r => real(r, ms / SPEED));
-const problems = [], log = [], tell = m => { if (problems.length < 12 && !problems.includes(m)) problems.push(m); };
+let said = 0, heard = 0; const problems = [], log = [], tell = m => { if (problems.length < 12 && !problems.includes(m)) problems.push(m); };
 // the page itself says which pieces it loads, so this list never goes stale
 const html0 = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
 const files = [...html0.matchAll(/<script src="(engine\/[^"?]+)/g)].map(m => m[1]).filter(f => !/device\.js$/.test(f));
 
 // Opens the game in a page with a stand-in for the 3D picture. `keep` is what the browser had saved.
-function openGame(keep) {
+function openGame(keep, hash = '') {
   const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
-  const dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole: new VirtualConsole(), url: 'https://lifeinzambia.com/' }), w = dom.window, t0 = performance.now();
+  const dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole: new VirtualConsole(), url: 'https://lifeinzambia.com/' + hash }), w = dom.window, t0 = performance.now();
   w.addEventListener('error', e => tell('error: ' + e.message));
   w.console.error = (...a) => tell('console error: ' + a.map(String).join(' ').slice(0, 220)); w.console.warn = () => {}; w.console.log = () => {};
   Object.defineProperty(w.performance, 'now', { value: () => (performance.now() - t0) * SPEED });
@@ -48,7 +48,7 @@ function openGame(keep) {
   const ctx = new Proxy({}, { get: (t, k) => /Gradient$|Pattern$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : k === 'createImageData' ? (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : typeof k === 'string' ? (t[k] ?? (() => {})) : undefined, set: (t, k, v) => (t[k] = v, true) });
   w.HTMLCanvasElement.prototype.getContext = () => ctx; w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,';
   const read = f => fs.readFileSync(path.join(WEB, String(f).replace(/^https:\/\/lifeinzambia.com\//, '').split('?')[0]));
-  w.fetch = async f => { let b; try { b = read(f); } catch (e) { return { ok: false, status: 404, text: async () => '', json: async () => ({}) }; } return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), json: async () => JSON.parse(b), text: async () => b.toString('utf8') }; };
+  w.fetch = async f => { let b; try { b = read(f); } catch (e) { return { ok: false, status: 404, text: async () => '', json: async () => ({}) }; } return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), blob: async () => new Blob([b]), json: async () => JSON.parse(b), text: async () => b.toString('utf8') }; };
   Object.assign(w, { WebAssembly, TextDecoder, matchMedia: () => ({ matches: false, addEventListener() {} }) }); try { w.crypto = require('crypto').webcrypto; } catch (e) { /* already there */ }
   if (type === 'storage blocked') Object.defineProperty(w, 'localStorage', { get() { throw new w.DOMException('blocked', 'SecurityError'); } });
   else for (const [k, v] of Object.entries(keep || {})) w.localStorage.setItem(k, v);
@@ -56,6 +56,15 @@ function openGame(keep) {
   w.THREE.FileLoader.prototype.load = function (url, ok, _, no) { try { const b = read(url); real(() => ok(this.responseType === 'arraybuffer' ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : b.toString()), 0); } catch (e) { no && no(e); } };
   w.THREE.ImageLoader.prototype.load = function (url, ok) { const im = w.document.createElement('img'); real(() => ok && ok(im), 0); return im; };
   w.THREE.WebGLRenderer = class { constructor() { this.domElement = w.document.createElement('canvas'); this.shadowMap = {}; } setPixelRatio() {} setSize() {} render() {} setRenderTarget() {} readRenderTargetPixels() {} };
+  if (seed % 2) { // every second player listens: what the voice is given must be plain words, and every recording must exist
+    const plain = t => { said++; if (process.env.SAY) log.push(t); if (/undefined|NaN|\[object|https?:|\p{Extended_Pictographic}/u.test(t) || t.length > 420) tell('read aloud: ' + t.slice(0, 160)); };
+    w.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    w.speechSynthesis = { cancel() {}, getVoices: () => [{ name: 'Phone', lang: 'en-ZA', localService: true }], speak(u) { plain(u.text); real(() => u.onend && u.onend(), 20); } };
+    w.Audio = class { canPlayType() { return seed % 4 === 1 ? 'probably' : ''; } play() { if (!/^data:/.test(this.src)) { said++; heard++; real(() => this.onended && this.onended(), 20); } return Promise.resolve(); } pause() {} };
+    w.Blob = Blob; Object.defineProperty(w.document, 'hidden', { get: () => false });
+    // some of these players say they would rather read: after that there must be no sound at all
+    if (seed % 4 === 3) { let quiet = -1; const poll = () => { const b = w.document.getElementById('st-self'); if (b && quiet < 0) { b.click(); real(() => { quiet = said; }, 60); } else if (quiet >= 0 && said > quiet) return tell('it went on reading aloud after "I\'d rather read"'); real(poll, 40); }; real(poll, 40); }
+  } else w.Audio = undefined;
   w.eval(['vendor/three/GLTFLoader.js', 'vendor/three/SkeletonUtils.js', ...files].map(f => fs.readFileSync(path.join(WEB, f), 'utf8')).join('\n;\n'));
   const $ = id => w.document.getElementById(id);
   const on = el => el && !el.disabled && !el.closest('[hidden]'), press = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -65,11 +74,20 @@ function openGame(keep) {
 
 (async () => {
   let chapters = 0, choices = 0, ending = false, presses = 0, lived = 0;
-  const done = () => parentPort.postMessage({ problems, chapters, choices, ending, presses, day: lived });
-  let g = openGame(type === 'all chapters' ? { 'liz.pref.v1': JSON.stringify({ fullStory: true }) } : null), { $, on, press, until } = g;
-  if (!await until(() => on($('b-new')) && $('loadmsg').textContent === '', 20000, 'the title never finished loading')) return done();
+  const done = () => process.env.SAY && fs.writeFileSync(process.env.SAY + seed, log.join("\n")) || parentPort.postMessage({ problems, chapters, choices, ending, presses, day: lived });
   const text = el => el.textContent.replace(/\s+/g, ' ').trim();
-  press($('b-new')); await until(() => on($('mk-next')), 8000, 'the character screen never came');
+  const mine = { 'liz.choices.v1': '["voted1991"]', 'liz.onboard.v1': JSON.stringify({ step: 'maker', look: { id: 'f1', name: '' }, startMode: 'story' }) }, FROM = '#s=1964.gaveflag'; // a life already begun, and a friend's link
+  let g = openGame(type === 'sent by a friend' && seed % 2 ? mine : type === 'all chapters' ? { 'liz.pref.v1': JSON.stringify({ fullStory: true }) } : null, type === 'sent by a friend' ? FROM : ''), { $, on, press, until } = g;
+  if (type === 'sent by a friend') { // straight into the shared moment, then the whole story; a life on this phone is not touched
+    if (!await until(() => !$('story').closest('[hidden]') && $('st-foot').querySelector('button'), 20000, 'the shared moment never opened')) return done();
+    const life = () => { const s = { ...g.saved() }; delete s['liz.read.v1']; return JSON.stringify(s); }, before = life(); /* the answer to "read to me?" is not part of a life */ for (let k = 0; k < 80 && !$('gs-all'); k++) { const b = $('st-foot').querySelector('.chz:not([disabled])') || $('st-next'); if (on(b)) press(b); await wait(300); }
+    if (!on($('gs-all'))) { tell('the shared moment has no way on'); return done(); } if (life() !== before) tell('the shared moment changed what this phone had saved');
+    if (!/Your friend chose|chose the same/.test($('st-in').textContent)) tell('the friend\'s choice is missing'); const ask = [...$('st-in').querySelectorAll('button')].find(b => /Ask a friend/.test(b.textContent));
+    if (!ask) tell('no way to send the moment on'); else { press(ask); await wait(100); if (!/wa\.me/.test(($('sh-wa') || {}).href || '')) tell('no WhatsApp button'); press($('s-x')); await wait(100); }
+    press($('gs-all')); if (!await until(() => on($('mk-next')), 8000, 'the whole story does not start after a shared moment')) return done();
+  } else {
+  if (!await until(() => on($('b-new')) && $('loadmsg').textContent === '', 20000, 'the title never finished loading')) return done();
+  press($('b-new')); await until(() => on($('mk-next')), 8000, 'the character screen never came'); }
   const looks = [...$('mk-opts').querySelectorAll('[data-id]')]; if (looks.length) press(pick(looks)); await wait(300); press($('mk-next'));
   await until(() => on($('lt-go')), 4000, 'the birth lottery never came'); press($('lt-go')); await wait(200);
   const homes = [...$('lt-card').querySelectorAll('.hm')].filter(on); if (homes.length) press(pick(homes)); press($('lt-go')); await until(() => on($('yi-go')), 4000, "the You're in screen never came"); press($('yi-go'));
@@ -99,6 +117,7 @@ function openGame(keep) {
     await wait(160);
   }
   if (!ending) { tell('never reached midnight'); return done(); }
+  if (seed % 4 === 1 && said < chapters * 2) tell(`the story was read aloud only ${said} times in ${chapters} chapters`);
   $('wish').value = 'Jobs for the youth';
   const live = await until(() => $('st-live') && on($('st-live')) && $('st-live'), 8000, 'after midnight there is no way into daily life'); if (!live) return done();
   press(live); await until(() => on($('hud')), 5000, 'daily life never opened');

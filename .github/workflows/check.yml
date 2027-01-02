@@ -14,10 +14,18 @@ jobs:
       - run: node tools/test-content.js
       - run: node tools/test-story-road.js
       - run: node tools/test-pictures.js
+      - run: node tools/test-moments.js
+      - run: node tools/test-read-aloud.js
+      - run: node tools/test-offline.js
+      - run: node tools/test-players.js
+      - run: node tools/test-shares.js
       - run: node tools/test-artist-models.js
       - run: node tools/check-packs.js ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '--strict' || '' }}
       - run: node tools/test-packs.js
       - run: node tools/check-lessons.js
       - run: node tools/test-submissions.js
       - run: node tools/test-analytics.js
+      - run: node tools/test-fit.js
+      - run: node tools/test-stage.js
+      - run: node tools/test-walk.js
       - run: node tools/make-pages.js --check

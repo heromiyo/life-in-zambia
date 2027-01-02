@@ -1,0 +1,13 @@
+title: Looking for network
+place: village
+year: 2007
+years: 2003-2026
+time: 16:40
+crowd: 5 quiet
+cast: cousin, grandmother, you
+
+cousin (point): One bar! Here, on the anthill! Nobody move!
+grandmother (talk): Tell your mother the rain came. Tell her we are well. Tell her everything!
+choose: 📞 Hold the phone up for Grandma -> held | ✍️ Write it in one message -> texted
+@held grandmother (cheer): I heard her! She laughed. That is enough for a month.
+@texted cousin (laugh): "Rain came. All well. Grandma says everything." Sent. That is a good message.

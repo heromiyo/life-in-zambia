@@ -47,6 +47,15 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. To try a scene you wrote, open http://localhost:8000/?scene=content/chapters/your-file.scene, press New life and pick a look.
 
+The full download is about 30 MB, and 21 MB of that is the recorded voice. On slow or costly data, leave the voice out and download about 8 MB. The game still plays, and your computer's own voice reads the story if it has one:
+
+```sh
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/heromiyo/life-in-zambia.git
+cd life-in-zambia
+git sparse-checkout set --no-cone '/*' '!/play/assets/voice/'
+git checkout
+```
+
 ## Check your changes
 
 These need [Node](https://nodejs.org) 18 or newer and no other installs. GitHub runs them on every pull request.
@@ -56,6 +65,14 @@ node tools/check-content.js      # every scene, character, place and era file, i
 node tools/test-content.js       # the story reader, the checker and crowd placement
 node tools/test-story-road.js    # plays thousands of lives: no loop, no repeat, no dead end
 node tools/test-pictures.js      # every place can be drawn
+node tools/test-read-aloud.js    # the story read aloud
+node tools/test-moments.js       # the moving pictures of each event
+node tools/test-offline.js       # the game without a connection, and updates
+node tools/test-fit.js           # the switch between 3D and flat pictures
+node tools/test-stage.js         # every chapter drawn in 3D
+node tools/test-walk.js          # the place you can walk in
+node tools/test-players.js       # the public count of players
+node tools/test-shares.js        # the moments a player can send to a friend
 node tools/test-artist-models.js # 3D models and the movements they learn
 node tools/check-packs.js        # every pack, in plain English
 node tools/test-packs.js         # the pack reader and checker
@@ -76,14 +93,16 @@ play/                     the whole game, as the browser loads it
     places/  eras/        where and when a scene can happen
     lessons/              one guide for each chapter, for teachers
     history/              the cleared facts, with their sources
+    worlds/               who stands where in a place you can walk in
     photos/               free photos, with credits
   packs/                  one folder for each thing people add, with examples
   add.html                the "Add to the game" page
   history/  questions/    plain pages made by tools/make-pages.js
-  engine/                 the code: story, pictures, street, coordination, packs, lessons
-  assets/                 characters, street models, fonts and icons
+  engine/                 the code: story, pictures, street, coordination, packs, lessons, 3D, walk
+  assets/                 characters, street models, the recorded voice, fonts and icons
   settings/               game settings such as prices, rent and pay
 rules/                    money, time and needs, written in Blood, with tests
+worker/                   the public count of players, the live game's only server code
 server/                   adverts and story review (not switched on)
 research/                 every fact, its sources, and whether it is cleared to show
 tools/                    checkers, tests and build scripts

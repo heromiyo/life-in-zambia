@@ -11,6 +11,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const LIZ = require('../play/engine/lessons/lessons.js');
+const SHARES = require('../play/engine/story/shares.js');
 const ROOT = path.join(__dirname, '..'), PLAY = path.join(ROOT, 'play'), SITE = 'https://lifeinzambia.com/';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), json = f => JSON.parse(read(f));
 const words = json('tools/pages/chapter-pages.json'), history = json('play/content/history/history-chapters.json');
@@ -81,6 +82,18 @@ const out = {}, dates = {}, old = seen.pages || {};
 // A page keeps its date until its words change, so the list of pages tells search engines the truth.
 function put(file, url, make) { const h = hash(make('DATE', 'FIRST')); dates[url] = old[url] && old[url][0] === h ? old[url] : [h, today, old[url] ? old[url][2] : today]; out[file] = make(dates[url][1], dates[url][2]); }
 
+// The little page behind a link that a player sent to a friend: a picture and a title for WhatsApp, then straight into the game.
+// It lists nothing about anybody. The choice after the # is read by the friend's own browser only.
+for (const m of SHARES.parse(read('play/content/shares.txt'))) { const c = chapters[m.chapter], d = `${Object.values(m.say).length === 2 ? 'Two choices, one moment' : 'One moment'} in Life in Zambia, a free game about Zambian history. Play it now, no sign-up.`, pic = `${SITE}history/pictures/${m.picture}.jpg`;
+  out[`s/${m.page}.html`] = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(m.title)}</title><meta name="description" content="${esc(d)}"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}s/${m.page}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Life in Zambia"><meta property="og:url" content="${SITE}s/${m.page}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(d)}">
+<meta property="og:image" content="${pic}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A drawing from the game: ${esc(c.title)}, ${c.year}"><meta name="twitter:card" content="summary_large_image">
+<script>location.replace('/#s=${m.page}.' + (/^#([a-z0-9]{1,24})$/.exec(location.hash) || ['', ''])[1])</script>
+<style>body{margin:0;background:#0d1410;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;background:#ef7d00;color:#1c0f00;padding:14px 22px;border-radius:12px;font-weight:800;text-decoration:none}</style>
+</head><body><h1>${esc(m.title)}</h1><p><a href="/#s=${m.page}">Play this moment</a></p></body></html>
+`; }
 const P = words.pages.map(p => ({ ...p, c: chapters[p.chapter], lesson: lessons[p.chapter], url: `history/${p.slug}/`, pic: `history/pictures/${p.slug}.jpg`, small: `history/pictures/${p.slug}-small.jpg` }));
 P.forEach((p, i) => {
   const { c, lesson } = p, used = new Set(p.qa.flatMap(a => a.from)), rest = c.moments.map((m, k) => [k + 1, m.fact]).filter(([n]) => !used.has(n) && !(p.skip || []).includes(n));
@@ -102,11 +115,11 @@ ${lesson ? `<section><h2>Talk about it</h2><ul>${lesson.questions.map(q => `<li>
   }));
 });
 
-{ const title = 'History of Zambia, year by year: 1961 to 2026', description = 'A simple timeline of Zambian history in 19 steps, from Cha-cha-cha and independence to today. Pictures, short answers and sources for every fact.';
+{ const title = 'History of Zambia, year by year: 1961 to 2026', description = 'A simple timeline of Zambian history in ' + history.chapters.length + ' steps, from Cha-cha-cha and independence to today. Pictures, short answers and sources for every fact.';
   put('history/index.html', 'history/', () => page({ url: 'history/', up: '../', title, description, type: 'website',
     data: [{ '@type': 'CollectionPage', name: title, description, url: SITE + 'history/', inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'Life in Zambia', url: SITE }, mainEntity: { '@type': 'ItemList', itemListElement: P.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + p.url, name: p.h1 })) } }, crumbs(['Life in Zambia', ''], ['History', 'history/'])],
     body: `<h1>The history of Zambia, year by year</h1>
-<p class="lead">Zambia was called Northern Rhodesia until 24 October 1964. These 19 pages tell what happened from 1961 to 2026, in short words, with a source for every fact.</p>
+<p class="lead">Zambia was called Northern Rhodesia until 24 October 1964. These ${history.chapters.length} pages tell what happened from 1961 to 2026, in short words, with a source for every fact.</p>
 <ol class="years">${P.map((p, i) => `<li><a href="${p.slug}/"><img src="pictures/${p.slug}-small.jpg" width="480" height="252" alt=""${i > 2 ? ' loading="lazy"' : ''}><span><b>${esc(p.h1)}</b><small>${esc(p.line)}</small></span></a></li>`).join('\n')}</ol>
 ${play('../', 'Play through these years')}` })); }
 
@@ -135,7 +148,7 @@ Play it at ${SITE} on any phone or computer. No sign-up and no payment.
 ## Main pages
 
 - [Play the game](${SITE}): the game itself
-- [History of Zambia, year by year](${SITE}history/): all 19 chapters
+- [History of Zambia, year by year](${SITE}history/): all ${history.chapters.length} chapters
 - [Questions and short answers](${SITE}questions/): about the game and about Zambian history
 - [Lesson guides for teachers](${SITE}teachers): key facts, questions and class activities for each chapter
 

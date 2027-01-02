@@ -122,6 +122,18 @@
    "name": "Kapiri Mposhi station",
    "spot": -1,
    "room": false
+  },
+  {
+   "id": "plain",
+   "name": "the Zambezi plain in Western Province",
+   "spot": 14,
+   "room": false
+  },
+  {
+   "id": "village",
+   "name": "a village far from town",
+   "spot": 14,
+   "room": false
   }
  ],
  "characters": [
@@ -154,6 +166,11 @@
    "role": "friend",
    "name": "Ba Phiri",
    "look": "v2"
+  },
+  {
+   "role": "grandmother",
+   "name": "Grandma Nosiku",
+   "look": "f3"
   },
   {
    "role": "neighbour",
@@ -207,12 +224,15 @@
   "farm",
   "school",
   "kapiri",
+  "plain",
+  "village",
   "auntie",
   "barber",
   "conductor",
   "cousin",
   "elder",
   "friend",
+  "grandmother",
   "neighbour",
   "nurse",
   "student",

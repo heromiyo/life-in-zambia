@@ -15,6 +15,7 @@
 2011-the-cobra-wins.lesson
 2012-chipolopolo-in-libreville.lesson
 2013-three-zeros-disappear.lesson
+2017-out-of-the-water.lesson
 2018-who-counts-a-term.lesson
 2021-a-third-handover.lesson
 2024-default-drought-dark-hours.lesson

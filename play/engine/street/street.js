@@ -1,6 +1,6 @@
 // Life in Zambia: the street, the screens and the controls.
 // Money and needs are decided only by the Blood rules (rules.wasm, via life.js).
-// Nothing about the player leaves the device: the save lives in this browser.
+// Nothing about the player leaves the device: the save lives in this browser. The site counts how many phones have played, never whose.
 'use strict';
 {
 const $ = id => document.getElementById(id);
@@ -10,7 +10,7 @@ const K = n => 'K' + Math.round(n).toLocaleString('en-ZM');
 // Reads come from memory; every write goes to the first place that works here: localStorage, then IndexedDB,
 // then (only inside the claude.ai preview, where the page runs in a sandbox) the preview's private per-person storage.
 // If none works, the game still plays, and the title says progress can't be saved in this browser.
-const SAVE = 'liz.save.v2', PREF = 'liz.pref.v1', ONB = 'liz.onboard.v1', KEYS = [SAVE, PREF, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1', 'liz.lived.v1'];
+const SAVE = 'liz.save.v2', PREF = 'liz.pref.v1', ONB = 'liz.onboard.v1', KEYS = [SAVE, PREF, ONB, 'liz.storyday', 'liz.seen', 'liz.choices.v1', 'liz.everyday.v1', 'liz.read.v1', 'liz.lived.v1', 'liz.counted.v1'];
 const mem = {}; let saver = { kind: 'none', put() {} };
 const store = {
   get(k) { return k in mem ? JSON.parse(JSON.stringify(mem[k])) : null; },
@@ -149,7 +149,7 @@ function goBack() {
 
 // ---------- helpers ----------
 let toastT = 0;
-function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 2600); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, Math.max(2600, t.length * 60)); }
 function sheet(title, html, foot = '') { $('s-title').textContent = title; $('s-in').innerHTML = html; $('s-foot').innerHTML = foot; $('s-foot').hidden = !foot; setUI({ sheet: title }); }
 function closeSheet() { setUI({ sheet: null, phoneOpen: false }); }
 $('s-x').onclick = closeSheet; $('s-back').onclick = () => phoneHome(); $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !L?.get('event')) closeSheet(); });
@@ -159,7 +159,8 @@ let PHOTOS = [];
 const DATALAB = { kind: 'Place', title: 'UNZA DataLab, Great East Road campus', sub: 'Department of Computer Science, School of Natural Sciences', facts: [
   { text: "The University of Zambia's DataLab Research Group, in the Department of Computer Science, works on data mining, digital libraries and technology-enhanced learning.", publisher: 'UNZA DataLab', date: null, url: 'https://datalab.unza.zm/home', more: [{ publisher: 'Networked Digital Library of Theses and Dissertations', url: 'https://ndltd.org/directory/board-of-directors/lighton-phiri/' }] }] };
 const CH_PHOTO = { chachacha: ['chilenje394', 'Chilenje House 394, where Kaunda lived from 1960 to 1962'], kwacha1968: ['kaunda1970', 'President Kaunda at the Hoechst works, Frankfurt, 3 May 1970'], oneparty: ['kaunda1977', 'President Kaunda on a visit to the Netherlands, 13 June 1977'], tazara: ['tazara', 'A TAZARA train on the Lusaka to Dar es Salaam service, 2018'], riots1986: ['kaunda1986', 'President Kaunda, photographed 15 April 1986'], thirdterm2001: ['lusaka2002', 'Lusaka, February 2002'], afcon2012: ['cairo2010', 'Cairo Road, Lusaka, 21 June 2010'], rebase2013: ['downtown', 'Downtown Lusaka and FINDECO House, 8 December 2013'] };
-const photoHTML = (id, caption) => { const p = PHOTOS.find(x => x.id === id); if (!p) return ''; return `<figure class="ph"><img src="${esc(p.file)}" alt="${esc(caption)}" loading="lazy" width="${p.w}" height="${p.h}"><figcaption>${esc(caption)}<small>Real photo: ${esc(p.artist)}, ${esc(p.licence)}${p.note ? ', ' + esc(p.note.toLowerCase()) : ''} · <a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></small></figcaption></figure>`; };
+const small = p => (innerWidth <= 760 ? p.file.replace(/photos\/(.+)\.jpg$/, 'photos/small/$1.webp') : p.file); // a phone gets a photo its own size, a quarter of the data
+const photoHTML = (id, caption) => { const p = PHOTOS.find(x => x.id === id); if (!p) return ''; return `<figure class="ph"><img src="${esc(small(p))}" onerror="this.onerror=null;this.src='${esc(p.file)}'" alt="${esc(caption)}" loading="lazy" width="${p.w}" height="${p.h}"><figcaption>${esc(caption)}<small>Real photo: ${esc(p.artist)}, ${esc(p.licence)}${p.note ? ', ' + esc(p.note.toLowerCase()) : ''} · <a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></small></figcaption></figure>`; };
 const src = f => `<div class="src ${f.side || ''}"><p>${esc(f.text)}</p><small>${esc(f.publisher)}${f.date ? ', ' + esc(f.date) : ''} · <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Open source</a>${(f.more || []).map(m => ` · <a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.publisher.split(' (')[0])}</a>`).join('')}</small></div>`;
 
 // ---------- city models ----------
@@ -480,7 +481,8 @@ function setLight(h, out) {
 // Who stands where and what they do comes from the same director as the 3D street. This only turns it into a drawing.
 const PLACE_PIC = ['🏠', '🧺', '🚌', '🏦', '🎓', '🏥', '🛍️', '⚽', '⛪', '🏛️', '📚', '✈️', '🍲', '💻', '🌽', '🏫'];
 const PLACE_ID = ['home', 'market', 'rank', 'bank', 'unza', 'hospital', 'mall', 'ground', 'church', 'civic', 'library', 'airport', 'music', 'techhub', 'farm', 'school'];
-const flat = { t: 0, wait: 0, key: '', since: 0 };
+const flat = { t: 0, wait: 0, key: '', since: 0, few: 20, see: null };
+const CALM = matchMedia('(prefers-reduced-motion: reduce)'); // only the phone's own setting may switch the movement off: then every picture stands still
 function freeView() { // the part of the screen the words don't cover
   const w = innerWidth, h = innerHeight, el = ui.screen === 'story' ? (ui.storyPanel ? $('story') : null) : ui.screen === 'maker' ? document.querySelector('#maker .side') : null;
   if (!el) { // in daily life on a phone you stand above the panel of things to do, not behind it
@@ -489,9 +491,12 @@ function freeView() { // the part of the screen the words don't cover
   }
   const r = el.getBoundingClientRect(); return r.width > w * .7 ? { vw: w, vh: Math.max(h * .3, r.top) } : { vw: Math.max(w * .4, r.left), vh: h };
 }
+const SPARE_LOOK = { uncle: ['m6', 'v2'], barber: ['m1', 'm6'], conductor: ['m2', 'm1'], cousin: ['m2', 'm6'], friend: ['m6', 'm1'], auntie: ['v1', 'f2'], neighbour: ['f1', 'v1'], grandmother: ['f1', 'v1'], nurse: ['f2', 'f1'], student: ['f1', 'f2'] };
 function paintFlat(dt) {
-  flat.t += dt; flat.wait -= dt; if (flat.wait > 0 || document.visibilityState === 'hidden' || ui.screen === 'lot' || ui.screen === 'yin') return; flat.wait = pref.light ? .09 : .033;
-  const g = ren.domElement.getContext('2d'), w = innerWidth, h = innerHeight, { vw, vh } = freeView(), t = flat.t, now = performance.now(), sc = DIRECTOR.scene, hour = storyClock ? storyClock.h : L ? (L.get('min') % 1440) / 60 : 23.8;
+  flat.t += dt; flat.wait -= dt; if (flat.wait > 0 || document.visibilityState === 'hidden' || ui.screen === 'lot' || ui.screen === 'yin') return;
+  // About 30 pictures a second everywhere. A slow phone gets fewer people in the picture before it gets slower movement.
+  flat.wait = CALM.matches ? .4 : .030; const began = performance.now(), slow = ms => { flat.ms = flat.ms == null ? ms : flat.ms * .95 + ms * .05; if (flat.ms > 19 && flat.few > 3 && flat.t - (flat.cut || 0) > 2) { flat.few--; flat.cut = flat.t; flat.ms = 15; } };
+  const g = ren.domElement.getContext('2d'), w = innerWidth, h = innerHeight, { vw, vh } = freeView(), t = CALM.matches ? 2 : flat.t, now = performance.now(), sc = DIRECTOR.scene, hour = storyClock ? storyClock.h : L ? (L.get('min') % 1440) / 60 : 23.8;
   const o = { w, h, vw, vh, t, hour, year: eraNow, out: storyClock ? storyClock.out : !!(L && L.get('outage') > 0), people: [], place: 'market' };
   const pose = p => { if (p.until && now > p.until) { p.until = 0; p.now = 'idle'; } return p.walk ? 'walk' : p.now; }, side = f => (Math.sin(f || 0) < -.05 ? -1 : 1);
   if (ui.screen === 'maker') { o.place = 'home'; o.hour = 9; o.people = [{ look: look ? look.id : 'm1', x: 0, d: -1, pose: 'wave', face: 1 }]; o.span = 1; }
@@ -500,34 +505,68 @@ function paintFlat(dt) {
     const add = (p, role) => { if (!p || !p.mesh.visible) return; const m = p.mesh.position; o.people.push({ look: p.id.replace('c:', ''), x: (m.x - c.x) * (role ? 1 : vw < 700 ? .34 : .62), // the crowd gathers in, so a small screen still shows it
        d: (m.z - c.z) * s + (role ? 0 : 2.2), pose: pose(p), face: side(p.face == null ? p.mesh.rotation.y : p.face), elder: p === elder, cast: !!role, role, talk: role && role === line && now < flat.sayUntil, holds: role === 'you' && flat.holds && now < flat.holdsUntil ? flat.holds : null }); };
     for (const r of sc.cast) add(STAGE.who(r), r);
-    const room = Math.max(3, Math.round(vw / 62)); for (const p of STAGE.extras.slice(0, Math.min(room + 4, pref.light ? 8 : 20))) add(p, null);
+    const room = Math.max(3, Math.round(vw / 62)); for (const p of STAGE.extras.slice(0, Math.min(room + 4, VIEW && VIEW.on ? VIEW.crowd : flat.few, pref.light ? 9 : 22))) add(p, null);
     // Room for everyone: the speakers never stand on top of each other, the crowd stays behind them and wears other clothes.
     const cast = o.people.filter(p => p.cast).sort((a, b) => a.x - b.x), gap = 1.15, worn = new Set(cast.map(p => p.look)), spare = [...new Set([...LIZ.looksFor(CONTENT.eras, sc.year), 'm2', 'f2', 'm6'])].filter(x => !worn.has(x));
-    for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = spare.splice(p.role.length % spare.length, 1)[0]; // nobody else wears exactly what the player chose
+    for (const p of cast) if (p.role !== 'you' && !p.elder && look && p.look === look.id && spare.length) p.look = (SPARE_LOOK[p.role] || spare).find(x => !worn.has(x)) || spare[0]; // nobody else wears exactly what the player chose, and each person keeps the same other clothes in every year
     if (cast.length) { const mid = cast.reduce((a, p) => a + p.x, 0) / cast.length; for (let i = 1; i < cast.length; i++) cast[i].x = Math.max(cast[i].x, cast[i - 1].x + gap); const off = cast.reduce((a, p) => a + p.x, 0) / cast.length - mid; cast.forEach(p => (p.x -= off)); }
     const front = Math.max(...cast.map(p => p.d), -.5); let ei = 0; const stood = []; if (flat.key !== sc.file || !flat.spots) flat.spots = new Map(); for (const p of o.people) if (!p.cast) { p.d = Math.max(p.d, front + 1.3); ei++; const q = p => 1 - .2 * Math.min(1, Math.max(0, (p.d + 1.2) / 9)) ** .75, px = p.x * q(p), near = cast.reduce((a, c) => { const v = c.x * q(c); return a == null || Math.abs(v - px) < Math.abs(a - px) ? v : a; }, null), on = cast.map(c => c.x * q(c)), way = near != null && px < near ? -1 : 1, want = [0, .54, -.54, 1.08, -1.08, 1.62, -1.62].map(v => (Math.abs(v) ? near + v * way : px)).find(x => on.every(v => Math.abs(v - x) >= .53) && stood.every(v => Math.abs(v - x) >= .4)) ?? px, was = flat.spots.get(ei), at = was == null ? want : was + (want - was) * .15; flat.spots.set(ei, at); stood.push(want); p.x = at / q(p); /* never a head right above a speaker's head, nor two people on one spot; they step aside, they don't jump */ if (worn.has(p.look) && spare.length) p.look = spare[ei % spare.length]; }
     o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...cast.map(p => Math.abs(p.x)), 1)));
     const pr = STAGE.props; if (pr.flagpole) o.flag = pr.flagpole.up ? pr.flagpole.up() : 0; o.stage = !!pr.stage; if (pr.drums) o.drums = pr.drums.beat ? pr.drums.beat() : 0; o.radio = !!pr.radio;
     o.things = Object.values(pr).filter(x => x.art).map(x => ({ ...x.art, x: (x.at.x - c.x) * .84, d: (x.at.z - c.z) * s }));
     o.feel = sc.tone === 'mourning' ? 'sad' : ['queue', 'angry'].includes(sc.crowd.mood) ? 'steady' : 'glad'; // nobody smiles at a funeral
-    o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = (sc.chapter === 'opening' || sc.chapter === 'independence') && hour > 23; const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since;
+    o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = (sc.chapter === 'opening' || sc.chapter === 'independence') && hour > 23; const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since; { const at = sc.lines.findIndex(l => l.before.some(a => a.who === 'crowd' && a.verb === 'cheers')); if (at >= 0 && DIRECTOR.line < at) flat.cheered = t; o.arrive = at < 0 ? 9 : t - (flat.cheered ?? t - 9); }
+    liven(o, sc, t);
   } else if (ui.screen === 'game') {
-    o.place = trip ? 'rank' : PLACE_ID[L.get('place')] || 'home'; o.people = [{ look: look.id, x: trip ? Math.sin(t) * .3 : 0, d: -.6, pose: trip ? 'walk' : me ? pose(me) : 'idle', face: 1 }]; for (let i = 0; i < 4; i++) { const k = ((t * .5 + i * 2.7) % 11) - 5.5; o.people.push({ look: ['f3', 'm1', 'f1', 'm4', 'v1'][(i + L.get('place')) % 5], x: i % 2 ? k : -k, d: 3 + i, pose: 'walk', face: i % 2 ? 1 : -1 }); } o.span = 4;
+    o.place = trip ? 'rank' : PLACE_ID[L.get('place')] || 'home'; o.people = [{ look: look.id, x: trip ? Math.sin(t) * .3 : 0, d: -.6, pose: trip ? 'walk' : me ? pose(me) : 'idle', face: 1 }]; for (let i = 0; i < Math.min(5, flat.few); i++) { const k = ((t * .5 + i * 2.7) % 11) - 5.5; o.people.push({ look: ['f3', 'm1', 'f1', 'm4', 'v1'][(i + L.get('place')) % 5], x: i % 2 ? k : -k, d: 3 + i, pose: 'walk', face: i % 2 ? 1 : -1 }); } o.span = 4;
     o.fireworks = L.get('min') < 1440 && (hour >= 18 || hour < 3);
   } else { // the title, the years turning, and midnight
     const mid = newYear.big; o.place = mid ? 'ground' : ui.year === 'rewind' ? 'home' : 'market'; o.hour = mid || ui.screen === 'title' ? 23.9 : hour; o.fireworks = mid || ui.screen === 'title'; o.cheer = mid; o.span = mid ? 5 : 6;
     if (ui.screen === 'title') { o.vw = w > 900 && w > h ? w * .52 : w; o.vh = h; }
     const C = mid ? [[look ? look.id : 'm1', 1], ['m3', -.6, 1]] : [['m3', -.5, 1], ['f3', 1.2]]; C.forEach(([id, x, e]) => o.people.push({ look: id, x, d: -.8, pose: mid ? 'cheer' : e ? 'wave' : 'talk', face: x < 0 ? 1 : -1, elder: !!e }));
-    ['m1', 'f1', 'm4', 'v1', 'm5', 'f4', 'm2', 'f3'].forEach((id, i) => o.people.push({ look: id, x: (i - 3.5) * 1.35, d: 2.6 + (i * 1.7) % 4, pose: mid || i % 3 === 0 ? 'cheer' : i % 3 === 1 ? 'talk' : 'idle', face: i % 2 ? 1 : -1 }));
+    ['m1', 'f1', 'm4', 'v1', 'm5', 'f4', 'm2', 'f3'].forEach((id, i) => o.people.push({ look: id, x: (i - 3.5) * 1.35, d: 2.6 + (i * 1.7) % 4, pose: (mid || i % 3 === 0) ? (i % 2 ? 'dance' : 'cheer') : i % 3 === 1 ? 'talk' : 'dance', holds: mid && i % 3 === 0 ? 'flag' : null, face: i % 2 ? 1 : -1 }));
   }
   if (ui.screen === 'story' && !sc && !newYear.big && ui.storyPanel === false && me) { o.people.length = 0; o.people.push({ look: look.id, x: .8, d: -.6, pose: 'walk', face: 1 }, { look: 'm3', x: -.8, d: -.6, pose: 'walk', face: 1, elder: true }); o.place = 'home'; }
+  // 3D draws the very same picture when this device can carry it (engine/three-d). The event itself then lies over it.
+  o.scene = sc && ui.screen === 'story' ? sc.file : ui.screen; const gone = Math.min(.1, flat.t - (flat.was || 0)); flat.was = flat.t; if (VIEW && VIEW.paint(o, gone)) return seeOver3D(); if (!$('see').hidden) $('see').hidden = true;
   // Always fill the whole screen: resizing the canvas, or a slow phone stepping down, must never leave the picture small in a corner.
   const cv = ren.domElement; g.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); g.globalAlpha = 1;
-  PIC.picture(g, o);
+  // While the event itself is on, it has the whole picture to itself. It fades in over the street, and out again.
+  const see = flat.see, f = see ? seeing(t) : 0; if (f < 1) { // on a slow phone the houses behind are drawn eight times a second, and the people every time
+    if (!(flat.ms > 9)) PIC.picture(g, o);
+    else { const b = flat.far || (flat.far = document.createElement('canvas')), id = o.place + w + 'x' + vw + 'x' + Math.round(vh); if (flat.farId !== id || t - flat.farAt > .12 || t < flat.farAt) { if (b.width !== cv.width || b.height !== cv.height) { b.width = cv.width; b.height = cv.height; } const q = b.getContext('2d'); q.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); PIC.picture(q, { ...o, layer: 1 }); flat.farId = id; flat.farAt = t; } g.drawImage(b, 0, 0, w, h); PIC.picture(g, { ...o, layer: 2 }); }
+  }
+  if (f > 0) { g.save(); g.globalAlpha = 1; if (f < 1) { const b = flat.back || (flat.back = document.createElement('canvas')); b.width = Math.max(2, cv.width >> 1); b.height = Math.max(2, cv.height >> 1); const q = b.getContext('2d'); q.setTransform(b.width / w, 0, 0, b.height / h, 0, 0); drawSee(q, w, h, vw, vh); g.globalAlpha = f; g.drawImage(b, 0, 0, w, h); } else drawSee(g, w, h, vw, vh); g.restore(); }
+  slow(performance.now() - began);
 }
-let last = performance.now(), lightT = 0, lamp = null;
+// ---------- the historical event itself ----------
+const SEE_WAIT = .5; // at the first line of a scene the people walk in first
+function seeStart(id, again) { if (id === 'flag1964' && storyClock) storyClock.h = 23.99; // the clock reaches midnight with the flag
+  flat.see = id && LIZ.Moments && LIZ.Moments.has(id) ? { id, since: CALM.matches ? 0 : flat.t + (again ? 0 : DIRECTOR.line <= 0 ? 3 : SEE_WAIT) } : null; const c = $('see'); if (c && !flat.see) c.hidden = true; }
+function seeing() { const s = flat.see, m = LIZ.Moments.LIST[s.id]; if (CALM.matches) return 1; const a = flat.t - s.since; if (a <= 0) return 0; if (a > m.secs + .5) { flat.see = null; return 0; } return Math.min(1, a / .4, (m.secs + .5 - a) / .5); }
+function drawSee(g, w, h, vw, vh) { const s = flat.see, m = s && LIZ.Moments.LIST[s.id]; if (m) LIZ.Moments.draw(g, s.id, { w, h, vw, vh, t: CALM.matches ? m.secs * .9 : Math.min(m.secs, Math.max(0, flat.t - s.since)), top: w < 700 ? 26 : 34 }); }
+function seeOver3D() { // the same picture over the 3D street
+  const c = $('see'); if (!flat.see) { if (!c.hidden) c.hidden = true; return; } const f = seeing(); c.hidden = f <= 0; if (f <= 0) return; const { vw, vh } = freeView(), w = innerWidth, h = innerHeight; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.opacity = f; drawSee(c.getContext('2d'), w, h, vw, vh);
+}
+// Everyone in the picture is alive: they walk in, turn to whoever speaks, chat, sway and dance. In mourning they only stand and breathe.
+function liven(o, sc, t) {
+  if (CALM.matches) return; const sad = o.feel === 'sad', say = o.people.find(p => p.talk) || null, cast = o.people.filter(p => p.cast), mid = cast.reduce((a, p) => a + p.x, 0) / (cast.length || 1), come = 1.7;
+  let beat = null; for (const l of sc.lines.slice(0, DIRECTOR.line + 1)) for (const a of l.before) if (a.who === 'crowd' || a.verb === 'hushes') beat = a.verb; const party = !sad && beat !== 'hushes' && (beat === 'dances' || beat === 'cheers' || sc.crowd.mood === 'celebrating');
+  o.people.forEach((p, i) => {
+    if (p.pose === 'idle') {
+      if (p.talk) p.pose = 'talk';
+      else if (!p.cast && party) p.pose = (i + Math.floor(t / 4)) % 3 === 0 ? 'cheer' : 'dance';
+      else if (!p.cast && !sad && Math.sin(t * .6 + i * 2.1) > .45) p.pose = o.feel === 'steady' ? 'talk' : ['talk', 'wave', 'talk'][i % 3]; // neighbours chat among themselves
+    }
+    if (p.pose !== 'walk') { const to = say && say !== p ? say.x : p.cast ? mid : null; if (to != null && Math.abs(to - p.x) > .2) p.face = to < p.x ? -1 : 1; }
+    const late = (p.cast ? 0 : .25) + (i % 4) * .22, left = come + late - o.age; // the scene opens with people walking in from both sides
+    if (left > 0) { const dir = p.x < mid || (p.x === mid && i % 2) ? -1 : 1, k = Math.min(1, left / come); p.x += dir * k * (o.span * .75 + 1); p.pose = 'walk'; p.face = -dir; p.talk = false; }
+  });
+  if (!sad && o.place !== 'homeroom' && o.people.length < 16) for (let i = 0; i < (flat.few > 8 ? 2 : 1); i++) { const k = (((t * (.55 + i * .13) + i * 7 + sc.year) % 15) + 15) % 15 - 7.5; o.people.push({ look: (sc.year < 1980 ? ['m3', 'f4'] : ['f3', 'm2'])[i], x: i % 2 ? -k : k, d: 7.6 + i * .5, pose: 'walk', face: i % 2 ? -1 : 1 }); } // somebody is always passing by
+}
+let last = performance.now(), lightT = 0, lamp = null, VIEW = null;
 function frame() {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); if (walkIn.on) return; /* the player is walking in the place itself */ if (VIEW) VIEW.tick();
   const dt = Math.min(.1, clock3.getDelta());
   // slow phone? step down quietly: sharper pixels and shadows go first
   if (!frame.tuned && !(store.get(PREF) || {}).set) { frame.n = (frame.n || 0) + 1; frame.t = (frame.t || 0) + dt; if (frame.n === 150) { frame.tuned = true; if (frame.t / frame.n > 1 / 24) { ren.setPixelRatio(1); ren.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } } }
@@ -539,7 +578,7 @@ function frame() {
   lightT -= dt; if (lightT <= 0) { lightT = .25; lightForTime(); }
   if (FLAT) return paintFlat(dt);
   frameCamera(dt);
-  ren.render(scene, cam);
+  ren.render(scene, cam); flat.t += dt; seeOver3D();
 }
 
 // ---------- controls: drag to look around, pinch or wheel to zoom, tap a place ----------
@@ -707,7 +746,7 @@ function openStoryOfDay() {
   const extras = (c.president ? presCard(c.president) : '') + (c.extra || []).map(cardHTML).join('');
   sheet(`Ba Mulenga: ${c.year}`, `${CH_PHOTO[c.id] ? photoHTML(...CH_PHOTO[c.id]) : ''}<h3 style="margin:0">${esc(c.title)}</h3><p class="note">${esc(c.date)}</p><div class="say"><b>Ba Mulenga</b>Sit down, mwana. Let me tell you about ${esc(c.title.toLowerCase())}.</div><p class="you">${esc(c.you)}</p>${moments}${extras}`,
     `<button class="go" id="sd-ok">Natotela, Ba Mulenga (+${K(150)})</button>`);
-  $('sd-ok').onclick = () => { const r = act(OP.chapter, s.n, 0, true); store.set('liz.storyday', { d: today() }); closeSheet(); if (r > 0) toast(`+${K(r)}. Come back tomorrow for another story.`); refresh(); };
+  $('sd-ok').onclick = () => { const r = act(OP.chapter, ruleNo(s.n), 0, true); store.set('liz.storyday', { d: today() }); closeSheet(); if (r > 0) toast(`+${K(r)}. Come back tomorrow for another story.`); refresh(); };
 }
 function placeActions(p) {
   const h = hourOf(), open = Z.open(p, h), A = [], job = L.get('job'), cash = L.get('cash');
@@ -807,8 +846,8 @@ function openCourses() {
   $('s-in').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeSheet(); openTrip(+b.dataset.p); });
 }
 function openSaver() {
-  setUI({ phoneOpen: true }); sheet('Data saver', `<p class="note">Pictures use very little data and work on every phone. 3D downloads more and needs a stronger phone. Your life is saved either way.</p><div class="act hu"><span>📶 3D street<small>${FLAT ? 'Off' : 'On'}. Changing it reloads the game.</small></span><button class="sm go" id="sv-t">${FLAT ? 'Turn on' : 'Turn off'}</button></div>`);
-  $('sv-t').onclick = () => set3D(FLAT);
+  setUI({ phoneOpen: true }); sheet('Data saver', `<p class="note">3D is a small download, once: about 50 KB, as much as one photo. Flat pictures need nothing more and work on every phone. The story is the same, and your life is saved either way.</p><div class="act hu"><span>📶 3D<small>${is3D() ? 'On' : 'Off'}. You can change it at any time.</small></span><button class="sm go" id="sv-t">${is3D() ? 'Turn off' : 'Turn on'}</button></div>`);
+  $('sv-t').onclick = () => set3D(!is3D());
 }
 function phoneHome() {
   setUI({ phoneOpen: true }); const m = L.get('min');
@@ -876,14 +915,14 @@ function openNews() {
 }
 function openMenu() {
   sheet('More', `<button class="act" id="m-story"><span>🕰️ Ba Mulenga's story<small>${yearsLeft().length ? yearsLeft().length + ' more years you have not lived yet' : 'Play it again from 1961'}</small></span><em>›</em></button>
-   <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${FLAT ? 'Pictures' : '3D'}</em></button>
+   <button class="act" id="m-gfx"><span>Graphics<small>Pictures are faster on small phones</small></span><em>${is3D() ? '3D' : 'Pictures'}</em></button>
    <button class="act" id="m-new"><span>Start a new life<small>Your current life on this phone is replaced</small></span><em></em></button>
    ${LIZ.Packs.menu()}
    <a class="act" href="https://github.com/heromiyo/life-in-zambia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><span>🤝 How the game is made<small>The open source code, and how to help with facts, pictures or code</small></span><em>›</em></a>
-   <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone.</p></div>
+   <div class="src"><p><b>Your privacy.</b> No sign-up and no personal details. Your life is saved only in this browser on this phone. The game counts how many phones have played, once each, and keeps nothing about you.</p></div>
    <div class="src"><p><b>Game money.</b> Kwacha and ZedMoney here are game money. You cannot buy them or cash them out.</p></div>
    <div class="src"><p><b>Made with.</b> Game rules written in Blood. 3D by three.js (MIT). Buildings and movements: Kenney, Quaternius and KayKit models (CC0), via mintdotgg/free-low-poly-models and KayKit Character Animations.</p></div>`);
-  $('m-gfx').onclick = () => set3D(FLAT);
+  $('m-gfx').onclick = () => set3D(!is3D());
   $('m-new').onclick = () => { closeSheet(); askNewLife(); };
   $('m-story').onclick = () => { closeSheet(); openStory(); };
 }
@@ -1030,10 +1069,21 @@ function saveStep(extra) {
   try { const o = JSON.parse(localStorage.getItem(ONB) || 'null'); if (o && o.step === 'story' && o.tab && o.tab !== TAB && Date.now() - (o.t || 0) < 6e5 && (o.chapter ?? -1) > (extra.chapter ?? s.chapter ?? -1)) return; } catch (e) {}
   store.set(ONB, Object.assign(s, extra, { tab: TAB, t: Date.now() }));
 }
+// The public count of players (engine/analytics/players.js): one word, once per phone, when somebody starts to play.
+const playersEnv = () => ({ host: location.hostname, nav: navigator, fetch: (u, o) => fetch(u, o), store: { get: store.get, set: store.set, keeps: () => saver.kind === 'this browser' } });
+const countPlayer = friend => { LIZ.Players.add(playersEnv(), friend === true).catch(() => {}); };
+// The rules and older saves know each chapter by a number. A chapter added later keeps its own "rule" number in the rules, and
+// a life that was saved before it was added is moved along once (every: how many chapters there were when it was saved).
+const ruleNo = n => { const c = STORY.chapters[n]; return c.rule ?? n - STORY.chapters.slice(0, n).filter(x => x.rule != null).length; };
+function moveSave() {
+  const o = store.get(ONB); if (!o || !STORY || o.every === STORY.chapters.length) return; const was = o.every || STORY.chapters.filter(c => c.rule == null).length, now = STORY.chapters;
+  if (was === now.filter(c => c.rule == null).length) { const old = now.map((c, i) => i).filter(i => now[i].rule == null), to = i => (Number.isInteger(i) && i >= 0 && i < old.length ? old[i] : i); if (Number.isInteger(o.chapter)) o.chapter = to(o.chapter); if (Array.isArray(o.route)) o.route = o.route.map(to); if (o.mid && Number.isInteger(o.mid.nx)) o.mid.nx = to(o.mid.nx); }
+  o.every = now.length; store.set(ONB, o);
+}
 const LIVED = 'liz.lived.v1'; // the chapters this life has walked through, so none is ever offered as new again
 const lived = id => store.set(LIVED, [...new Set([...(store.get(LIVED) || []), id])]);
 let startLine = -1; // the line a reload brings the player back to
-function onboard(step, extra = {}) { store.set(ONB, Object.assign({ step, look, seed, homePick, startMode: ui.startMode, t: Date.now() }, extra)); }
+function onboard(step, extra = {}) { store.set(ONB, Object.assign({ step, look, seed, homePick, startMode: ui.startMode, every: STORY ? STORY.chapters.length : undefined, t: Date.now() }, extra)); }
 function showMaker(keep) { if (!keep) { const ids = Object.keys(AVATARS()); look = { id: ids[Math.random() * ids.length | 0], name: '' }; } setUI({ screen: 'maker' }); renderMaker(); showPreview(); if (!keep) onboard('maker'); }
 $('mk-back').onclick = () => { photoMode = false; setUI({ screen: 'title' }); };
 $('mk-next').onclick = () => { showFamily(); setUI({ screen: 'lot' }); onboard('family'); };
@@ -1097,7 +1147,7 @@ $('lt-go').onclick = () => { if (ui.lotStep === 'family') { showHomes(); return 
   $('yi-name').textContent = look.name ? look.name + ', you' : 'You'; yinPhoto(); setUI({ screen: 'yin' }); };
 function yinPhoto() { const p = PHOTOS.find(x => x.id === 'cairo2010') || PHOTOS[0]; if (!p) return; $('yin').style.backgroundImage = `linear-gradient(180deg,#0b0f0dcc 0%,#0b0f0d33 35%,#0b0f0dee 72%), url("${p.file}")`; $('yi-credit').textContent = `Real Lusaka, Cairo Road · ${p.artist}, ${p.licence}`; }
 $('yi-back').onclick = () => { setUI({ screen: 'lot' }); showHomes(); };
-$('yi-go').onclick = async () => { setUI({ screen: 'loading' }); L = Z.Life(); L.start(seed, SETTINGS.values); saveLog = []; if (homePick !== L.get('home')) act(OP.move, homePick, 0, true); save(); onboard(ui.startMode === 'live' ? 'done' : 'story', { chapter: -1 }); await placeMe(); if (ui.startMode === 'live') { enterGame(); toast(`Welcome to Lusaka${look.name ? ', ' + look.name : ''}. Tionana!`); } else startStory(-1); };
+$('yi-go').onclick = async () => { countPlayer(); setUI({ screen: 'loading' }); L = Z.Life(); L.start(seed, SETTINGS.values); saveLog = []; if (homePick !== L.get('home')) act(OP.move, homePick, 0, true); save(); onboard(ui.startMode === 'live' ? 'done' : 'story', { chapter: -1 }); await placeMe(); if (ui.startMode === 'live') { enterGame(); toast(`Welcome to Lusaka${look.name ? ', ' + look.name : ''}. Tionana!`); } else startStory(-1); };
 
 async function placeMe() {
   photoMode = false; cam.clearViewOffset(); if (preview) { scene.remove(preview.mesh); crowd = crowd.filter(p => p !== preview); preview = null; }
@@ -1137,7 +1187,10 @@ function presCard(id) { const p = STORY.presidents.find(x => x.id === id); if (!
 // Scenes, characters, places and eras are plain text files in content/. This part only connects them to the street.
 const CONTENT = { places: {}, eras: [], money: [], characters: {}, props: {}, scenes: {}, everyday: [], problems: [] };
 const txtKept = {}; // each text file is fetched once, all of them at the same time: on a slow line, one after another takes a minute
-const txt = f => txtKept[f] || (txtKept[f] = (async () => { const r = await fetch(f); if (!r.ok) throw new Error('missing ' + f); return r.text(); })().catch(e => { delete txtKept[f]; throw e; }));
+// Every text file of the story travels in one file, content/all.json (tools/stamp-service-worker.cjs writes it): sixty small
+// downloads become one. On a contributor's own machine, and for a file it does not hold, the file itself is read.
+const oneFile = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? Promise.resolve({}) : fetch('content/all.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const txt = f => txtKept[f] || (txtKept[f] = (async () => { const all = await oneFile; if (typeof all[f] === 'string') return all[f]; const r = await fetch(f); if (!r.ok) throw new Error('missing ' + f); return r.text(); })().catch(e => { delete txtKept[f]; throw e; }));
 async function loadCharacter(role) {
   if (CONTENT.characters[role] || role === 'you' || !/^[a-z]+(-[a-z]+)*$/.test(role)) return;
   const { character, errors } = LIZ.parseCharacter(await txt(`content/characters/${role}.character`), `content/characters/${role}.character`);
@@ -1165,6 +1218,7 @@ async function loadContent() {
   CONTENT.places = P.places; CONTENT.eras = E.eras; CONTENT.problems.push(...P.errors, ...E.errors);
   const names = t => t.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#')), M = LIZ.parseMoney(await txt('content/eras/money-and-news.txt').catch(() => '')); CONTENT.money = M.eras; CONTENT.problems.push(...M.errors);
   const list = [...names(await txt('content/chapters/chapters.txt')).map(f => 'content/chapters/' + f), ...names(await txt('content/everyday/everyday.txt').catch(() => '')).map(f => 'content/everyday/' + f)];
+  CONTENT.shares = LIZ.Shares.parse(await txt('content/shares.txt').catch(() => ''));
   CONTENT.tags = []; // every choice any scene offers, so a scene can remember a choice made in an earlier one
   const texts = await Promise.all(list.map(f => txt(f).catch(() => '')));
   texts.forEach(t => LIZ.parseScene(t).scene.lines.filter(l => l.choose).forEach(l => CONTENT.tags.push(...l.choose.map(o => o.tag))));
@@ -1288,16 +1342,18 @@ async function ensureElder() { if (!elder) { elder = await Humans.make('m3', { t
 const REPORT_TO = '';
 const reportHTML = (where, what = '') => !REPORT_TO ? '' : `<a class="report" href="mailto:${REPORT_TO}?subject=${encodeURIComponent('Life in Zambia, a mistake: ' + where)}&body=${encodeURIComponent('Where: ' + where + (what ? '\nIt says: ' + what : '') + '\n\nWhat is wrong:\n\nWhere I can check it (a book, a page, a person):\n')}">Report a mistake</a>`;
 // A choice can start with a picture: "🚲 Borrow the bicycle". It shows large, so a child can choose without reading.
+const PIC_FIRST = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u;
 const pic = t => { const m = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*(.+)$/u.exec(t); return m ? `<i class="pic" aria-hidden="true">${m[1]}</i><span>${esc(m[2])}</span>` : `<span>${esc(t)}</span>`; };
 const personName = r => (r === 'you' ? 'You' : (CONTENT.characters[r] || {}).name || r);
 function lineHTML(l, sc) {
   const ch = STORY.chapters.find(c => c.id === sc.chapter), m = l.fact ? (sc.facts || (ch && ch.moments) || [])[l.fact - 1] : null, f = m && m.fact;
-  return `<div class="say"><b>${esc(personName(l.who))}</b>${esc(l.text)}${f ? `<small class="said-src">Source: <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.publisher.replace(/\s*\([^)]*\)\s*$/, ''))}</a></small>` : ''}${reportHTML(`${sc.title}, ${sc.year}`, l.text)}</div>`;
+  return `<div class="say"><b>${esc(personName(l.who))}</b>${esc(l.text)}${f ? `<small class="said-src">Source: <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.publisher.replace(/\s*\([^)]*\)\s*$/, ''))}</a></small>` : ''}${reportHTML(`${sc.title}, ${sc.year}`, l.text)}</div>${l.see && LIZ.Moments && LIZ.Moments.has(l.see) ? `<button class="see" data-see="${l.see}">▶ See it again</button>` : ''}`;
 }
 // What the player chose in scenes, kept on this phone only (never sent), so later chapters can remember.
 const STORY_FLAGS = 'liz.choices.v1';
-const chosen = () => new Set(store.get(STORY_FLAGS) || []);
-function choose(tag, others = []) { const c = chosen(); for (const o of others) c.delete(o); c.add(tag); store.set(STORY_FLAGS, [...c]); } // picking again replaces the earlier pick on the same question
+let guest = null; // a friend who opened a shared moment: { m, tag, picks }. Nothing they do there touches a life saved on this phone.
+const chosen = () => guest ? new Set(guest.picks) : new Set(store.get(STORY_FLAGS) || []);
+function choose(tag, others = []) { if (guest) { guest.picks = [tag]; return countPlayer(true); } const c = chosen(); for (const o of others) c.delete(o); c.add(tag); store.set(STORY_FLAGS, [...c]); } // picking again replaces the earlier pick on the same question
 // Play a scene in the story panel, one line per tap. A "choose:" line shows buttons; lines marked @tag only play after that choice.
 async function playScene(sc, when, finish) {
   setUI({ storyPanel: false });
@@ -1312,35 +1368,82 @@ async function playScene(sc, when, finish) {
   const draw = (extra = '') => {
     setUI({ storyPanel: true }); $('st-title').textContent = sc.title; $('st-when').textContent = when || sc.time;
     const mo = sc.everyday && !sc.facts && moneyOf(sc.year);
-    $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + (shown.length < 2 ? LIZ.Packs.note(sc) : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
+    $('st-in').innerHTML = (mo ? `<p class="note">An everyday moment, made up. In your pocket: ${esc(mo.money)}. Your news: ${esc(mo.news)}.</p>` : '') + (shown.length < 2 ? LIZ.Packs.note(sc) + (guest ? '<p class="note">One scene from a free game about Zambian history. Your friend was here too.</p>' : '') : '') + shown.slice(-2).map((x, i, a) => x.choice ? `<p class="picked">${pic(x.choice)}</p>` : i < a.length - 1 && !a[a.length - 1].choice ? '' : lineHTML(x, sc)).join('') + extra; // one line at a time, big enough for a small phone $('st-in').scrollTop = 1e6;
   };
   const offer = l => {
     $('st-foot').innerHTML = l.choose.map(o => `<button class="go alt chz" data-tag="${esc(o.tag)}" data-text="${esc(o.text)}">${pic(o.text)}</button>`).join('');
     $('st-foot').querySelectorAll('[data-tag]').forEach((bt, _, all) => bt.onclick = () => { if (bt.disabled) return; all.forEach(x => (x.disabled = true)); /* a double tap counts once */ choose(bt.dataset.tag, l.choose.map(o => o.tag)); shown.push({ choice: bt.dataset.text }); next(); });
   };
+  // The event on the picture can be seen again as often as the player likes.
+  $('st-in').onclick = e => { const b = e.target.closest('[data-see]'); if (b) seeStart(b.dataset.see, true);
+    if (e.target.closest('#st-walk')) walkIn(sc, () => { if (mine !== playScene.n || ui.screen !== 'story') return; k = sc.lines.length; shown.length = 0; draw(madeUp()); done(); }); };
   const done = () => { Promise.resolve(DIRECTOR.end()).catch(() => {}); finish(); };
   const next = () => {
     if (mine !== playScene.n || ui.screen !== 'story') return;
     k = nextIndex(); const l = sc.lines[k];
     if (!l) { draw(madeUp()); return done(); }
     if (l.choose) { draw(); return offer(l); }
-    if (!sc.everyday) saveStep({ line: k }); // a reload comes back to these words, and to the choice under them
+    if (!sc.everyday && !guest) saveStep({ line: k }); // a reload comes back to these words, and to the choice under them
     // The words come at once and Next works at once. The people move while the player reads; nobody waits for them.
     try { Promise.resolve(DIRECTOR.say(k)).catch(e => console.error('[story]', e)); } catch (e) { console.error('[story]', e); }
-    shown.push(l); flat.say = l.who; flat.sayUntil = performance.now() + Math.min(7000, 1500 + l.text.length * 45); draw();
-    const after = nextIndex();
+    seeStart(l.see); shown.push(l); flat.say = l.who; flat.sayUntil = performance.now() + Math.min(7000, 1500 + l.text.length * 45); draw(shown.length === 1 ? walkDoor(sc) : '');
+    const after = nextIndex(); LIZ.ReadAloud.ahead(sc.lines.slice(after, after + 3).filter(fits).flatMap(x => (x.choose ? x.choose.map(o => ({ who: '', text: o.text.replace(PIC_FIRST, '') })) : [{ who: personName(x.who), text: x.text }])));
     if (after >= sc.lines.length) { $('st-in').insertAdjacentHTML('beforeend', madeUp()); return done(); }
     if (sc.lines[after].choose) { k = after; return offer(sc.lines[after]); } // the choice stands right under the words that lead to it
     $('st-foot').innerHTML = '<button class="go" id="st-next">Next</button>'; $('st-next').onclick = next;
   };
   next();
 }
+// ---------- walk in ----------
+// Some moments have a place to walk in yourself (play/walk.html, engine/walk): the same people, words and choices, in 3D all
+// around you. It opens over the game, downloads only when asked for, and gives the choice back to the story when it ends.
+const WALKS = { independence: 'independence' }; // chapter: the name walk.html knows
+const walkDoor = sc => (WALKS[sc.chapter] && !guest && VIEW && VIEW.level > 0 ? '<button class="see" id="st-walk">🚶 Walk there yourself<small>About 100 KB. Same story, same choices.</small></button>' : '');
+function walkIn(sc, end) {
+  if (walkIn.on) return; const f = document.createElement('iframe'); f.title = sc.title; f.allow = 'autoplay'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0b1020'; if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(true);
+  const close = after => { if (walkIn.on !== f) return; walkIn.on = null; self.LIZ_WALK = null; f.remove(); if (LIZ.ReadAloud && LIZ.ReadAloud.leave) LIZ.ReadAloud.leave(false); if (after) after(); };
+  self.LIZ_WALK = { picks: [...chosen()], look, history: STORY, choose: (tag, all) => choose(tag, all), done: () => close(end), leave: () => close() };
+  walkIn.on = f; f.src = `walk.html?m=${WALKS[sc.chapter]}`; document.body.appendChild(f); f.focus();
+}
+// ---------- a moment for a friend ----------
+// The player reads the message first and sends it themselves, from their own WhatsApp. The game sends nothing and sees no contacts.
+function shareLine(box, pick) {
+  if (!pick) return; const b = document.createElement('button'); b.className = 'act'; b.innerHTML = '<span>💬 Ask a friend what they would have done<small>They open this moment and play it too</small></span><em>›</em>';
+  b.onclick = e => { e.stopPropagation(); shareMoment(pick.m, pick.tag); }; box.appendChild(b);
+}
+function shareMoment(m, tag) {
+  const text = LIZ.Shares.message(m, tag), more = typeof navigator.share === 'function';
+  sheet('Send this moment to a friend', `<div class="say" id="sh-text">${esc(m.say[tag])}<br><small>${esc(LIZ.Shares.link(m, tag))}</small></div><p class="note">You choose who gets it. The game sends nothing by itself.</p>`,
+    `<a class="go" id="sh-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>${more ? '<button id="sh-more">Another app</button>' : ''}<button id="sh-copy">Copy</button>`);
+  if (more) $('sh-more').onclick = () => navigator.share({ text }).catch(() => {}); // closing the phone's own list is not a mistake
+  $('sh-copy').onclick = async () => {
+    let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { // some in-app browsers have no clipboard: the old way, then by hand
+      const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { /* by hand */ } t.remove(); }
+    if (ok) { $('sh-copy').textContent = 'Copied ✓'; return; } const r = document.createRange(); r.selectNodeContents($('sh-text')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Press and hold the words to copy them');
+  };
+}
+// A friend opened a shared moment: they play that one scene, then go on to the whole story, or back to their own life.
+async function openMoment(hit) {
+  const n = STORY.chapters.findIndex(c => c.id === hit.m.chapter), sc = CONTENT.scenes[hit.m.chapter]; if (n < 0 || !sc) return false;
+  guest = { m: hit.m, tag: hit.tag, picks: [] }; look = look || { id: 'm1', name: '' }; L = Z.Life(); L.start(1, SETTINGS.values); await placeMe();
+  setUI({ screen: 'story', storyPanel: false, chapter: n }); await ensureElder(); showLabels(false); setTimeout(slideIn, 0);
+  playScene(sc, STORY.chapters[n].date, () => {
+    const g = guest, mine = g.picks[0], theirs = g.tag && sc.lines.flatMap(l => l.choose || []).find(o => o.tag === g.tag), box = $('st-in'), has = store.get(SAVE) || (store.get(ONB) && store.get(ONB).step !== 'done');
+    const made = box.querySelector(':scope > .note:last-child'); // the small print goes last
+    if (theirs) box.insertAdjacentHTML('beforeend', `<p class="note">${mine === g.tag ? 'You and your friend chose the same: ' : 'Your friend chose: '}<b>${esc(theirs.text)}</b></p>`);
+    if (mine && g.m.say[mine]) shareLine(box, { m: g.m, tag: mine });
+    if (made) box.appendChild(made);
+    $('st-foot').innerHTML = `<button class="go" id="gs-all">${has ? 'Go on with my own life' : 'Play the whole story from 1961'}</button>`;
+    $('gs-all').onclick = () => { guest = null; DIRECTOR.stop(); storyView(false); L = null; look = null; if (has) { countPlayer(); return resume(); } newLife(); };
+  });
+  return true;
+}
 // The picture on a moment card, from its first word, so the card can be understood before it is read.
-const MOMENT_PIC = { watch: '👀', see: '👀', look: '👀', dance: '💃', cheer: '🙌', celebrate: '🎉', join: '👥', ask: '💬', hear: '📻', listen: '📻', learn: '💡', find: '🔎', read: '📰', check: '🔎', count: '🔢', vote: '🗳️', queue: '🧍', wait: '⏳', walk: '🚶', visit: '🚶', fly: '✈️', write: '✏️', remember: '🕯️', stand: '🕊️', stay: '🌙', laugh: '😄', argue: '⚽', honk: '🚗', chant: '📣', rewrite: '🏷️', give: '💵', two: '🚗' };
+const MOMENT_PIC = { watch: '👀', see: '👀', look: '👀', dance: '💃', cheer: '🙌', celebrate: '🎉', join: '👥', ask: '💬', hear: '📻', listen: '📻', learn: '💡', find: '🔎', read: '📰', check: '🔎', count: '🔢', vote: '🗳️', queue: '⏳', wait: '⏳', walk: '🚶', visit: '🚶', fly: '✈️', write: '✏️', remember: '🕯️', stand: '🕊️', stay: '🌙', laugh: '😄', argue: '⚽', cross: '🛶', follow: '🛶', honk: '🚗', chant: '📣', rewrite: '🏷️', give: '💵', two: '🚗' };
 const momentPic = t => MOMENT_PIC[String(t).toLowerCase().split(/[^a-z]+/)[0]] || '⭐';
 let shownPres = {};
 // First visit: a short road through the big moments (about 4 to 5 minutes to midnight). After that, all chapters.
-const QUICK = ['chachacha', 'independence', 'kwacha1968', 'tazara', 'multiparty1991', 'gabon1993', 'thirdterm2001', 'afcon2012', 'termlimits2026'];
+const QUICK = ['chachacha', 'independence', 'kwacha1968', 'tazara', 'multiparty1991', 'gabon1993', 'thirdterm2001', 'afcon2012', 'kuomboka2017', 'termlimits2026'];
 function makeRoute() { const all = STORY.chapters.map((c, i) => i); const o = store.get(ONB); if (o && Array.isArray(o.route) && o.route.length) return o.route.filter(i => STORY.chapters[i]); // the years this player asked for
   const q = QUICK.map(id => STORY.chapters.findIndex(c => c.id === id)).filter(i => i >= 0); return q.length > 3 ? q : all; }
 function nextAfter(n) { const route = ui.route, p = route.indexOf(n); if (p >= 0) return p < route.length - 1 ? route[p + 1] : -1; return n < STORY.chapters.length - 1 ? n + 1 : -1; }
@@ -1385,15 +1488,16 @@ $('st-foot').addEventListener('click', e => { const b = e.target.closest('button
 function slideIn() { const st = $('story'); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); }
 // The one way on from a chapter: to the next year, or to midnight after the last one.
 const onLabel = n => { const nx = nextAfter(n); return nx < 0 ? 'To midnight' : 'Next: ' + STORY.chapters[nx].year; };
-function onward(n) { const c = STORY.chapters[n], nx = nextAfter(n); if (c.president) shownPres[c.president] = 1; if (L) act(OP.chapter, n, 0, true); if (nx < 0) return newYearEnding(); liveBetween(n, nx); }
+function onward(n) { const c = STORY.chapters[n], nx = nextAfter(n); if (c.president) shownPres[c.president] = 1; if (L) act(OP.chapter, ruleNo(n), 0, true); if (nx < 0) return newYearEnding(); liveBetween(n, nx); }
 function playChapter(n, o = {}) {
   { const sc = CONTENT.scenes[STORY.chapters[n].id], c = STORY.chapters[n]; if (sc && !o.cards) { setUI({ chapter: n }); saveStep({ chapter: n, past: false, line: Math.max(0, startLine), mid: null });
     const route = ui.route, rp = route.indexOf(n);
     return playScene(sc, c.date + (rp >= 0 && route.length < STORY.chapters.length ? ` · ${rp + 1} of ${route.length}` : ''), () => {
-      lived(c.id); if (L) act(OP.chapter, n, 0, true); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
+      lived(c.id); if (L) act(OP.chapter, ruleNo(n), 0, true); saveStep({ chapter: n, past: true, line: 0 }); // this chapter is lived: coming back goes on from here, never through it again
       if (CH_PHOTO[c.id]) $('st-in').insertAdjacentHTML('beforeend', photoHTML(...CH_PHOTO[c.id])); // what it really looked like
       $('st-foot').innerHTML = `<button id="st-more">Real facts</button><button class="go" id="st-go">${onLabel(n)}</button>`;
       $('st-go').onclick = () => onward(n); $('st-more').onclick = () => playChapter(n, { cards: true });
+      if (c.id === 'independence' || c.id === 'afcon2012') shareLine($('st-in'), LIZ.Shares.best(CONTENT.shares, chosen(), c.id));
       if ((store.get(ONB) || {}).back) { $('st-in').insertAdjacentHTML('beforeend', '<button class="act" id="st-home"><span>🏠 Back to my life in Lusaka<small>The other years wait for you under More</small></span><em>›</em></button>'); $('st-home').onclick = storyEnd; }
     }); } }
   if (!o.cards) DIRECTOR.stop();
@@ -1423,7 +1527,9 @@ const EVERYDAY = 'liz.everyday.v1';
 function liveBetween(n, nx, mid) { // mid: the everyday moment a reload came back to
   const c = STORY.chapters[n], to = STORY.chapters[nx], on = () => rewind(eraNow, to.year, () => playChapter(nx));
   saveStep({ chapter: n, past: true, line: 0, mid: null });
-  const radio = []; for (let i = n + 1; i < nx; i++) for (const m of STORY.chapters[i].moments) radio.push([STORY.chapters[i].year, m]);
+  // The radio never tells the future: a story is heard in the last year its own words name. And it never tells half of a dispute:
+  // the two court rulings on what counts as a term (2018 and 2024, one each way) are only told side by side, in their own chapter.
+  const radio = []; for (let i = n + 1; i < nx; i++) if (STORY.chapters[i].id !== 'eligible2018') for (const m of STORY.chapters[i].moments) radio.push([Math.max(STORY.chapters[i].year, ...(m.fact.text.match(/\b(19|20)\d\d\b/g) || []).map(Number)), m]);
   let place = (CONTENT.scenes[c.id] || {}).place, left = to.year - c.year >= 10 ? 2 : 1, year = Math.max(c.year, ...(String(c.date).match(/\b(19|20)\d\d\b/g) || []).map(Number).filter(y => y <= to.year)); // a chapter can run over a few years (2018 and 2020): life goes on from its last one
   const step = () => {
     const again = mid && CONTENT.everyday.find(x => x.file === mid.file); if (again) left = mid.left + 1;
@@ -1432,7 +1538,7 @@ function liveBetween(n, nx, mid) { // mid: the everyday moment a reload came bac
     mid = null; year = pick.year; place = pick.scene.place; store.set(EVERYDAY, [...new Set([...(store.get(EVERYDAY) || []), pick.scene.file])]); saveStep({ chapter: n, past: true, line: 0, mid: { nx, file: pick.scene.file, year, left } });
     const go = () => (pick.scene.pack ? LIZ.Packs.story(pick.scene.pack) : Promise.resolve(pick.scene)).then(story => playScene(Object.assign({}, story, { year, everyday: true }), `${year} · Life goes on`, () => {
       const then = radio.filter(r => r[0] === year), near = then.length ? then : radio.filter(r => r[0] < year && r[0] > c.year), got = near.length ? near[Math.random() * near.length | 0] : null; if (got) radio.splice(radio.indexOf(got), 1);
-      if (got) { $('st-in').insertAdjacentHTML('beforeend', `<div class="card"><span class="k">Meanwhile in Zambia</span>${src(got[1].fact)}</div>`); $('st-in').scrollTop = 1e6; }
+      if (got) { $('st-in').insertAdjacentHTML('beforeend', `<div class="card mean"><span class="k">Meanwhile in Zambia</span>${src(got[1].fact)}</div>`); $('st-in').scrollTop = 1e6; }
       const more = left > 0 && LIZ.pickEveryday(CONTENT.everyday, { from: c.year, to: Math.max(c.year, to.year - 1), after: year, avoid: place, seen: store.get(EVERYDAY) || [] });
       $('st-foot').innerHTML = `<button class="go" id="st-next">${more ? 'Life goes on' : 'On to ' + to.year}</button>`; $('st-next').onclick = step;
     })).catch(e => { console.error('[everyday]', e); on(); });
@@ -1469,19 +1575,21 @@ function openStory() {
 }
 function askWish() {
   store.del(ONB); // the story is complete: Continue now opens daily life, never the story again
-  const left = yearsLeft();
+  const left = yearsLeft(), road = lifePath();
   setUI({ storyPanel: true }); $('st-title').textContent = 'Happy New Year 2027!'; $('st-when').textContent = '00:00';
-  $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>That is the whole story, mwana. You made it to 2027! Now live your own life in Lusaka.</div>
+  $('st-in').innerHTML = `<div class="say"><b>Ba Mulenga</b>That is the whole story, mwana. You made it to 2027! Now live your own life in Lusaka.</div><div id="st-share" hidden></div>
    <label class="lbl" for="wish">What do you want for Zambia in 2027? (It stays on this phone and goes only on your picture)</label><input id="wish" maxlength="60" placeholder="Jobs for the youth">
-   <button class="act" id="st-pic"><span>📷 Make my picture<small>Your street in 1964 and 2027, to share</small></span><em>›</em></button>`
+   <button class="act" id="st-pic"><span>📷 Make my picture<small>Your street in 1964 and 2027, to share</small></span><em>›</em></button>${road.length ? `<div class="src road"><p><b>What you chose on the way</b></p>${road.map(([y, t]) => `<p><b>${y}</b> ${esc(t)}</p>`).join('')}</div>` : ''}`
    + (left.length ? `<button class="act" id="st-all"><span>🕰️ See ${left.length} more ${left.length > 1 ? 'years' : 'year'} of the story<small>Only the ones you have not lived yet</small></span><em>›</em></button>` : '')
-   + `<button class="act" id="st-again"><span>Play the story again</span><em>›</em></button>` + (STORY.newyear || []).map(cardHTML).join('');
+   + `<button class="act" id="st-again"><span>Play the story again</span><em>›</em></button>` + (STORY.newyear || []).map(cardHTML).join('') + '<p class="note players" id="st-players" hidden></p>';
+  LIZ.Players.line(playersEnv()).then(t => { const p = $('st-players'); if (t && p) { p.textContent = '👥 ' + t; p.hidden = false; } });
   $('st-foot').innerHTML = `<button class="go" id="st-live">Live my own life in Lusaka</button>`;
   $('st-in').scrollTop = 0;
   if (left.length) $('st-all').onclick = () => walkYears(left);
   $('st-again').onclick = againStory;
   $('st-pic').onclick = () => { const w = $('wish').value.replace(/[<>]/g, '').trim().slice(0, 60); openPhoto(w); };
   $('st-live').onclick = storyEnd;
+  { const pick = LIZ.Shares.best(CONTENT.shares, chosen()); if (pick) { shareLine($('st-share'), pick); $('st-share').hidden = false; } }
 }
 function storyEnd() { DIRECTOR.stop(); store.del(ONB); storyView(false); newYear.big = false; W.pitch = 1; W.lift = 0; elderToMarket(); me.mesh.position.copy(PLACES[L.get('place')].at); W.zoom = 1; enterGame(); const got = away ? L.get('cash') - away.cash : 0, who = look.name ? ', ' + look.name : ''; toast(away ? `Welcome back${who}.${got > 0 ? ` +${K(got)} for the years you lived.` : ''}` : `Welcome to Lusaka${who}. Tionana!`); away = null; }
 async function elderToMarket() {
@@ -1498,12 +1606,16 @@ function askNewLife(title) {
   sheet('Start a new life?', '<p class="note">Your life so far on this phone goes, and you start again from the beginning.</p>', '<button class="go" id="nl-no">Keep my life</button><button id="nl-yes">Start a new life</button>');
   $('nl-no').onclick = () => { closeSheet(); if (title) resume(); }; $('nl-yes').onclick = () => { closeSheet(); newLife(); };
 }
-const newLife = () => { ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
+const newLife = () => { guest = null; ['liz.choices.v1', EVERYDAY, LIVED, 'liz.seen', 'liz.storyday'].forEach(k => store.del(k)); shownPres = {}; away = null; setUI({ startMode: 'story' }); showMaker(); };
 if ($('b-live')) $('b-live').onclick = () => { setUI({ startMode: 'live' }); showMaker(); };
-$('b-gfx').onclick = () => set3D(FLAT);
-function set3D(on) { if (on && !can3D()) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.g3 = on; store.set(PREF, pref); location.reload(); }
+$('b-gfx').onclick = () => set3D(!is3D());
+function set3D(on) { // the player's own choice always wins over the automatic one (engine/three-d/fit.js)
+  if (on && !(VIEW && VIEW.env.webgl)) return toast('This device cannot draw 3D. The pictures have the whole story.'); pref.view = on ? '3d' : 'light'; store.set(PREF, pref); if (VIEW) VIEW.choose(pref.view); show3D(); closeSheet(); }
+function show3D() { const on = is3D(); $('b-gfx').textContent = '3D: ' + (on ? 'on' : 'off'); $('b-gfx').setAttribute('aria-pressed', on); }
+const is3D = () => !!(VIEW && VIEW.level > 0);
 // Continue: back to exactly where this phone left off, onboarding and story included.
 async function resume() {
+  guest = null;
   const o = store.get(ONB), s = store.get(SAVE);
   if (o && ['maker', 'family', 'home', 'yin'].includes(o.step)) {
     if (o.look && o.look.id) look = o.look; setUI({ startMode: o.startMode || 'story' }); showMaker(true);
@@ -1531,7 +1643,7 @@ function titleButtons() {
   if ($('b-reset')) $('b-reset').hidden = !has && !Number.isInteger(pref.lot);
   $('t-save').textContent = saver.kind === 'none' ? 'This browser can\'t save your progress here. Your life starts over when you reload.' : `Your progress saves in ${saver.kind}.`;
 }
-$('b-cont').onclick = () => resume();
+$('b-cont').onclick = () => { countPlayer(); resume(); };
 if ($('b-reset')) $('b-reset').onclick = resetPhone;
 $('b-cont').__old = async () => {
   const s = store.get(SAVE); try { L = Z.replay(s.seed, s.settings, s.log); seed = s.seed; look = s.look && s.look.id ? s.look : { id: 'm1', name: '' }; saveLog = s.log; SETTINGS.values = s.settings; await placeMe(); enterGame(); elderToMarket(); } catch (e) { console.error(e); toast('That save could not be read. Start a new life.'); }
@@ -1545,8 +1657,8 @@ function titlePhotos() {
   box.innerHTML = '<span></span>';
   const show = () => {
     if (ui.screen !== 'title' || gen !== titlePhotos.gen) return; const { p, label } = order[i++ % order.length], img = new Image();
-    img.onload = () => { const old = [...box.querySelectorAll('img')]; box.insertBefore(img, box.firstChild.nextSibling || null); requestAnimationFrame(() => img.classList.add('on')); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 2000); }); const cap = `${label} · real photo: ${p.artist}, ${p.licence}`; setTimeout(() => { if (img.isConnected && img.classList.contains('on')) box.querySelector('span').textContent = cap; }, old.length ? 900 : 0); setTimeout(show, 8000); }; // the name changes halfway through the fade, and the next photo waits for this one
-    img.onerror = () => setTimeout(show, 8000); img.alt = label; img.src = p.file;
+    img.onload = () => { const old = [...box.querySelectorAll('img')]; box.insertBefore(img, box.firstChild.nextSibling || null); requestAnimationFrame(() => img.classList.add('on')); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 2000); }); const cap = `${label} · real photo: ${p.artist}, ${p.licence}`; setTimeout(() => { if (img.isConnected && img.classList.contains('on')) box.querySelector('span').textContent = cap; }, old.length ? 900 : 0); if (!(self.LIZ_DEVICE && LIZ_DEVICE.saveData)) setTimeout(show, 8000); }; // the name changes halfway through the fade, and the next photo waits for this one
+    img.onerror = () => { if (img.src.endsWith('.webp')) img.src = p.file; else setTimeout(show, 8000); }; img.alt = label; img.src = small(p);
   };
   show();
 }
@@ -1600,12 +1712,11 @@ function titleCount() { const a = $('t-from'); if (!a || matchMedia('(prefers-re
 renderScreens();
 (async () => {
   const storeReady = openStore(); await storeReady;
-  $('b-gfx').textContent = '3D: ' + (pref.g3 ? 'on' : 'off'); $('b-gfx').setAttribute('aria-pressed', !!pref.g3);
   $('b-new').disabled = true; $('b-new').textContent = 'Loading…';
   // pictures unless the player asked for 3D and this device can draw it
   // looking at an artist's own model (?character= or ?prop=) needs 3D too; the player's own setting stays as it was
-  const PV = new URLSearchParams(location.search), looking = PV.has('character') || PV.has('prop');
-  FLAT = !(((store.get(PREF) || {}).g3 || looking) && can3D());
+  const PV = new URLSearchParams(location.search), looking = PV.has('character') || PV.has('prop') || PV.has('street'); // ?street: the older 3D street to walk about in
+  FLAT = !(looking && !THREE.lite && can3D());
   if (FLAT) Object.assign(Humans, { init: async () => ({}), make: async id => flatPerson(id), register() {}, load: async () => ({}) }); else { await loadScript('vendor/three/GLTFLoader.js'); await loadScript('vendor/three/SkeletonUtils.js'); await loadScript('engine/people/fit-moves.js'); }
   // the buildings are the biggest file: fetched gzipped, with the progress on the button, and plain on old browsers
   const streetFile = async () => {
@@ -1620,17 +1731,18 @@ renderScreens();
   const got = async (f, kind) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return kind === 'buf' ? r.arrayBuffer() : r.json(); };
   try {
     const [wasm, city, facts, settings, story, worldWasm] = await Promise.all([got('engine/life/life-rules.wasm', 'buf'), FLAT ? null : streetFile(), got('content/history/history-facts.json'), got('settings/game-settings.json'), got('content/history/history-chapters.json'), FLAT ? null : got('engine/world/world-sim.wasm', 'buf').catch(() => null), Humans.init('assets/characters/')]); try { PHOTOS = (await got('content/photos/photos.json')).photos || []; } catch (e) { PHOTOS = []; }
-    await storeReady; Object.assign(pref, store.get(PREF) || {}); $('b-gfx').textContent = '3D: ' + (FLAT ? 'off' : 'on');
+    await storeReady; Object.assign(pref, store.get(PREF) || {});
     Z = await ZedLife.load(wasm);
     const e = (await WebAssembly.instantiate(wasm, {})).instance.exports; Z.lottery = s => e.life_lottery(s);
     FACTS = facts.facts; FACTS.checked = facts.checked; SETTINGS = settings; STORY = story;
     if (worldWasm) WORLD = await LIZWorld.load(worldWasm).catch(err => { console.warn('[world]', err); return null; });
-    await loadContent();
+    moveSave(); await loadContent();
     if (!FLAT) CITY = parseCity(city);
     startRenderer(); buildCity(); controls(); setupStick(); newYear();
     storyClock = { h: 23.8, out: false };
     W.tx = PLACES[1].b.x; W.tz = 0; W.zoom = .7; frame();
     makeCrowd().catch(err => console.error(err)); showLabels(false); { const mk = PLACES[1].b; W.tx = mk.x - 6; W.tz = mk.z - Math.sign(mk.z) * 9; W.yaw = (mk.z > 0 ? Math.PI : 0) + .5; } W.follow = false; W.zoom = 1.5; W.pitch = .28; W.lift = 3.5; camSnap = true; titleCount();
+    if (FLAT) { VIEW = LIZ.View3D({ host: $('view'), flat: ren.domElement, loadScript, looks: PIC.LOOKS, art: PIC.artOf, choice: () => pref.view || (pref.g3 ? '3d' : null), say: show3D }); VIEW.start(); } show3D();
     titleButtons();
     { const role = new URLSearchParams(location.search).get('character'); if (role && /^[a-z]+(-[a-z]+)*$/.test(role)) previewCharacter(role); const thing = new URLSearchParams(location.search).get('prop'); if (thing && LIZ.NAME_RULES.prop.test(thing + '.prop')) previewProp(thing); }
     $('loadmsg').textContent = '';
@@ -1638,6 +1750,7 @@ renderScreens();
       if (CONTENT.trial) { look = look || { id: 'm1', name: '' }; L = Z.Life(); L.start(1, SETTINGS.values); await placeMe(); return startStory(-1); }
       if (LIZ.Packs.trialError) toast('This pack needs a fix first: ' + LIZ.Packs.trialError.split('\n')[0]);
     }
+    { const hit = LIZ.Shares.open(CONTENT.shares, location.hash); if (hit) { history.replaceState(history.state, '', location.pathname + location.search); if (await openMoment(hit)) return; } }
     titleSpin(); titlePhotos(); // the photos come last, so they never slow down the game itself
   } catch (err) { $('loadmsg').textContent = 'The street could not load on this browser. Try another browser or turn on light graphics.'; console.error(err); }
 })();

@@ -19,3 +19,5 @@ techhub: the tech hub | spot 13
 farm: the farm at the edge of town | spot 14
 school: the school | spot 15
 kapiri: Kapiri Mposhi station | station
+plain: the Zambezi plain in Western Province | spot 14
+village: a village far from town | spot 14

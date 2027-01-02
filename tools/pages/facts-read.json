@@ -47,7 +47,8 @@
   "gabon1993 5": "3e0ae3b4dedd",
   "thirdterm2001 1": "f41fa3cde3e7",
   "thirdterm2001 6": "358958cf5552",
-  "thirdterm2001 5": "a4eeab785c1d",
+  "thirdterm2001 5": "f2252196fea7",
+  "thirdterm2001 9": "561f6b494985",
   "thirdterm2001 7": "585fe5693742",
   "thirdterm2001 8": "074994d3822d",
   "thirdterm2001 4": "81c17bcf6fb8",
@@ -61,6 +62,12 @@
   "afcon2012 2": "235290f1c866",
   "rebase2013 1": "35fc849202a0",
   "rebase2013 2": "6de36f504a6d",
+  "kuomboka2017 1": "601aea36909f",
+  "kuomboka2017 2": "82be85b2ed96",
+  "kuomboka2017 7": "99b1f80b77be",
+  "kuomboka2017 3": "8b3e62b7bff0",
+  "kuomboka2017 4": "57fa874d7321",
+  "kuomboka2017 5": "e936d0885392",
   "eligible2018 1": "b61ab223e077",
   "eligible2018 extra 1.1": "78541c48750d",
   "eligible2018 3": "dbfa62ab43c9",
@@ -130,7 +137,7 @@
    "2027-01-01"
   ],
   "history/2001-third-term-debate/": [
-   "f76fa423614e",
+   "75ae8d7e90f5",
    "2027-01-02",
    "2027-01-01"
   ],
@@ -150,13 +157,18 @@
    "2027-01-01"
   ],
   "history/2013-new-kwacha/": [
-   "599cc1b0d15e",
-   "2027-01-01",
+   "856ee6dd46db",
+   "2027-01-02",
    "2027-01-01"
   ],
+  "history/2017-kuomboka/": [
+   "df86e7bf7408",
+   "2027-01-02",
+   "2027-01-02"
+  ],
   "history/2018-what-counts-as-a-term/": [
-   "73cb2e88cf5c",
-   "2027-01-01",
+   "e565db4fc35d",
+   "2027-01-02",
    "2027-01-01"
   ],
   "history/2021-election-and-handover/": [
@@ -175,13 +187,13 @@
    "2027-01-01"
   ],
   "history/": [
-   "d5012d14597d",
-   "2027-01-01",
+   "773ddf1ae5a0",
+   "2027-01-02",
    "2027-01-01"
   ],
   "questions/": [
-   "55287677f572",
-   "2027-01-01",
+   "a5bdea747b55",
+   "2027-01-02",
    "2027-01-01"
   ],
   "": [

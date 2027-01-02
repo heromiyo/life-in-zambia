@@ -7,7 +7,7 @@ Play it at https://lifeinzambia.com/ on any phone or computer. No sign-up and no
 ## Main pages
 
 - [Play the game](https://lifeinzambia.com/): the game itself
-- [History of Zambia, year by year](https://lifeinzambia.com/history/): all 19 chapters
+- [History of Zambia, year by year](https://lifeinzambia.com/history/): all 20 chapters
 - [Questions and short answers](https://lifeinzambia.com/questions/): about the game and about Zambian history
 - [Lesson guides for teachers](https://lifeinzambia.com/teachers): key facts, questions and class activities for each chapter
 
@@ -28,6 +28,7 @@ Play it at https://lifeinzambia.com/ on any phone or computer. No sign-up and no
 - [2011: a vote, and a calm handover](https://lifeinzambia.com/history/2011-election/): The country votes, the President loses, and he accepts the result.
 - [2012: Zambia wins the Africa Cup of Nations](https://lifeinzambia.com/history/2012-africa-cup-of-nations/): Chipolopolo win on penalties, near the place where the 1993 team died.
 - [2013: three zeros disappear from the money](https://lifeinzambia.com/history/2013-new-kwacha/): 1,000 old kwacha becomes one new kwacha.
+- [2017: the Kuomboka on the Zambezi plain](https://lifeinzambia.com/history/2017-kuomboka/): The river covers the plain, the drums start, and the royal barge sails for high ground.
 - [2018 to 2024: what counts as a term?](https://lifeinzambia.com/history/2018-what-counts-as-a-term/): The Constitutional Court answers the same question twice, in two ways.
 - [2021: a goodbye, a vote and a handover](https://lifeinzambia.com/history/2021-election-and-handover/): The first president dies, the country votes, and power passes calmly.
 - [2024: a dry year and dark hours](https://lifeinzambia.com/history/2024-drought-and-power-cuts/): The rain fails, the maize dies and the lights go off.

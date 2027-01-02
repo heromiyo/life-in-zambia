@@ -9,12 +9,12 @@ cast: elder, auntie, uncle, you
 
 elder (wave): Sixteenth of January, 1968. New money today. One kwacha is a hundred ngwee. [fact 1]
 > auntie walks to you
-auntie (talk): Two kwacha for one pound. Write it on the board before the customers start arguing. [fact 1]
+auntie (talk): Two kwacha for one pound. Write it on the board before the customers start arguing. [fact 1] [see money1968]
 you (laugh): Kwacha? Like the word they shout at rallies?
 auntie (point): Yes. Kwacha means dawn. Now the dawn is in our pockets. [fact 2]
 > uncle walks to you
 uncle (talk): On the mine they are pushing to put Zambians in the jobs the expatriates held. [fact 8]
-elder: Remember, copper gives over half of the government's money. What happens at the mines happens to all of us. [fact 5]
+elder: Remember, copper gives over half of the government's money. What happens at the mines happens to all of us. [fact 5] [see copper1968]
 auntie: Here. Your first pay in kwacha. Victoria Falls on the back of the ten. [fact 7]
 choose: 💵 Keep your first kwacha note -> keptnote1968 | 🥤 Buy Fanta for everyone -> fanta1968
 @keptnote1968 auntie (laugh): Put it in your Bible. One day it will tell a story.

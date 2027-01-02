@@ -1,0 +1,41 @@
+# Moments a player can send to a friend. The friend opens the link and stands in that moment, then plays on from 1961.
+# First line: chapter | page name | picture in play/history/pictures | the title WhatsApp shows
+# Under it, one line for each choice: choice: the message. It comes from the player's own choice and ends in a question.
+# Only moments that nobody could read as taking a side: no elections, no parties, no term limits. tools/test-shares.js checks it.
+# After a change run: node tools/make-pages.js
+
+afcon2012 | 2012 | 2012-africa-cup-of-nations | Zambia wins the Cup, 2012. What would you have done?
+dance2012: Libreville 2012, the last penalty goes in. I ran outside and danced with the whole street. What would you have done?
+hug2012: Libreville 2012, the last penalty goes in. I hugged Uncle first. He had waited nineteen years. What would you have done?
+
+independence | 1964 | 1964-independence | Midnight in Lusaka, 1964. What would you have done?
+keptflag1964: Lusaka, midnight, 24 October 1964. Zambia is born, and I kept my little paper flag. What would you have done?
+gaveflag1964: Lusaka, midnight, 24 October 1964. Zambia is born, and I gave my paper flag to a crying child. What would you have done?
+
+kuomboka2017 | 2017 | 2017-kuomboka | The royal barge on the Zambezi, 2017. Canoe or road?
+canoe2017: April 2017, the drums start on the Zambezi plain. I followed the royal barge in a canoe. Would you take the canoe or the road?
+road2017: April 2017, the drums start on the Zambezi plain. I watched the royal barge from the new road. Would you take the canoe or the road?
+
+tazara | 1976 | 1976-tazara-railway | The freedom railway, 1976. Would you believe Uncle?
+believe107: Kapiri Mposhi, 1976. Uncle says Chitalu scored 107 goals in one year. I believed him. Would you?
+proof107: Kapiri Mposhi, 1976. Uncle says Chitalu scored 107 goals in one year. I asked him for proof. Would you believe him?
+
+chachacha | 1961 | 1961-cha-cha-cha | Northern Rhodesia, 1961. What would you have done?
+chilenje1961: 1961, before Zambia had its name. Uncle wanted to show me a small house in Chilenje. I went with him. What would you have done?
+home1961: 1961, before Zambia had its name. Uncle wanted to show me a small house in Chilenje. I stayed home with Auntie. What would you have done?
+
+kwacha1968 | 1968 | 1968-kwacha | The first kwacha, 1968. Keep it or spend it?
+keptnote1968: 1968, my very first kwacha note. I kept it. Would you keep yours or spend it?
+fanta1968: 1968, my very first kwacha note. I bought Fanta for everyone. Would you keep yours or spend it?
+
+unza | 1966 | 1966-university-of-zambia | First day at UNZA, 1966. What would you study?
+engineer1966: 1966, the first students walk into our own university. I chose engineering. What would you have studied?
+teacher1966: 1966, the first students walk into our own university. I chose to be a teacher. What would you have studied?
+
+rebase2013 | 2013 | 2013-new-kwacha | Three zeros disappear, 2013. Would you count the change?
+slow2013: 1 January 2013, three zeros are gone from our money. I counted her change slowly, note by note. What would you have done?
+herself2013: 1 January 2013, three zeros are gone from our money. I let her count the change herself. What would you have done?
+
+gabon1993 | 1993 | 1993-gabon-air-disaster | The day the music stopped, 1993. What would you have done?
+candle1993: April 1993, the day we lost our team. I lit a candle at the ground. What would you have done?
+sang1993: April 1993, the day we lost our team. I sang for them with the whole street. What would you have done?

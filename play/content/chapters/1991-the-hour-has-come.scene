@@ -7,7 +7,7 @@ time: 05:30
 crowd: 30 queue
 cast: elder, auntie, cousin, you
 
-elder (wave): Thirty-first of October, 1991. The first multiparty election since 1968. [fact 1]
+elder (wave): Thirty-first of October, 1991. The first multiparty election since 1968. [fact 1] [see vote1991]
 auntie (talk): I danced at independence in 1964. Some things you do not forget when you hold the ballot.
 cousin (point): And I have waited since 1968 to see more than one party on the paper.
 @phiri1972 cousin (laugh): In 1972 you agreed with Ba Phiri. Today nobody tells you what to think. Vote how you like.
@@ -17,6 +17,6 @@ choose: 🗳️ Stay in the queue and vote -> voted1991 | 🏠 Go home, it is to
 @voted1991 elder (cheer): Your ballot is in the box. Nobody can take that from you.
 @home1991 auntie (laugh): Go then. But when the car horns start, you will wish you had stayed.
 elder: Chiluba of the MMD beats Kaunda by about three to one. [fact 2]
+elder: On Saturday at noon he is sworn in outside the High Court, before about forty thousand people. [fact 3] [see oath1991]
 > crowd cheers
-cousin (cheer): Everybody is chanting the MMD slogan: "The hour has come!" [fact 4]
-elder: On Saturday at noon he is sworn in outside the High Court, before about forty thousand people. [fact 3]
+cousin (cheer): The crowd is chanting the MMD slogan: "The hour has come!" [fact 4]

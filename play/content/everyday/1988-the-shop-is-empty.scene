@@ -8,6 +8,6 @@ cast: neighbour, uncle, you
 
 neighbour (shrug): I left home before sunrise, and the man says the soap is finished.
 uncle (laugh): Yesterday he said come tomorrow. Today is tomorrow!
-choose: 🧍 Keep your place in the line -> line88 | 🍅 Swap tomatoes for soap on your street -> swap88
+choose: ⏳ Keep your place in the line -> line88 | 🍅 Swap tomatoes for soap on your street -> swap88
 @line88 uncle (cheer): Two tablets! Hide them, or we will have many new friends.
 @swap88 neighbour (laugh): My tomatoes, her soap. Who needs a shop?
