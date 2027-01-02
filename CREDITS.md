@@ -24,7 +24,7 @@ Photos are shown in the game with the author and licence under each one. All are
 
 ## Voice
 
-- The recordings in `play/assets/voice/` were made for this game with **Kokoro-82M** by hexgrad (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), run through kokoro-onnx (MIT) and misaki (Apache 2.0) by `tools/voice/make-voice.py`. The voice is made by a computer. It copies no real person and it is not Zambian. How each Zambian name is said is in `tools/voice/say.txt`, and anybody can correct it. The model and those programs are not in this repository.
+- The recordings in `play/assets/voice/` were made for this game with **Kokoro-82M** by hexgrad (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), run through kokoro-onnx (MIT) and misaki (Apache 2.0) by `tools/voice/make-voice.py`, with its voice `af_heart`. The voice is made by a computer and it is not Zambian. How each Zambian name is said is in `tools/voice/say.txt`, and anybody can correct it. The model and those programs are not in this repository.
 
 ## City models
 

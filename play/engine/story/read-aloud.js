@@ -40,7 +40,7 @@ function pickVoice(all) {
   const rank = v => { const i = LIKE.findIndex(l => tag(v).startsWith(l.toLowerCase())); return (i < 0 ? LIKE.length : i) + (CLEAR.test(v.name) ? -10 : 0) + (PLAIN.test(v.name) ? 10 : 0); };
   return mine.sort((a, b) => rank(a) - rank(b) || (b.default === true) - (a.default === true))[0] || null;
 }
-LIZ.ReadAloud = { words, clean, pickVoice, key, VOICE, KEPT, ahead() {}, ALL: '2 MB' /* measured: 1.5 MB in Opus, 2 MB in MP3 */ };
+LIZ.ReadAloud = { words, clean, pickVoice, key, VOICE, KEPT, ahead() {}, DATA: '2 MB' /* a first play of ten chapters: 1.4 MB in Opus, 1.95 MB in MP3; all 21 chapters with the everyday moments: 3.2 or 4.4 MB */ };
 const synth = window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null, canPlay = typeof window.Audio === 'function' && typeof window.fetch === 'function';
 if (!window.document || (!synth && !canPlay)) return;
 
@@ -114,7 +114,7 @@ let ask = null, pages = 0;
 function question() {
   if (asked || !usable() || panel.hidden) return; if (ask) { if (++pages > 24) { ask.remove(); ask = null; asked = true; } return; } // nobody answers for long? then it stays as it is, and the button is still there
   ask = document.createElement('div'); ask.id = 'st-ask'; ask.setAttribute('role', 'group'); ask.setAttribute('aria-label', 'Shall I read it to you?');
-  ask.innerHTML = `<button type="button" class="go" id="st-hear">🔊 Read to me<small>a computer's voice, about ${LIZ.ReadAloud.ALL} for the whole story</small></button><button type="button" id="st-self">I'd rather read</button>`; head.appendChild(ask);
+  ask.innerHTML = `<button type="button" class="go" id="st-hear">🔊 Read to me<small>a computer's voice, about ${LIZ.ReadAloud.DATA}</small></button><button type="button" id="st-self">I'd rather read</button>`; head.appendChild(ask);
   ask.querySelector('#st-hear').onclick = () => { if (on && unlocked && said) { put(true); asked = true; ask.remove(); ask = null; } else turnTo(true); }; ask.querySelector('#st-self').onclick = () => turnTo(false);
 }
 const voices = () => { if (synth) voice = pickVoice(synth.getVoices()); show(); question(); if (on) soon(); };

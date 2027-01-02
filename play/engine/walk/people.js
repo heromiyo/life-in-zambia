@@ -104,7 +104,8 @@ function person(THREE, w, near = true) {
   // in the hand
   if (w.hand === 'flag') { const x = cw + .028, pole = (t, o) => [x, .84 - t * .42, .02 + t * .14 + o]; b.tube([[.42, x, .16, .006, .006], [.84, x, .02, .006, .006]], { seg: 4, part: PART.foreR, color: '#8a6238' }); // the paper flag points up when the arm goes up
     const bit = (u0, u1, v0, v1, c) => { const at = (u, v) => { const p = pole(1 - v * .46, 0); return [x + .002, p[1] + u * .08, p[2] + u * .27]; }; const q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; b.quad(...q, { part: PART.foreR, color: c }); b.quad(...q.slice().reverse(), { part: PART.foreR, color: c }); };
-    bit(0, .64, 0, 1, '#1c7a35'); bit(.64, 1, 0, .4, '#1c7a35'); bit(.64, .76, .4, 1, '#d3281c'); bit(.76, .88, .4, 1, '#141210'); bit(.88, 1, .4, 1, '#ef7d00'); }
+    bit(0, .64, 0, 1, '#1c7a35'); bit(.64, 1, 0, .4, '#1c7a35'); bit(.64, .76, .4, 1, '#d3281c'); bit(.76, .88, .4, 1, '#141210'); bit(.88, 1, .4, 1, '#ef7d00');
+    if (near) for (const [u, v] of [[.69, .1], [.95, .1]]) { const m = .82; for (const q of [1, -1]) { const P = (uu, vv) => { const p = pole(1 - vv * .46, 0); return [x + .002 + q * .002, p[1] + uu * .08, p[2] + uu * .27]; }; b.quad(P(m, .16), P(m, .28), P(u, v + .09), P(u, v), { part: PART.foreR, color: '#ef7d00' }); b.quad(P(u, v), P(u, v + .09), P(m, .28), P(m, .16), { part: PART.foreR, color: '#ef7d00' }); } } } // the eagle, two wings over the stripes
   if (w.hand === 'paper') { const x = cw + .03, q = [[x - .08, .7, .07], [x + .08, .7, .07], [x + .08, .76, .28], [x - .08, .76, .28]]; b.quad(...q, { part: PART.foreR, color: '#f6f1e2' }); b.quad(...q.slice().reverse(), { part: PART.foreR, color: '#e2dac4' }); }
   if (w.hand === 'cane') b.tube([[0, cw + .05, .1, .012, .012], [.84, cw + .045, .03, .012, .012], [.87, cw + .045, .02, .02, .03]], { seg: 5, part: PART.hips, color: '#5b3a22' });
   return b.done(THREE);

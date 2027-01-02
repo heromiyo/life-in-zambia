@@ -10,6 +10,9 @@ You pick who you are and which family you're born into. Then Ba Mulenga, a retir
 
 We make it for a child in Shangombo with a small phone and slow data, and for the 22 million people of Zambia.
 
+- **3D is on by default.** A phone that can't keep up gets the same story in flat pictures, and you can switch 3D off yourself.
+- **A calm voice can read it to you.** It asks once if you'd rather read. A first play of ten chapters uses about 1.4 MB for the voice, and all 21 chapters use 3.2 MB.
+
 ## What we promise
 
 - **Every fact has a source.** Tap it and see where it was published. Only facts backed by two sources reach the screen.

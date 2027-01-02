@@ -54,7 +54,7 @@ Later years bring up what the player chose earlier, and midnight shows the road 
 For a child who reads slowly, or not yet, a calm computer voice reads the words and the choices aloud in English.
 
 - **On by default, and asked once:** "Read to me" or "I'd rather read". It starts with the player's first tap and never before. Phones with Data Saver on start with reading.
-- **Small data:** one small file for each line. Only the line being read and the next three are fetched, and nothing twice. The story never waits for the voice.
+- **Small data:** a first play of ten chapters is about 1.4 MB of voice, and all 21 chapters are 3.2 MB. A phone that needs MP3 uses about 2 MB and 4.4 MB. There is one small file for each line. Only the line being read and the next three are fetched, and nothing twice. The story never waits for the voice.
 - **Words and voice always match.** A recording's name comes from its words, so a changed line is never read wrongly. Until it is recorded again, the phone's own voice reads it. Record it with `tools/voice/make-voice.py`; `node tools/voice/list-lines.js` says what is missing.
 - **Zambian names** are said the way `tools/voice/say.txt` writes them. No speaker has checked that list yet, so corrections are very welcome.
 - A machine voice never reads a Zambian language: those wait for people who speak them.
@@ -69,12 +69,12 @@ For a child who reads slowly, or not yet, a calm computer voice reads the words 
 ## 3D, with a way down
 
 - The game's own 3D (`play/engine/three-d/`) draws the same scene as the flat pictures, so a new chapter needs nothing extra. It is about 50 KB.
-- **It is switched off for now** (`BY_DEFAULT` in `view3d.js`), until it has passed a test on slow phones. Then it starts for everybody, and `fit.js` steps down to a softer picture and then to the flat one where a phone can't keep up. The player's own choice always wins.
-- Add `?fit=1` to `?fit=4` to the address to look at it now. `?fit=light` is flat.
+- **On by default for everybody.** The flat picture shows while 3D loads. Where a device can't keep up, `fit.js` steps down to a softer picture and then to the flat one, at the same line of the story, and remembers it. Data Saver, a very slow connection and "reduce motion" start flat. The player's own choice always wins.
+- Add `?fit=1` to `?fit=4` to the address to hold one level. `?fit=light` is flat.
 
 ## Walk in yourself
 
-- The first place is Independence Stadium on the night of 23 October 1964 (`play/walk.html`). It is part of the 3D work and switched off in the story for now.
+- The first place is Independence Stadium on the night of 23 October 1964 (`play/walk.html`). A button under the first words of that chapter opens it. It needs a phone that can draw 3D.
 - The words stay in the scene file. A `.world` file in `play/content/worlds/` only says who stands where, and lists the sources and the guesses. The player can read both.
 - There are no accounts, no other players, no chat and nothing to buy.
 

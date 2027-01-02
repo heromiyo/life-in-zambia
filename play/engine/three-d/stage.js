@@ -111,7 +111,7 @@ function Stage({ canvas, context, canvasOf, looks, art = () => null, level = 3, 
       if (p.talk) speaker = q; }
     for (const [id, q] of who) if (q.seen !== frameNo) { q.show = false; if (frameNo - q.seen > 60) { people.remove(q); who.delete(id); } }
     // what the scene asked for
-    if (set.flag) { const on = o.flag != null; set.flag.mesh.visible = set.flag.pole.visible = on; if (on) { set.flag.set(lerp(.0, 1, o.flag)); set.flag.U.uSpot.value = L.night ? .6 : .1; } }
+    if (set.flag) { const on = o.flag != null; set.flag.pole.visible = on; set.flag.mesh.visible = on && o.flag > .01; /* the new flag is not seen before it goes up */ if (on) { set.flag.set(lerp(.0, 1, o.flag)); set.flag.U.uSpot.value = L.night ? .6 : .1; } }
     if (o.stage) { thing('stage', 4.6, -6.2); ['m3', 'f1', 'm3'].forEach((lk, i) => { const id = 'stage' + i; let q = who.get(id); if (!q) { const C = looks[lk]; q = people.add({ kind: lk, x: 3.4 + i * 1.2, z: -6.2, y: .95, yaw: -.35, skin: BRIGHT(C.skin), top: BRIGHT(C.top), bottom: BRIGHT(C.skirt || C.leg), accent: BRIGHT(C.tie || C.in) }); who.set(id, q); } q.seen = frameNo; q.show = true; q.act = i === 1 ? 'talk' : 'stand'; }); }
     if (o.drums != null) { const m = thing('drums', 2.7, -1.1); if (m && o.drums > 0) m.scale.y = 1 + Math.abs(Math.sin(t * 9)) * .09; }
     if (o.radio && !L.inside) thing('radio', -1.9, .5, 0, .3);

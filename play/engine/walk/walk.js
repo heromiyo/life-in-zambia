@@ -76,7 +76,7 @@ function Walk({ THREE, renderer, width, height, map, world, scene, picks = [], l
   function playMidnight(dt) {
     const s = show, was = s.t; s.t += dt; const f = (a, b) => clamp((s.t - a) / (b - a), 0, 1), hit = a => was < a && s.t >= a, { old, neu } = place.flags;
     const lights = s.t < 14 ? 1 - ease(f(.3, 1.7)) : 1; U.uFlood.value.copy(s.lit).multiplyScalar(lights * (s.t > 14 ? 1 + .5 * Math.exp(-(s.t - 14) * 1.6) : 1)); U.uLamp.value = s.t < 14 ? lerp(1, .3, ease(f(.5, 2))) : 1;
-    const beam = s.t < 14 ? Math.min(f(2, 3), 1) * (1 - f(7.3, 7.9)) + f(8.5, 9.1) : 1 - f(14, 15); old.U.uSpot.value = neu.U.uSpot.value = clamp(beam, 0, 1) * .78; mark.beam(clamp(beam, 0, 1));
+    const beam = s.t < 14 ? Math.min(f(2, 3), 1) * (1 - f(7.3, 7.9)) + f(8.5, 9.1) : 1 - f(14, 15); old.U.uSpot.value = clamp(beam, 0, 1) * .78; neu.U.uSpot.value = clamp(beam, 0, 1) * .45; /* a softer light, so its green stays the darker one of before 1996 */ mark.beam(clamp(beam, 0, 1));
     old.U.uWind.value = lerp(.6, .1, f(2.5, 7)); old.set(1 - ease(f(2.8, 7.3))); if (hit(7.9)) { old.mesh.visible = false; ui.clock(world.when, '00:00'); } if (hit(8.4)) { neu.mesh.visible = true; ui.clock(world.after || world.when, '00:01'); } neu.U.uWind.value = lerp(.12, .95, f(9.5, 14)); neu.set(ease(f(8.8, 14)));
     if (hit(2.6) && sound) sound.cue('wind'); if (hit(14)) { setMood('joy'); festive = 1; U.uCheer.value = 1; if (sound) sound.cue('roar'); for (const q of [me, ...Object.values(cast)]) q.act = 'cheer'; ui.big('ZAMBIA', world.after || ''); }
     if (s.t > 16.6) { show = { ...s, over: true }; ui.big(''); say(); }

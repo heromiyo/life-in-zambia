@@ -4,7 +4,7 @@
 // Add ?fit to the address for a small readout: level, pictures a second, sharpness and the reason. ?fit=light|3d|1..4 forces one.
 'use strict';
 (function () {
-const LIZ = self.LIZ = self.LIZ || {}, VERSION = 1, BY_DEFAULT = false /* true once it has been seen working in a real browser on the test address */, KEY = 'liz.fit.v1';
+const LIZ = self.LIZ = self.LIZ || {}, VERSION = 1, BY_DEFAULT = true /* seen working in Chrome on 2 January 2027; false keeps everybody on the flat pictures */, KEY = 'liz.fit.v1';
 const PARTS = ['engine/three-d/mini.js', 'engine/walk/people.js', 'engine/walk/kit.js', 'engine/three-d/places.js', 'engine/three-d/stage.js'];
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* private window: decide again next time */ } };
 // What this device says about itself, asked once, with a tiny canvas that is given back at once.
@@ -34,12 +34,11 @@ LIZ.View3D = function ({ host, flat, choice, loadScript, looks, art, say = () =>
   let clock = 0;
   const api = { fit, env, get on() { return state === 'ready' && paint > 1 && fit.level > 0; }, get level() { return fit.level; }, get crowd() { return stage ? stage.crowd : 0; }, start,
     // every screen refresh, drawn or not: this is what the switch measures
-    tick() { const t = performance.now(), raw = t - lastRaw; lastRaw = t; if (state !== 'ready' || paint < 3) return; fit.frame(now(), raw, drew ? drew : 0, document.visibilityState === 'hidden'); drew = 0; changed(); if (hud || q.has('fit')) readout(); },
+    tick() { const t = performance.now(), raw = t - lastRaw; lastRaw = t; if (q.has('fit')) readout(); if (state !== 'ready' || paint < 3) return; fit.frame(now(), raw, drew ? drew : 0, document.visibilityState === 'hidden'); drew = 0; changed(); },
     // the same o that the flat picture gets. Returns true when 3D has drawn it and the flat one need not.
     paint(o, dt) { if (state !== 'ready' || !fit.level) return false; clock = o.t; const t = performance.now(); drew = t - lastDraw; lastDraw = t; const at = o.place + o.year; if (at !== place) { place = at; fit.settle(now()); } try { const r = stage.draw(o, Math.min(.1, dt)); api.info = r; } catch (e) { broke('3D stopped: ' + e.message); return false; } if (++paint === 2) { canvas.style.opacity = 1; fit.settle(now()); } return paint > 16; }, // the flat one goes on underneath until 3D has faded in
     choose(c) { fit.choose(c, now()); told = -1; if (fit.level) start(); changed(); return fit.level; } };
   let drew = 0, place = ''; function readout() { if (!hud) { hud = document.createElement('div'); hud.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;background:#000c;color:#9f9;font:12px/1.5 monospace;padding:6px 9px;border-radius:8px;pointer-events:none;max-width:80vw'; document.body.appendChild(hud); } const r = api.info || {}; if ((readout.n = (readout.n || 0) + 1) % 20) return; hud.textContent = `level ${fit.level} | ${fit.fps || '..'} a second, bad ${fit.bad || '..'} ms | ${canvas ? canvas.width + 'x' + canvas.height : 'flat'} | ${r.calls || 0} draws, ${Math.round((r.triangles || 0) / 1000)}k | ${fit.why} | ${env.chip}`; }
-  if (q.has('fit')) setTimeout(readout.bind(null), 0);
   return api;
 };
 })();

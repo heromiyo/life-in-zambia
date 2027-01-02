@@ -514,7 +514,7 @@ function paintFlat(dt) {
     o.span = Math.max(2.4, 2 * Math.min(5, Math.max(...cast.map(p => Math.abs(p.x)), 1)));
     const pr = STAGE.props; if (pr.flagpole) o.flag = pr.flagpole.up ? pr.flagpole.up() : 0; o.stage = !!pr.stage; if (pr.drums) o.drums = pr.drums.beat ? pr.drums.beat() : 0; o.radio = !!pr.radio;
     o.things = Object.values(pr).filter(x => x.art).map(x => ({ ...x.art, x: (x.at.x - c.x) * .84, d: (x.at.z - c.z) * s }));
-    o.feel = sc.tone === 'mourning' ? 'sad' : ['queue', 'angry'].includes(sc.crowd.mood) ? 'steady' : 'glad'; // nobody smiles at a funeral
+    o.feel = sc.tone === 'mourning' || flat.sad === sc.file ? 'sad' : sc.crowd.mood === 'angry' ? 'angry' : sc.crowd.mood === 'queue' ? 'steady' : 'glad'; // nobody smiles at a funeral, or while somebody tells of one
     o.cheer = o.people.filter(p => p.pose === 'cheer').length > 2; o.fireworks = (sc.chapter === 'opening' || sc.chapter === 'independence') && hour > 23; const key = sc.file; if (flat.key !== key) { flat.key = key; flat.since = t; } o.age = t - flat.since; { const at = sc.lines.findIndex(l => l.before.some(a => a.who === 'crowd' && a.verb === 'cheers')); if (at >= 0 && DIRECTOR.line < at) flat.cheered = t; o.arrive = at < 0 ? 9 : t - (flat.cheered ?? t - 9); }
     liven(o, sc, t);
   } else if (ui.screen === 'game') {
@@ -556,7 +556,7 @@ function liven(o, sc, t) {
     if (p.pose === 'idle') {
       if (p.talk) p.pose = 'talk';
       else if (!p.cast && party) p.pose = (i + Math.floor(t / 4)) % 3 === 0 ? 'cheer' : 'dance';
-      else if (!p.cast && !sad && Math.sin(t * .6 + i * 2.1) > .45) p.pose = o.feel === 'steady' ? 'talk' : ['talk', 'wave', 'talk'][i % 3]; // neighbours chat among themselves
+      else if (!p.cast && !sad && Math.sin(t * .6 + i * 2.1) > .45) p.pose = o.feel !== 'glad' ? 'talk' : ['talk', 'wave', 'talk'][i % 3]; // neighbours chat among themselves
     }
     if (p.pose !== 'walk') { const to = say && say !== p ? say.x : p.cast ? mid : null; if (to != null && Math.abs(to - p.x) > .2) p.face = to < p.x ? -1 : 1; }
     const late = (p.cast ? 0 : .25) + (i % 4) * .22, left = come + late - o.age; // the scene opens with people walking in from both sides
@@ -1386,6 +1386,7 @@ async function playScene(sc, when, finish) {
     if (!sc.everyday && !guest) saveStep({ line: k }); // a reload comes back to these words, and to the choice under them
     // The words come at once and Next works at once. The people move while the player reads; nobody waits for them.
     try { Promise.resolve(DIRECTOR.say(k)).catch(e => console.error('[story]', e)); } catch (e) { console.error('[story]', e); }
+    if (l.see) flat.sad = /^mourning/.test(l.see) ? sc.file : ''; else if (l.fact != null) flat.sad = ''; // sad news stays in the faces until the story moves on
     seeStart(l.see); shown.push(l); flat.say = l.who; flat.sayUntil = performance.now() + Math.min(7000, 1500 + l.text.length * 45); draw(shown.length === 1 ? walkDoor(sc) : '');
     const after = nextIndex(); LIZ.ReadAloud.ahead(sc.lines.slice(after, after + 3).filter(fits).flatMap(x => (x.choose ? x.choose.map(o => ({ who: '', text: o.text.replace(PIC_FIRST, '') })) : [{ who: personName(x.who), text: x.text }])));
     if (after >= sc.lines.length) { $('st-in').insertAdjacentHTML('beforeend', madeUp()); return done(); }
